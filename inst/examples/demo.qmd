@@ -1,0 +1,33 @@
+---
+title: "conch demo"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `zsh` chunk runs in the same shell, so what one chunk sets up, the next can use.
+
+```{zsh}
+name="conch"
+shout() { print -r -- "${(U)1}!" }
+cd /tmp
+```
+
+```{zsh}
+shout "hello from $name"
+pwd
+```
+
+R can read the shell's variables, even inline: this shell is in `r zsh_get("PWD")`.
+It can set them too:
+
+```{r}
+zsh_set(n = 3, fruits = c("apple", "fig"))
+```
+
+```{zsh}
+for i in {1..$n}; do print -r -- "$i: $fruits"; done
+```
