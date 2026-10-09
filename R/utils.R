@@ -18,6 +18,12 @@ sh_quote <- function(x) {
   paste0("'", gsub("'", "'\\''", x, fixed = TRUE), "'")
 }
 
+# Code as a vector of lines, whether it came as lines or as one string.
+as_lines <- function(code) {
+  code <- paste(as.character(code), collapse = "\n")
+  strsplit(paste0(code, "\n"), "\n", fixed = TRUE)[[1]]
+}
+
 split_lines <- function(x) {
   if (!nzchar(x)) return(character())
   x <- sub("\n$", "", x)

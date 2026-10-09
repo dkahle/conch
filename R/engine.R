@@ -4,6 +4,11 @@
 #' one, which starts a new shell for every chunk. Every `zsh` chunk then runs
 #' in one long-lived zsh process (see [zsh_run()]).
 #'
+#' As in R chunks, each command's output appears right after its code. zsh's
+#' own parser decides where commands start and end, so a command that spans
+#' several lines (a loop, a heredoc, a line ending in `\`) stays together. Use
+#' `results: hold` to put all the output after all the code.
+#'
 #' Besides the usual chunk options (`eval`, `echo`, `include`, `results`,
 #' ...), `zsh` chunks understand:
 #'
@@ -27,27 +32,71 @@ eng_zsh <- function(options) {
     return(knitr::engine_output(options, options$code, ""))
   }
   res <- run_chunk(options)
-  out <- res$output
   if (res$state != "done" || res$status != 0) {
-    if (!isTRUE(options$error)) stop(failure(res), with_output(out), call. = FALSE)
-    if (res$state != "done") {
-      out <- paste0(
-        out, if (nzchar(out) && !endsWith(out, "\n")) "\n",
-        "Error: ", failure(res), "\n"
-      )
-    }
+    if (!isTRUE(options$error)) stop(failure(res), with_output(res$output), call. = FALSE)
   }
-  knitr::engine_output(options, options$code, sub("\n$", "", out))
+  outs <- res$units
+  if (res$state != "done") {
+    # note the lost session after the command that was running
+    k <- min(res$done + 1L, length(outs))
+    outs[k] <- paste0(
+      outs[k], if (nzchar(outs[k]) && !endsWith(outs[k], "\n")) "\n",
+      "Error: ", failure(res), "\n"
+    )
+  }
+  knitr::engine_output(options, out = interleave(res$lines, res$starts, outs, options))
 }
 
 run_chunk <- function(options) {
   zsh <- options$engine.path
   if (is.list(zsh)) zsh <- zsh[[options$engine]]
+  lines <- as_lines(options$code)
+  cmds <- command_starts(lines, zsh)
+  # results: hold puts all the output after all the code, as one piece
+  if (identical(options$results, "hold")) cmds$starts <- 1L
   run_code(
-    options$code, options$session %||% "default",
+    lines, options$session %||% "default",
     timeout = options$timeout %||% getOption("conch.timeout", Inf),
-    zsh = zsh
+    zsh = zsh, starts = cmds$starts, complete = cmds$complete
   )
+}
+
+# The chunk as knitr's engine_output() takes it from evaluate(): each
+# command's code followed by its output, as for R chunks. Code that prints
+# nothing joins the code after it, and output with no code shown in between
+# (echo: false) joins the output before it.
+interleave <- function(lines, starts, outputs, options) {
+  shown <- if (isFALSE(options$echo)) {
+    rep(FALSE, length(lines))
+  } else if (is.numeric(options$echo)) {
+    seq_along(lines) %in% options$echo
+  } else {
+    rep(TRUE, length(lines))
+  }
+  ends <- c(starts[-1] - 1L, length(lines))
+  pieces <- list()
+  src <- character()
+  add_source <- function() {
+    if (length(src)) {
+      pieces[[length(pieces) + 1]] <<- structure(list(src = paste(src, collapse = "\n")), class = "source")
+    }
+    src <<- character()
+  }
+  for (k in seq_along(starts)) {
+    idx <- starts[k]:ends[k]
+    src <- c(src, lines[idx][shown[idx]])
+    if (nzchar(outputs[k])) {
+      add_source()
+      last <- length(pieces)
+      if (last && is.character(pieces[[last]])) {
+        pieces[[last]] <- paste0(pieces[[last]], outputs[k])
+      } else {
+        pieces[[last + 1]] <- outputs[k]
+      }
+    }
+  }
+  add_source()
+  pieces
 }
 
 # knitr calls this instead of the engine when a cached chunk hasn't changed,

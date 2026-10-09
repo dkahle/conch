@@ -61,10 +61,15 @@ cd /tmp
 
 ``` zsh
 shout "hello from $name"
-pwd
 #> HELLO FROM CONCH!
+pwd
 #> /tmp
 ```
+
+As in R chunks, each command’s output follows its code, and a command
+that spans several lines (a loop, a heredoc, a line ending in `\`) stays
+together. Add `results: hold` to a chunk to put all its output at the
+end instead.
 
 R can read the shell’s variables, inline as well (this shell is in
 /tmp), and set them:
@@ -86,8 +91,8 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 
 ## Chunk options
 
-Alongside the usual ones (`eval`, `echo`, `include`, `results: asis`,
-…):
+Alongside the usual ones (`eval`, `echo`, `include`, `collapse`,
+`results: asis` or `hold`, …):
 
 - `session`: the session to run in. Each name is its own shell; the
   default is `"default"`.
@@ -111,12 +116,14 @@ Alongside the usual ones (`eval`, `echo`, `include`, `results: asis`,
 ## How it works
 
 Each session is a `zsh -f` process that conch holds open. For each
-chunk, conch writes the code to a temporary file, has zsh `source` it
-with stdin from `/dev/null`, then prints a random marker with the exit
-status and collects output until the marker appears. Because the code is
-sourced rather than piped into the shell, a command that reads stdin
-can’t swallow the code after it, and a syntax error can’t leave the
-shell waiting for more input.
+chunk, conch first asks zsh’s parser where each command starts, using a
+zsh that only parses (`-n`) and never runs anything. It writes the code
+to a temporary file with a marker line between commands, has the session
+`source` that file with stdin from `/dev/null`, and splits the output at
+the markers. The markers pass `$?` and `$_` through untouched. Because
+the code is sourced rather than piped into the shell, a command that
+reads stdin can’t swallow the code after it, and a syntax error can’t
+leave the shell waiting for more input.
 
 ## Things to know
 
@@ -129,9 +136,8 @@ shell waiting for more input.
   repeatedly from one R console, call `zsh_restart(NULL)` between
   renders.
 - **`exit` and `set -e` end the session.** With `set -e` on, the session
-  ends at the first failing command, and also when a chunk’s last
-  command returns non-zero. conch says so, and the next chunk gets a
-  fresh shell.
+  ends at the first failing command, as a script would. conch says so,
+  and the next chunk gets a fresh shell.
 - **Caching saves no time.** A cached chunk shows its saved output, but
   conch runs its code again, discarding the output, so later chunks
   still see its effects. Quarto’s `freeze` works as usual.

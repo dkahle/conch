@@ -16,6 +16,101 @@ Inline: `r conch::zsh_get("x")`.
   expect_match(out, "Inline: hello.", fixed = TRUE)
 })
 
+test_that("each command's output follows its code", {
+  local_fresh_sessions()
+  out <- knit_text(r"---(
+```{zsh}
+echo one
+x=2
+echo two $x
+for i in 1 2; do
+  echo "i=$i"
+done
+cat <<EOF
+body
+EOF
+```
+)---")
+  at <- function(s) regexpr(s, out, fixed = TRUE)
+  expect_true(all(diff(c(
+    at("echo one"), at("## one"), at("x=2"), at("## two 2"),
+    at("done"), at("## i=1\n## i=2"), at("EOF\n```"), at("## body")
+  )) > 0))
+})
+
+test_that("$? and $_ carry over from one command to the next", {
+  local_fresh_sessions()
+  out <- knit_text(r"---(
+```{zsh}
+false
+echo "status $?"
+echo first second
+echo "last $_"
+```
+)---")
+  expect_match(out, "## status 1", fixed = TRUE)
+  expect_match(out, "## last second", fixed = TRUE)
+})
+
+test_that("collapse = TRUE interleaves output in one block, as for R chunks", {
+  local_fresh_sessions()
+  out <- knit_text("```{zsh, collapse=TRUE, comment='#'}\necho one\necho two\n```")
+  expect_match(out, "``` zsh\necho one\n# one\necho two\n# two\n```", fixed = TRUE)
+})
+
+test_that("results = 'hold' and echo = FALSE put the output in one piece", {
+  local_fresh_sessions()
+  held <- knit_text("```{zsh, results='hold'}\necho one\necho two\n```")
+  expect_match(held, "echo one\necho two\n```\n\n```\n## one\n## two", fixed = TRUE)
+  hidden <- knit_text("```{zsh, echo=FALSE}\necho one\necho two\n```")
+  expect_match(hidden, "## one\n## two", fixed = TRUE)
+  some <- knit_text("```{zsh, echo=2}\necho one\necho two\n```")
+  expect_no_match(some, "echo one", fixed = TRUE)
+  expect_match(some, "echo two", fixed = TRUE)
+})
+
+test_that("messages and traces use the chunk's own line numbers", {
+  local_fresh_sessions()
+  out <- knit_text(r"---(
+```{zsh, error=TRUE}
+echo one
+no_such_command_xyz
+set -x
+echo traced
+```
+)---")
+  expect_match(out, "## zsh:2: command not found: no_such_command_xyz", fixed = TRUE)
+  expect_match(out, "## +zsh:4> echo traced\n## traced", fixed = TRUE)
+  expect_no_match(out, "+zsh:[0-9]+> : ") # the markers' `:` stays hidden
+  zsh_run("set +x", intern = TRUE)
+})
+
+test_that("a syntax error shows up after the command that has it", {
+  local_fresh_sessions()
+  out <- knit_text("```{zsh, error=TRUE}\necho before\necho \"unterminated\n```")
+  at <- function(s) regexpr(s, out, fixed = TRUE)
+  expect_true(at("## before") < at("echo \"unterminated"))
+  expect_true(at("echo \"unterminated") < at("## zsh:2: unmatched"))
+  expect_true(at("## zsh:2: unmatched") > 0)
+})
+
+test_that("under set -e, a harmless failure at the end of a chunk keeps the session", {
+  local_fresh_sessions()
+  out <- knit_text(r"---(
+```{zsh, error=TRUE}
+set -e
+kept=yes
+[[ -n "" ]] && echo never
+```
+
+```{zsh}
+echo "kept: $kept"
+set +e
+```
+)---")
+  expect_match(out, "## kept: yes", fixed = TRUE)
+})
+
 test_that("a failing chunk stops the render unless error = TRUE", {
   local_fresh_sessions()
   # (plain knitr defaults to error = TRUE; Quarto and rmarkdown use FALSE)

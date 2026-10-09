@@ -18,6 +18,11 @@ one, which starts a new shell for every chunk. Every \code{zsh} chunk then runs
 in one long-lived zsh process (see \code{\link[=zsh_run]{zsh_run()}}).
 }
 \details{
+As in R chunks, each command's output appears right after its code. zsh's
+own parser decides where commands start and end, so a command that spans
+several lines (a loop, a heredoc, a line ending in \verb{\\}) stays together. Use
+\code{results: hold} to put all the output after all the code.
+
 Besides the usual chunk options (\code{eval}, \code{echo}, \code{include}, \code{results},
 ...), \code{zsh} chunks understand:
 \itemize{
