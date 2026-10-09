@@ -60,8 +60,10 @@ test_that("`exit` ends the session with a clear error; the next call starts fres
 test_that("a timeout kills the session and everything it started", {
   local_fresh_sessions()
   zsh_run("marker=1")
-  # (the last line: some sandboxes add a complaint about renicing the job)
-  bg <- as.integer(utils::tail(zsh_run("sleep 60 & print $!", intern = TRUE), 1))
+  # (via a variable, not the output: some sandboxes print a complaint about
+  # renicing the job, at an unpredictable point)
+  zsh_run("sleep 60 & bgpid=$!", intern = TRUE)
+  bg <- as.integer(zsh_get("bgpid"))
   start <- Sys.time()
   expect_error(zsh_run("sleep 30", timeout = 1), "within 1 seconds")
   expect_lt(as.numeric(difftime(Sys.time(), start, units = "secs")), 10)
