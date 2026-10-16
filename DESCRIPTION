@@ -1,12 +1,13 @@
 Package: conch
-Title: Persistent 'zsh' Sessions for 'knitr' and 'Quarto'
+Title: Persistent 'zsh' and 'bash' Sessions for 'knitr' and 'Quarto'
 Version: 0.0.0.9000
 Authors@R:
     person("David", "Kahle", , "david_kahle@baylor.edu", role = c("aut", "cre"))
-Description: A 'knitr' language engine that runs the 'zsh' chunks of an R
-    Markdown or 'Quarto' document in one long-lived 'zsh' process, so
+Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
+    of an R Markdown or 'Quarto' document in long-lived shell processes, so
     variables, functions, aliases, options and the working directory carry
-    over from chunk to chunk. R code can also read and set 'zsh' variables.
+    over from chunk to chunk. R code can also read and set the shells'
+    variables.
 License: MIT + file LICENSE
 URL: https://github.com/dkahle/conch
 BugReports: https://github.com/dkahle/conch/issues
@@ -21,5 +22,5 @@ Suggests:
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
-SystemRequirements: zsh
+SystemRequirements: zsh and/or bash
 OS_type: unix

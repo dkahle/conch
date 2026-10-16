@@ -1,9 +1,9 @@
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
-check_name <- function(name) {
+check_name <- function(name, shell) {
   ok <- is.character(name) && length(name) == 1 && !is.na(name) &&
     grepl("^[A-Za-z_][A-Za-z0-9_]*$", name)
-  if (!ok) stop("not a valid zsh variable name: ", deparse(name), call. = FALSE)
+  if (!ok) stop("not a valid ", shell, " variable name: ", deparse(name), call. = FALSE)
 }
 
 check_session <- function(session) {
@@ -12,7 +12,8 @@ check_session <- function(session) {
   if (!ok) stop("`session` must be a single non-empty string", call. = FALSE)
 }
 
-# Single-quote for zsh. Works whatever quoting options the session has set.
+# Single-quote for the shell. Works whatever quoting options a zsh session
+# has set.
 sh_quote <- function(x) {
   if (!length(x)) return(character()) # paste0() would give "''"
   paste0("'", gsub("'", "'\\''", x, fixed = TRUE), "'")

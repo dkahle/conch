@@ -2,23 +2,27 @@
 % Please edit documentation in R/session.R
 \name{zsh_restart}
 \alias{zsh_restart}
-\title{Restart zsh sessions}
+\alias{bash_restart}
+\title{Restart shell sessions}
 \usage{
 zsh_restart(session = "default")
+
+bash_restart(session = "default")
 }
 \arguments{
-\item{session}{Session names. \code{NULL} restarts every session.}
+\item{session}{Session names. \code{NULL} restarts every session of that shell.}
 }
 \value{
 \code{NULL}, invisibly.
 }
 \description{
-Kills the zsh process behind a session. The next chunk or call that uses
+Kills the shell process behind a session. The next chunk or call that uses
 the session starts a fresh shell.
 }
 \details{
 Sessions otherwise last as long as the R process. \verb{quarto render} and the
 RStudio Render and Knit buttons use a new R process each time, so every
 render starts fresh. If you render repeatedly from one R console, call
-\code{zsh_restart(NULL)} between renders to get the same.
+\code{zsh_restart(NULL)} and \code{bash_restart(NULL)} between renders to get the
+same.
 }

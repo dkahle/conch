@@ -1,25 +1,27 @@
-#' The knitr engine for zsh chunks
+#' The knitr engines for zsh and bash chunks
 #'
-#' Loading conch makes this knitr's `zsh` engine, in place of the built-in
-#' one, which starts a new shell for every chunk. Every `zsh` chunk then runs
-#' in one long-lived zsh process (see [zsh_run()]).
+#' Loading conch makes these knitr's `zsh` and `bash` engines, in place of the
+#' built-in ones, which start a new shell for every chunk. Every `zsh` chunk
+#' then runs in one long-lived zsh process, and every `bash` chunk in one
+#' long-lived bash process (see [zsh_run()]).
 #'
-#' As in R chunks, each command's output appears right after its code. zsh's
-#' own parser decides where commands start and end, so a command that spans
-#' several lines (a loop, a heredoc, a line ending in `\`) stays together. Use
-#' `results: hold` to put all the output after all the code.
+#' As in R chunks, each command's output appears right after its code. The
+#' shell's own parser decides where commands start and end, so a command that
+#' spans several lines (a loop, a heredoc, a line ending in `\`) stays
+#' together. Use `results: hold` to put all the output after all the code.
 #'
 #' Besides the usual chunk options (`eval`, `echo`, `include`, `results`,
-#' ...), `zsh` chunks understand:
+#' ...), these chunks understand:
 #'
 #' * `session`: the session to run in, `"default"` unless you say otherwise.
-#'   Each name is a separate zsh process.
+#'   Each name is a separate shell process.
 #' * `timeout`: seconds to wait before killing the session. Defaults to
 #'   `getOption("conch.timeout", Inf)`.
 #' * `error`: as with knitr's built-in shell engines, a non-zero exit status
 #'   stops the render unless `error` is `TRUE`.
-#' * `engine.path`: the zsh to start, e.g. `/opt/homebrew/bin/zsh`. It only
-#'   matters for the chunk that starts a session.
+#' * `engine.path`: the shell to start, e.g. `/opt/homebrew/bin/bash`. It
+#'   only matters for the chunk that starts a session. The options
+#'   `conch.zsh` and `conch.bash` set the default.
 #'
 #' A cached chunk (`cache: true`) shows its saved output, but conch runs its
 #' code again (discarding the output) so later chunks still see its effects.
@@ -27,11 +29,17 @@
 #' @param options Chunk options, from knitr.
 #' @return The chunk's output, for knitr.
 #' @export
-eng_zsh <- function(options) {
+eng_zsh <- function(options) eng_shell(options, "zsh")
+
+#' @rdname eng_zsh
+#' @export
+eng_bash <- function(options) eng_shell(options, "bash")
+
+eng_shell <- function(options, shell) {
   if (!isTRUE(options$eval)) {
     return(knitr::engine_output(options, options$code, ""))
   }
-  res <- run_chunk(options)
+  res <- run_chunk(options, shell)
   if (res$state != "done" || res$status != 0) {
     if (!isTRUE(options$error)) stop(failure(res), with_output(res$output), call. = FALSE)
   }
@@ -47,17 +55,17 @@ eng_zsh <- function(options) {
   knitr::engine_output(options, out = interleave(res$lines, res$starts, outs, options))
 }
 
-run_chunk <- function(options) {
-  zsh <- options$engine.path
-  if (is.list(zsh)) zsh <- zsh[[options$engine]]
+run_chunk <- function(options, shell) {
+  path <- options$engine.path
+  if (is.list(path)) path <- path[[options$engine]]
   lines <- as_lines(options$code)
-  cmds <- command_starts(lines, zsh)
+  cmds <- command_starts(lines, shell, path)
   # results: hold puts all the output after all the code, as one piece
   if (identical(options$results, "hold")) cmds$starts <- 1L
   run_code(
-    lines, options$session %||% "default",
+    lines, shell, options$session %||% "default",
     timeout = options$timeout %||% getOption("conch.timeout", Inf),
-    zsh = zsh, starts = cmds$starts, complete = cmds$complete
+    path = path, starts = cmds$starts, complete = cmds$complete
   )
 }
 
@@ -103,9 +111,12 @@ interleave <- function(lines, starts, outputs, options) {
 # then reuses the saved output. Later chunks still need the chunk's effects
 # on the shell (variables, cwd, ...), so run it again and drop the output.
 # At cache levels 1 and 2 knitr calls the engine afterwards anyway.
-cache_zsh <- function(options) {
+cache_shell <- function(options, shell) {
   if (isTRUE(options$eval) && (!isTRUE(options$include) || options$cache == 3)) {
-    run_chunk(options)
+    run_chunk(options, shell)
   }
   invisible()
 }
+
+cache_zsh <- function(options) cache_shell(options, "zsh")
+cache_bash <- function(options) cache_shell(options, "bash")

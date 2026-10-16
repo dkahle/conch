@@ -1,11 +1,12 @@
-#' Run zsh code in a persistent session
+#' Run code in a persistent shell session
 #'
-#' Sends `code` to a long-lived zsh process, so the variables, functions,
-#' aliases, options and working directory it sets are still there for the
-#' next call. This is what `zsh` chunks use.
+#' Sends `code` to a long-lived zsh or bash process, so the variables,
+#' functions, aliases, options and working directory it sets are still there
+#' for the next call. This is what `zsh` and `bash` chunks use.
 #'
-#' @param code zsh code, as a string or a character vector of lines.
-#' @param session Session name. Each name is a separate zsh process.
+#' @param code Shell code, as a string or a character vector of lines.
+#' @param session Session name. Each name is a separate shell process, and
+#'   zsh and bash sessions are separate even when they share a name.
 #' @param intern If `FALSE`, print the output and return the exit status
 #'   invisibly. If `TRUE`, return the output lines, with a `"status"`
 #'   attribute when the exit status isn't 0, as [system()] does.
@@ -18,9 +19,25 @@
 #' zsh_run('print -r -- "$greeting from zsh $ZSH_VERSION"')
 #' zsh_run("print -l a b c", intern = TRUE)
 #' zsh_restart()
+#' @examplesIf nzchar(Sys.which("bash"))
+#' bash_run("greeting=hello")
+#' bash_run('echo "$greeting from bash $BASH_VERSION"')
+#' bash_restart()
 zsh_run <- function(code, session = "default", intern = FALSE,
                     timeout = getOption("conch.timeout", Inf)) {
-  res <- run_code(code, session, timeout, complete = command_starts(code)$complete)
+  shell_run(code, "zsh", session, intern, timeout)
+}
+
+#' @rdname zsh_run
+#' @export
+bash_run <- function(code, session = "default", intern = FALSE,
+                     timeout = getOption("conch.timeout", Inf)) {
+  shell_run(code, "bash", session, intern, timeout)
+}
+
+shell_run <- function(code, shell, session, intern, timeout) {
+  complete <- command_starts(code, shell)$complete
+  res <- run_code(code, shell, session, timeout, complete = complete)
   if (res$state != "done") stop(failure(res), with_output(res$output), call. = FALSE)
   if (!intern) {
     cat(res$output)
@@ -35,28 +52,33 @@ zsh_run <- function(code, session = "default", intern = FALSE,
 # start (see command_starts()); each command's output comes back separately,
 # in `units`. `complete` is FALSE when the code ends inside an unfinished
 # command, such as an unterminated heredoc.
-run_code <- function(code, session = "default", timeout = Inf, zsh = NULL,
-                     starts = 1L, complete = TRUE) {
+run_code <- function(code, shell = "zsh", session = "default", timeout = Inf,
+                     path = NULL, starts = 1L, complete = TRUE) {
   lines <- as_lines(code)
-  p <- get_session(session, zsh)
-  # The code goes in a file for zsh to source, never through zsh's stdin.
+  p <- get_session(shell, session, path)
+  # The code goes in a file for the shell to source, never through its stdin.
   # Otherwise a command that reads stdin (cat, read, ssh) would swallow the
-  # code after it, and an unterminated quote would leave zsh waiting forever.
-  file <- tempfile("conch", fileext = ".zsh")
+  # code after it, and an unterminated quote would leave the shell waiting
+  # forever.
+  file <- tempfile("conch", fileext = switch(shell, zsh = ".zsh", bash = ".sh"))
   on.exit(unlink(file), add = TRUE)
   # The file's random name doubles as the token in conch's markers. (tempfile()
   # leaves R's random number stream alone; sample() would not.)
-  tok <- sub("[.]zsh$", "", basename(file))
-  script <- build_script(lines, starts, complete, tok)
+  tok <- sub("[.][a-z]+$", "", basename(file))
+  script <- build_script(shell, lines, starts, complete, tok)
   writeLines(enc2utf8(script$text), file, useBytes = TRUE)
-  cmd <- sprintf(
-    "\\builtin source %s </dev/null; \\builtin printf '\\n%%s:end:%%d\\n' %s $? >&$__conch_fd",
-    sh_quote(file), tok
-  )
+  # bash names this file in messages from functions it defines, even in later
+  # chunks, so keep its line map around
+  if (shell == "bash") assign(basename(file), script$orig, envir = the$line_maps)
+  cmd <- driver_line(shell, file, tok)
   p$write_input(paste0(cmd, "\n"))  # write_input() doesn't add the newline
   res <- read_result(p, tok, timeout)
-  if (res$state != "done") forget_session(session)
-  units <- split_units(tidy_output(res$output, file, tok, cmd, script), tok, length(starts))
+  if (res$state != "done") forget_session(shell, session)
+  out <- tidy_output(shell, res$output, file, tok, cmd, script)
+  units <- split_units(out, tok, length(starts))
+  if (shell == "bash") {
+    units$outputs <- untrace_level(units$outputs, units$flags, units$done, attr(out, "xtrace"))
+  }
   # A run that reached the last marker reports the last command's status; one
   # that stopped early (a syntax error, a top-level `return`) reports source's.
   if (res$state == "done" && units$done == length(starts)) {
@@ -68,20 +90,21 @@ run_code <- function(code, session = "default", timeout = Inf, zsh = NULL,
   res$lines <- lines
   res$starts <- starts
   res$timeout <- timeout
+  res$shell <- shell
   res
 }
 
-# The file zsh sources: the code, with a marker line between commands and one
-# at the end (unless the code ends inside an unfinished command, which would
-# swallow it). `orig` maps the file's lines back to the code's.
-build_script <- function(lines, starts, complete, tok) {
+# The file the shell sources: the code, with a marker line between commands
+# and one at the end (unless the code ends inside an unfinished command, which
+# would swallow it). `orig` maps the file's lines back to the code's.
+build_script <- function(shell, lines, starts, complete, tok) {
   ends <- c(starts[-1] - 1L, length(lines))
   text <- character()
   orig <- integer()
   marker <- logical()
   for (k in seq_along(starts)) {
     if (k > 1) {
-      text <- c(text, mark_line(tok, k - 1))
+      text <- c(text, mark_line(shell, tok, k - 1))
       orig <- c(orig, starts[k])
       marker <- c(marker, TRUE)
     }
@@ -97,24 +120,11 @@ build_script <- function(lines, starts, complete, tok) {
       orig <- c(orig, length(lines))
       marker <- c(marker, TRUE)
     }
-    text <- c(text, mark_line(tok, length(starts), last = TRUE))
+    text <- c(text, mark_line(shell, tok, length(starts), last = TRUE))
     orig <- c(orig, length(lines))
     marker <- c(marker, TRUE)
   }
   list(text = text, orig = orig, marker = marker)
-}
-
-# A line that prints the marker "\n<tok>:<j>:<status>\n" after command j, on
-# conch's private copy of stdout. It hands $? and $_ on to the next command
-# unchanged; the `&&` keeps a failure from tripping `set -e`, and the redirect
-# keeps the function out of `set -x` traces. (The `:` that puts $_ back is
-# still traced; tidy_output() removes that.) The last marker instead returns
-# 0, so that `source` doesn't trip `set -e` when the last command failed in a
-# way that wouldn't stop a script, as in `[[ -f x ]] && cat x`.
-mark_line <- function(tok, j, last = FALSE) {
-  print <- sprintf("\\builtin printf '\\n%%s:%%d:%%d\\n' %s %d $1 >&$__conch_fd", tok, j)
-  if (last) return(sprintf("() { %s } $? 2>/dev/null", print))
-  sprintf('() { %s; \\return $1 } $? "$_" 2>/dev/null && \\builtin : "$_"', print)
 }
 
 # Collect output until the line "\n<tok>:end:<source's status>\n" shows up.
@@ -152,46 +162,22 @@ read_result <- function(p, tok, timeout) {
   )
 }
 
-tidy_output <- function(x, file, tok, cmd, script) {
-  # `set -v` echoes conch's command line and marker lines as zsh reads them
-  if (startsWith(x, paste0(cmd, "\n"))) x <- substring(x, nchar(cmd) + 2)
-  for (m in unique(script$text[script$marker])) {
-    x <- gsub(paste0(m, "\n"), "", x, fixed = TRUE)
-  }
-  # `set -x` traces conch's `source` and `printf`, and the markers' `:`
-  x <- sub(paste0("^\\+[^\n]*> (builtin )?source [^\n]*", tok, "[^\n]*\n"), "", x)
-  x <- sub(paste0("\\+[^\n >]*> (builtin )?printf [^\n]*", tok, "[^\n]*\n$"), "", x)
-  marker_lines <- which(script$marker)
-  if (length(marker_lines)) {
-    x <- gsub(paste0(
-      "\\+", rx_escape(file), ":(", paste(marker_lines, collapse = "|"), ")> [^\n]*\n"
-    ), "", x)
-  }
-  # zsh names the temp file in messages and traces. Say "zsh", as `zsh -c`
-  # does, with line numbers that don't count conch's marker lines.
-  m <- gregexpr(paste0(rx_escape(file), ":[0-9]+"), x)
-  hits <- regmatches(x, m)[[1]]
-  if (length(hits)) {
-    # (a syntax error found at the end of the file names the line after it)
-    n <- pmin(as.integer(substring(hits, nchar(file) + 2)), length(script$orig))
-    regmatches(x, m) <- list(paste0("zsh:", script$orig[n]))
-  }
-  gsub(file, "zsh", x, fixed = TRUE)
-}
-
-# Split the output at the markers: one piece per command.
+# Split the output at the markers: one piece per command. bash's markers also
+# carry the shell's flags, $-.
 split_units <- function(x, tok, n) {
   outputs <- character(n)
   status <- rep(NA_integer_, n)
+  flags <- rep(NA_character_, n)
   done <- 0L
   pos <- 1L
-  m <- gregexpr(paste0("\n", tok, ":([0-9]+):(-?[0-9]+)\n"), x, perl = TRUE)[[1]]
+  m <- gregexpr(paste0("\n", tok, ":([0-9]+):(-?[0-9]+)(?::([A-Za-z]*))?\n"), x, perl = TRUE)[[1]]
   if (m[1] != -1) {
     cs <- attr(m, "capture.start")
     cl <- attr(m, "capture.length")
     for (i in seq_along(m)) {
       j <- as.integer(substr(x, cs[i, 1], cs[i, 1] + cl[i, 1] - 1))
       status[j] <- as.integer(substr(x, cs[i, 2], cs[i, 2] + cl[i, 2] - 1))
+      if (cs[i, 3] > 0) flags[j] <- substr(x, cs[i, 3], cs[i, 3] + cl[i, 3] - 1)
       outputs[j] <- paste0(outputs[j], substr(x, pos, m[i] - 1))
       pos <- m[i] + attr(m, "match.length")[i]
       done <- max(done, j)
@@ -201,7 +187,7 @@ split_units <- function(x, tok, n) {
   # the code stopped (or, after the last command, is late background output).
   k <- min(done + 1L, n)
   outputs[k] <- paste0(outputs[k], substr(x, pos, nchar(x)))
-  list(outputs = outputs, status = status, done = done)
+  list(outputs = outputs, status = status, flags = flags, done = done)
 }
 
 rx_escape <- function(x) gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", x)
@@ -209,14 +195,14 @@ rx_escape <- function(x) gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", x)
 failure <- function(res) {
   switch(res$state,
     timeout = sprintf(paste(
-      "zsh didn't finish within %s seconds, so conch killed the session;",
+      "%s didn't finish within %s seconds, so conch killed the session;",
       "its variables and other state are gone"
-    ), format(res$timeout)),
+    ), res$shell, format(res$timeout)),
     died = sprintf(paste(
-      "the zsh session ended with exit status %d (an `exit`, or a failure",
+      "the %s session ended with exit status %d (an `exit`, or a failure",
       "with `set -e` on), so its variables and other state are gone"
-    ), res$status),
-    sprintf("zsh exited with status %d", res$status)
+    ), res$shell, res$status),
+    sprintf("%s exited with status %d", res$shell, res$status)
   )
 }
 

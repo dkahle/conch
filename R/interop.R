@@ -1,8 +1,8 @@
-#' Read a zsh variable into R
+#' Read a shell variable into R
 #'
-#' Scalars come back as a string, integer and float variables as numbers,
-#' arrays as character vectors, and associative arrays as named character
-#' vectors sorted by key.
+#' Scalars come back as a string, integer variables as numbers (floats too,
+#' in zsh), arrays as character vectors (integer arrays as numbers, in bash),
+#' and associative arrays as named character vectors sorted by key.
 #'
 #' @param name Variable name.
 #' @inheritParams zsh_run
@@ -13,13 +13,23 @@
 #' zsh_get("fruits")
 #' zsh_get("n")
 #' zsh_restart()
-zsh_get <- function(name, session = "default") {
-  check_name(name)
-  file <- tempfile("conch-get")
-  on.exit(unlink(file), add = TRUE)
-  # Write the type, then the values, NUL-terminated, to a file: values can
-  # hold newlines, and the session's own output may include `set -x` traces.
-  code <- sprintf(paste(sep = "\n",
+#' @examplesIf nzchar(Sys.which("bash"))
+#' bash_run("fruits=(apple fig); declare -i n=3")
+#' bash_get("fruits")
+#' bash_get("n")
+#' bash_restart()
+zsh_get <- function(name, session = "default") get_var(name, "zsh", session)
+
+#' @rdname zsh_get
+#' @export
+bash_get <- function(name, session = "default") get_var(name, "bash", session)
+
+# Code that writes the variable's type, then its values, NUL-terminated, to a
+# file: values can hold newlines, and the session's own output may include
+# `set -x` traces. %1$s is the name and %2$s the file. zsh's runs in an
+# anonymous function, bash's in a subshell, so neither leaves anything behind.
+get_code <- list(
+  zsh = paste(sep = "\n",
     "() {",
     "  emulate -L zsh",
     "  local __conch_t=${(t)%1$s}",
@@ -37,34 +47,71 @@ zsh_get <- function(name, session = "default") {
     "    esac",
     "  } >%2$s",
     "}"
-  ), name, sh_quote(file))
-  res <- run_code(code, session)
+  ),
+  # `declare -p` starts with the variable's attributes, e.g. "declare -ai x=...".
+  bash = paste(sep = "\n",
+    "(",
+    "  set +eu",
+    "  __conch_t=$(builtin declare -p %1$s 2>/dev/null) || builtin exit 0",
+    "  __conch_t=${__conch_t#declare -}",
+    "  __conch_t=${__conch_t%%%% *}",
+    "  case $__conch_t in",
+    "    *A*)",
+    "      builtin printf '%%s\\0' association",
+    "      for __conch_k in \"${!%1$s[@]}\"; do",
+    "        builtin printf '%%s\\0' \"$__conch_k\" \"${%1$s[$__conch_k]}\"",
+    "      done ;;",
+    "    *a*)",
+    "      case $__conch_t in",
+    "        *i*) builtin printf '%%s\\0' integer_array ;;",
+    "        *) builtin printf '%%s\\0' array ;;",
+    "      esac",
+    "      if (( ${#%1$s[@]} )); then builtin printf '%%s\\0' \"${%1$s[@]}\"; fi ;;",
+    "    *)",
+    "      [[ -n ${%1$s+set} ]] || builtin exit 0",
+    "      case $__conch_t in",
+    "        *i*) builtin printf '%%s\\0' integer ;;",
+    "        *) builtin printf '%%s\\0' scalar ;;",
+    "      esac",
+    "      builtin printf '%%s\\0' \"$%1$s\" ;;",
+    "  esac >%2$s",
+    ") 2>/dev/null"
+  )
+)
+
+get_var <- function(name, shell, session) {
+  check_name(name, shell)
+  file <- tempfile("conch-get")
+  on.exit(unlink(file), add = TRUE)
+  res <- run_code(sprintf(get_code[[shell]], name, sh_quote(file)), shell, session)
   if (res$state != "done" || res$status != 0) {
     stop(failure(res), with_output(res$output), call. = FALSE)
   }
   vals <- read_nul(file)
   type <- sub("-.*", "", vals[1])
   if (is.na(type) || !nzchar(type)) {
-    stop("zsh variable `", name, "` is not set", call. = FALSE)
+    stop(shell, " variable `", name, "` is not set", call. = FALSE)
   }
   vals <- vals[-1]
   switch(type,
     association = {
       out <- vals[c(FALSE, TRUE)]
       names(out) <- vals[c(TRUE, FALSE)]
-      out
+      out[order(names(out))]
     },
-    integer = as_integer(vals),
+    integer = ,
+    integer_array = as_integer(vals),
     float = as.numeric(vals),
     vals
   )
 }
 
-#' Set zsh variables from R
+#' Set shell variables from R
 #'
 #' Length-one vectors become scalars, longer (or empty) vectors become arrays,
-#' and named vectors become associative arrays. Values are converted to text,
-#' and numbers are written out in full, never in scientific notation.
+#' and named vectors become associative arrays (which bash has from version
+#' 4). Values are converted to text, and numbers are written out in full,
+#' never in scientific notation.
 #'
 #' @param ... Named values, e.g. `zsh_set(n = 3, files = c("a.csv", "b.csv"))`.
 #' @param .session Session name.
@@ -74,53 +121,101 @@ zsh_get <- function(name, session = "default") {
 #' zsh_set(n = 3, fruits = c("apple", "fig"))
 #' zsh_run('for i in {1..$n}; do print -r -- "$i: $fruits"; done')
 #' zsh_restart()
-zsh_set <- function(..., .session = "default") {
-  vals <- list(...)
+#' @examplesIf nzchar(Sys.which("bash"))
+#' bash_set(n = 3, fruits = c("apple", "fig"))
+#' bash_run('for ((i = 1; i <= n; i++)); do echo "$i: ${fruits[*]}"; done')
+#' bash_restart()
+zsh_set <- function(..., .session = "default") set_vars(list(...), "zsh", .session)
+
+#' @rdname zsh_set
+#' @export
+bash_set <- function(..., .session = "default") set_vars(list(...), "bash", .session)
+
+set_vars <- function(vals, shell, session) {
   if (length(vals) == 0) return(invisible())
   nms <- names(vals)
   if (is.null(nms) || any(!nzchar(nms))) {
-    stop("every value needs a name, as in zsh_set(x = 1)", call. = FALSE)
+    stop("every value needs a name, as in ", shell, "_set(x = 1)", call. = FALSE)
   }
   code <- character()
   for (nm in nms) {
-    check_name(nm)
+    check_name(nm, shell)
     x <- vals[[nm]]
     if (is.factor(x)) x <- as.character(x)
     if (!is.atomic(x) || is.null(x)) {
       stop("`", nm, "` must be an atomic vector", call. = FALSE)
     }
     if (anyNA(x)) {
-      stop("`", nm, "` has missing values, which zsh can't hold", call. = FALSE)
+      stop("`", nm, "` has missing values, which ", shell, " can't hold", call. = FALSE)
     }
-    v <- sh_quote(as_text(x))
-    # Unset first when the type changes, except for special variables (like
-    # path) and exported scalars, which would lose their special behaviour.
-    code <- c(code, if (!is.null(names(x))) {
-      c(
-        sprintf("[[ ${(t)%s-} == *special* ]] || unset %s", nm, nm),
-        sprintf("typeset -gA %s", nm),
-        sprintf("%s=(%s)", nm, paste(rbind(sh_quote(names(x)), v), collapse = " "))
-      )
-    } else if (length(x) == 1) {
-      c(
-        sprintf(paste(
-          "[[ ${(t)%1$s-} == (array|association|integer|float)* &&",
-          "${(t)%1$s-} != *special* ]] && unset %1$s"
-        ), nm),
-        sprintf("%s=%s", nm, v)
-      )
-    } else {
-      c(
-        sprintf("[[ ${(t)%s-} == *special* ]] || unset %s", nm, nm),
-        sprintf("%s=(%s)", nm, paste(v, collapse = " "))
-      )
-    })
+    code <- c(code, switch(shell, zsh = set_zsh, bash = set_bash)(nm, x, sh_quote(as_text(x))))
   }
-  res <- run_code(code, .session)
+  if (shell == "bash") code <- c(code, "builtin unset __conch_t")
+  res <- run_code(code, shell, session)
   if (res$state != "done" || res$status != 0) {
     stop(failure(res), with_output(res$output), call. = FALSE)
   }
   invisible()
+}
+
+# Unset first when the type changes, except for special variables (like
+# path) and exported scalars, which would lose their special behaviour.
+set_zsh <- function(nm, x, v) {
+  if (!is.null(names(x))) {
+    c(
+      sprintf("[[ ${(t)%s-} == *special* ]] || unset %s", nm, nm),
+      sprintf("typeset -gA %s", nm),
+      sprintf("%s=(%s)", nm, paste(rbind(sh_quote(names(x)), v), collapse = " "))
+    )
+  } else if (length(x) == 1) {
+    c(
+      sprintf(paste(
+        "[[ ${(t)%1$s-} == (array|association|integer|float)* &&",
+        "${(t)%1$s-} != *special* ]] && unset %1$s"
+      ), nm),
+      sprintf("%s=%s", nm, v)
+    )
+  } else {
+    c(
+      sprintf("[[ ${(t)%s-} == *special* ]] || unset %s", nm, nm),
+      sprintf("%s=(%s)", nm, paste(v, collapse = " "))
+    )
+  }
+}
+
+# bash can't turn an array into a scalar or an indexed array into an
+# associative one, so unset those; it only needs to drop the integer
+# attribute (which would do arithmetic on the value) to keep exports.
+# (`nm` is a checked name, so pasting it into the code is safe.)
+set_bash <- function(nm, x, v) {
+  flags <- paste0(
+    "__conch_t=$(builtin declare -p ", nm, " 2>/dev/null) || builtin :; ",
+    "__conch_t=${__conch_t#declare -}; __conch_t=${__conch_t%% *}"
+  )
+  if (!is.null(names(x))) {
+    keys <- paste0("[", sh_quote(names(x)), "]=", v)
+    c(
+      paste(
+        "if ((BASH_VERSINFO[0] < 4)); then builtin echo",
+        "\"bash $BASH_VERSION has no associative arrays\" >&2; builtin return 1; fi"
+      ),
+      paste("builtin unset", nm),
+      paste("builtin declare -A", nm),
+      paste0(nm, "=(", paste(keys, collapse = " "), ")")
+    )
+  } else if (length(x) == 1) {
+    c(
+      flags,
+      sprintf("case $__conch_t in *[aA]*) builtin unset %1$s ;; *i*) builtin declare +i %1$s ;; esac", nm),
+      paste0(nm, "=", v)
+    )
+  } else {
+    c(
+      flags,
+      sprintf("case $__conch_t in *A*) builtin unset %1$s ;; *i*) builtin declare +i %1$s ;; esac", nm),
+      paste0(nm, "=(", paste(v, collapse = " "), ")")
+    )
+  }
 }
 
 as_text <- function(x) {

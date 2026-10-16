@@ -2,9 +2,12 @@
 % Please edit documentation in R/engine.R
 \name{eng_zsh}
 \alias{eng_zsh}
-\title{The knitr engine for zsh chunks}
+\alias{eng_bash}
+\title{The knitr engines for zsh and bash chunks}
 \usage{
 eng_zsh(options)
+
+eng_bash(options)
 }
 \arguments{
 \item{options}{Chunk options, from knitr.}
@@ -13,27 +16,29 @@ eng_zsh(options)
 The chunk's output, for knitr.
 }
 \description{
-Loading conch makes this knitr's \code{zsh} engine, in place of the built-in
-one, which starts a new shell for every chunk. Every \code{zsh} chunk then runs
-in one long-lived zsh process (see \code{\link[=zsh_run]{zsh_run()}}).
+Loading conch makes these knitr's \code{zsh} and \code{bash} engines, in place of the
+built-in ones, which start a new shell for every chunk. Every \code{zsh} chunk
+then runs in one long-lived zsh process, and every \code{bash} chunk in one
+long-lived bash process (see \code{\link[=zsh_run]{zsh_run()}}).
 }
 \details{
-As in R chunks, each command's output appears right after its code. zsh's
-own parser decides where commands start and end, so a command that spans
-several lines (a loop, a heredoc, a line ending in \verb{\\}) stays together. Use
-\code{results: hold} to put all the output after all the code.
+As in R chunks, each command's output appears right after its code. The
+shell's own parser decides where commands start and end, so a command that
+spans several lines (a loop, a heredoc, a line ending in \verb{\\}) stays
+together. Use \code{results: hold} to put all the output after all the code.
 
 Besides the usual chunk options (\code{eval}, \code{echo}, \code{include}, \code{results},
-...), \code{zsh} chunks understand:
+...), these chunks understand:
 \itemize{
 \item \code{session}: the session to run in, \code{"default"} unless you say otherwise.
-Each name is a separate zsh process.
+Each name is a separate shell process.
 \item \code{timeout}: seconds to wait before killing the session. Defaults to
 \code{getOption("conch.timeout", Inf)}.
 \item \code{error}: as with knitr's built-in shell engines, a non-zero exit status
 stops the render unless \code{error} is \code{TRUE}.
-\item \code{engine.path}: the zsh to start, e.g. \verb{/opt/homebrew/bin/zsh}. It only
-matters for the chunk that starts a session.
+\item \code{engine.path}: the shell to start, e.g. \verb{/opt/homebrew/bin/bash}. It
+only matters for the chunk that starts a session. The options
+\code{conch.zsh} and \code{conch.bash} set the default.
 }
 
 A cached chunk (\code{cache: true}) shows its saved output, but conch runs its

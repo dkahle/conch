@@ -2,7 +2,8 @@
 % Please edit documentation in R/run.R
 \name{zsh_run}
 \alias{zsh_run}
-\title{Run zsh code in a persistent session}
+\alias{bash_run}
+\title{Run code in a persistent shell session}
 \usage{
 zsh_run(
   code,
@@ -10,11 +11,19 @@ zsh_run(
   intern = FALSE,
   timeout = getOption("conch.timeout", Inf)
 )
+
+bash_run(
+  code,
+  session = "default",
+  intern = FALSE,
+  timeout = getOption("conch.timeout", Inf)
+)
 }
 \arguments{
-\item{code}{zsh code, as a string or a character vector of lines.}
+\item{code}{Shell code, as a string or a character vector of lines.}
 
-\item{session}{Session name. Each name is a separate zsh process.}
+\item{session}{Session name. Each name is a separate shell process, and
+zsh and bash sessions are separate even when they share a name.}
 
 \item{intern}{If \code{FALSE}, print the output and return the exit status
 invisibly. If \code{TRUE}, return the output lines, with a \code{"status"}
@@ -27,9 +36,9 @@ the session is killed and its state is lost.}
 The exit status, or the output lines when \code{intern = TRUE}.
 }
 \description{
-Sends \code{code} to a long-lived zsh process, so the variables, functions,
-aliases, options and working directory it sets are still there for the
-next call. This is what \code{zsh} chunks use.
+Sends \code{code} to a long-lived zsh or bash process, so the variables,
+functions, aliases, options and working directory it sets are still there
+for the next call. This is what \code{zsh} and \code{bash} chunks use.
 }
 \examples{
 \dontshow{if (nzchar(Sys.which("zsh"))) withAutoprint(\{ # examplesIf}
@@ -37,5 +46,10 @@ zsh_run("greeting=hello")
 zsh_run('print -r -- "$greeting from zsh $ZSH_VERSION"')
 zsh_run("print -l a b c", intern = TRUE)
 zsh_restart()
+\dontshow{\}) # examplesIf}
+\dontshow{if (nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
+bash_run("greeting=hello")
+bash_run('echo "$greeting from bash $BASH_VERSION"')
+bash_restart()
 \dontshow{\}) # examplesIf}
 }

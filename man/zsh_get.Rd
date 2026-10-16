@@ -2,22 +2,26 @@
 % Please edit documentation in R/interop.R
 \name{zsh_get}
 \alias{zsh_get}
-\title{Read a zsh variable into R}
+\alias{bash_get}
+\title{Read a shell variable into R}
 \usage{
 zsh_get(name, session = "default")
+
+bash_get(name, session = "default")
 }
 \arguments{
 \item{name}{Variable name.}
 
-\item{session}{Session name. Each name is a separate zsh process.}
+\item{session}{Session name. Each name is a separate shell process, and
+zsh and bash sessions are separate even when they share a name.}
 }
 \value{
 The variable's value. It's an error if the variable isn't set.
 }
 \description{
-Scalars come back as a string, integer and float variables as numbers,
-arrays as character vectors, and associative arrays as named character
-vectors sorted by key.
+Scalars come back as a string, integer variables as numbers (floats too,
+in zsh), arrays as character vectors (integer arrays as numbers, in bash),
+and associative arrays as named character vectors sorted by key.
 }
 \examples{
 \dontshow{if (nzchar(Sys.which("zsh"))) withAutoprint(\{ # examplesIf}
@@ -25,5 +29,11 @@ zsh_run("fruits=(apple fig); typeset -i n=3")
 zsh_get("fruits")
 zsh_get("n")
 zsh_restart()
+\dontshow{\}) # examplesIf}
+\dontshow{if (nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
+bash_run("fruits=(apple fig); declare -i n=3")
+bash_get("fruits")
+bash_get("n")
+bash_restart()
 \dontshow{\}) # examplesIf}
 }

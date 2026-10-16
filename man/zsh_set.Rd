@@ -2,9 +2,12 @@
 % Please edit documentation in R/interop.R
 \name{zsh_set}
 \alias{zsh_set}
-\title{Set zsh variables from R}
+\alias{bash_set}
+\title{Set shell variables from R}
 \usage{
 zsh_set(..., .session = "default")
+
+bash_set(..., .session = "default")
 }
 \arguments{
 \item{...}{Named values, e.g. \code{zsh_set(n = 3, files = c("a.csv", "b.csv"))}.}
@@ -16,13 +19,19 @@ zsh_set(..., .session = "default")
 }
 \description{
 Length-one vectors become scalars, longer (or empty) vectors become arrays,
-and named vectors become associative arrays. Values are converted to text,
-and numbers are written out in full, never in scientific notation.
+and named vectors become associative arrays (which bash has from version
+4). Values are converted to text, and numbers are written out in full,
+never in scientific notation.
 }
 \examples{
 \dontshow{if (nzchar(Sys.which("zsh"))) withAutoprint(\{ # examplesIf}
 zsh_set(n = 3, fruits = c("apple", "fig"))
 zsh_run('for i in {1..$n}; do print -r -- "$i: $fruits"; done')
 zsh_restart()
+\dontshow{\}) # examplesIf}
+\dontshow{if (nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
+bash_set(n = 3, fruits = c("apple", "fig"))
+bash_run('for ((i = 1; i <= n; i++)); do echo "$i: ${fruits[*]}"; done')
+bash_restart()
 \dontshow{\}) # examplesIf}
 }

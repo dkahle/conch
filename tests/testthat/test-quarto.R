@@ -21,4 +21,6 @@ test_that("the demo renders with Quarto, with state carried across chunks", {
   expect_match(md, "this shell is in /tmp.", fixed = TRUE)
   expect_match(md, "1: apple fig", fixed = TRUE)
   expect_match(md, "3: apple fig", fixed = TRUE)
+  expect_match(md, "tick 2", fixed = TRUE)
+  expect_match(md, "the count is 2.", fixed = TRUE)
 })
