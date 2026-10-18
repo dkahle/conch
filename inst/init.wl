@@ -206,14 +206,19 @@ emit[v_] := Which[
   True, WriteString[stdout, textOf[v], "\n"]];
 
 (* Graphics go to a file in the run's figure directory, laid out
-   fig.width inches wide and rendered at dpi. If the export fails (no front
-   end), the result prints as text instead, after Export's message. *)
+   fig.width inches wide and rendered at dpi. The front end exports PDF at
+   magnification 0.72 (ImageSize -> 360 makes a 260 pt page), so a PDF asks
+   for magnification 1, and since Export's ImageSize doesn't reach a
+   graphic inside Style, the size goes on the graphic. If the export fails
+   (no front end), the result prints as text instead, after Export's
+   message. *)
 exportFigure[v_] := Module[{ext = Lookup[$opts, "dev", "png"],
     size = Round[72 Lookup[$opts, "fig.width", 7]], dpi = Lookup[$opts, "dpi", 72], file, res},
   file = FileNameJoin[{$opts["figures"], "figure-" <> ToString[++$figures] <> "." <> ext}];
   res = Which[
     ImageQ[v], Export[file, v],
     MemberQ[{"png", "jpeg"}, ext], Export[file, Rasterize[v, ImageSize -> size, ImageResolution -> dpi]],
+    ext === "pdf", Export[file, Style[Show[v, ImageSize -> size], Magnification -> 1]],
     True, Export[file, v, ImageSize -> size]];
   If[StringQ[res] && FileExistsQ[res],
     WriteString[stdout, "\n", $tok, ":fig:", res, "\n"],

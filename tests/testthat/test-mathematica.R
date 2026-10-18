@@ -216,6 +216,27 @@ test_that("a figure is fig.width * dpi pixels wide, as an R plot is", {
   expect_equal(dim(png::readPNG(file.path(dir, fig)))[2], 4 * 144)
 })
 
+test_that("an SVG figure is fig.width inches wide", {
+  local_wolfram()
+  dir <- withr::local_tempdir()
+  out <- knit_text("```{mathematica, fig.width=4, dev='svg'}\nPlot[x, {x, 0, 1}]\n```", dir)
+  fig <- regmatches(out, regexpr("figure/[^)\"]+[.]svg", out))
+  svg <- paste(readLines(file.path(dir, fig), n = 5, warn = FALSE), collapse = " ")
+  expect_match(svg, '<svg[^>]* width="288pt"')
+})
+
+test_that("a PDF figure is fig.width inches wide", {
+  local_wolfram()
+  dir <- withr::local_tempdir()
+  out <- knit_text("```{mathematica, fig.width=4, dev='pdf'}\nPlot[x, {x, 0, 1}]\n```", dir)
+  fig <- regmatches(out, regexpr("figure/[^)\"]+[.]pdf", out))
+  bytes <- readBin(file.path(dir, fig), "raw", file.size(file.path(dir, fig)))
+  pdf <- rawToChar(bytes[bytes != as.raw(0)])
+  box <- regmatches(pdf, regexpr("/MediaBox *\\[[^]]*\\]", pdf, useBytes = TRUE))
+  expect_length(box, 1)
+  expect_equal(as.numeric(strsplit(gsub("[^0-9. ]", "", box), " +")[[1]][4]), 4 * 72)
+})
+
 test_that("a cached mathematica chunk still sets up the kernel for later chunks", {
   local_wolfram()
   dir <- withr::local_tempdir()
