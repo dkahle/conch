@@ -2,9 +2,12 @@
 % Please edit documentation in R/wolfram.R
 \name{eng_mathematica}
 \alias{eng_mathematica}
+\alias{eng_wolfram}
 \title{The knitr engine for Mathematica chunks}
 \usage{
 eng_mathematica(options)
+
+eng_wolfram(options)
 }
 \arguments{
 \item{options}{Chunk options, from knitr.}
@@ -16,6 +19,10 @@ The chunk's output, for knitr.
 Loading conch makes this knitr's \code{mathematica} engine. Every \code{mathematica}
 chunk then runs in one long-lived Wolfram kernel (see \code{\link[=mathematica_run]{mathematica_run()}}),
 and each expression's output appears right after its code.
+
+\code{wolfram} chunks are the same engine, under the name that Positron and
+VS Code give the language. They share the same sessions, so what a
+\code{mathematica} chunk defines, a \code{wolfram} chunk can use.
 }
 \details{
 Besides the options shell chunks take (\code{session}, \code{timeout}, \code{error},
@@ -39,6 +46,12 @@ of graphics makes one figure each. Any other result that holds graphics,
 such as a \code{Grid} of plots or a \code{Manipulate} (which shows its first
 frame), makes one figure, scaled to \code{fig.width}. Exporting them needs the
 Wolfram front end, which the kernel starts the first time.
+
+Output follows the chunk's \code{comment} option in Wolfram Language's terms:
+with a prefix set (knitr's \verb{##}, or \verb{#>}), each expression's output
+becomes a \verb{(* ... *)} comment, so the code and its output read as valid
+Wolfram Language. With \code{comment: ""} (Quarto's default), output appears
+as it is.
 
 A syntax error or an \code{Abort[]} stops the chunk, and the render unless
 \code{error} is \code{TRUE}. Messages don't: they appear in the output, as warnings

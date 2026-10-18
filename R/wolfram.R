@@ -51,6 +51,10 @@ mathematica_restart <- function(session = "default") restart("mathematica", sess
 #' chunk then runs in one long-lived Wolfram kernel (see [mathematica_run()]),
 #' and each expression's output appears right after its code.
 #'
+#' `wolfram` chunks are the same engine, under the name that Positron and
+#' VS Code give the language. They share the same sessions, so what a
+#' `mathematica` chunk defines, a `wolfram` chunk can use.
+#'
 #' Besides the options shell chunks take (`session`, `timeout`, `error`,
 #' `engine.path`, see [eng_zsh()]), these chunks understand:
 #'
@@ -73,6 +77,12 @@ mathematica_restart <- function(session = "default") restart("mathematica", sess
 #' frame), makes one figure, scaled to `fig.width`. Exporting them needs the
 #' Wolfram front end, which the kernel starts the first time.
 #'
+#' Output follows the chunk's `comment` option in Wolfram Language's terms:
+#' with a prefix set (knitr's `##`, or `#>`), each expression's output
+#' becomes a `(* ... *)` comment, so the code and its output read as valid
+#' Wolfram Language. With `comment: ""` (Quarto's default), output appears
+#' as it is.
+#'
 #' A syntax error or an `Abort[]` stops the chunk, and the render unless
 #' `error` is `TRUE`. Messages don't: they appear in the output, as warnings
 #' do in R chunks.
@@ -81,6 +91,10 @@ mathematica_restart <- function(session = "default") restart("mathematica", sess
 #' @return The chunk's output, for knitr.
 #' @export
 eng_mathematica <- function(options) eng_shell(options, "mathematica")
+
+#' @rdname eng_mathematica
+#' @export
+eng_wolfram <- function(options) eng_shell(options, "mathematica")
 
 cache_mathematica <- function(options) cache_shell(options, "mathematica")
 
@@ -171,6 +185,24 @@ wolfram_dev <- function(dev) {
 }
 
 # A Wolfram Language string literal.
+# Wolfram Language has no line comments, and knitr's ## or #> would read as
+# slots, so with a comment prefix set, each piece of output becomes one
+# (* ... *) comment, its lines lined up under the first.
+wl_commented <- function(options) {
+  comment <- options$comment
+  is.character(comment) && length(comment) == 1 && !is.na(comment) && nzchar(comment) &&
+    !identical(options$results, "asis")
+}
+
+wl_comment <- function(x) {
+  end <- if (endsWith(x, "\n")) "\n" else ""
+  lines <- strsplit(sub("\n$", "", x), "\n", fixed = TRUE)[[1]]
+  if (!length(lines)) return(x)
+  lines <- paste0(c("(* ", rep("   ", length(lines) - 1)), lines)
+  lines[length(lines)] <- paste0(lines[length(lines)], " *)")
+  paste0(paste(lines, collapse = "\n"), end)
+}
+
 wl_quote <- function(x) paste0('"', gsub('(["\\\\])', "\\\\\\1", x), '"')
 
 # A Wolfram Language association, from a list of strings, numbers and flags.

@@ -161,21 +161,32 @@ Here is the real thing:
 ``` mathematica
 f[x_] := x^2 + 1
 f[3]
-#> 10
+(* 10 *)
 Solve[a x^2 + b x + c == 0, x]
-#> {{x -> (-b - Sqrt[b^2 - 4*a*c])/(2*a)}, {x -> (-b + Sqrt[b^2 - 4*a*c])/(2*a)}}
+(* {{x -> (-b - Sqrt[b^2 - 4*a*c])/(2*a)}, {x -> (-b + Sqrt[b^2 - 4*a*c])/(2*a)}} *)
 1/0
-#> Power::infy: Infinite expression 0^(-1) encountered.
-#> ComplexInfinity
+(* Power::infy: Infinite expression 0^(-1) encountered.
+   ComplexInfinity *)
 ```
 
 ``` mathematica
 Series[Sin[x]/x, {x, 0, 8}]
-#>      2    4      6       8
-#>     x    x      x       x          9
-#> 1 - -- + --- - ---- + ------ + O[x]
-#>     6    120   5040   362880
+(*      2    4      6       8
+       x    x      x       x          9
+   1 - -- + --- - ---- + ------ + O[x]
+       6    120   5040   362880 *)
 ```
+
+Where an R chunk would mark output with `#>`, a Mathematica chunk writes
+it as a `(* ... *)` comment, so the code and its output stay valid
+Wolfram Language (`comment: ""`, Quarto’s default, leaves it bare).
+Graphics become figures:
+
+``` mathematica
+Plot3D[Sin[x y], {x, 0, 3}, {y, 0, 3}]
+```
+
+<img src="man/figures/README-plot3d-1.png" alt="" width="576" />
 
 `inst/examples/mathematica.qmd` is a complete example document.
 
@@ -193,6 +204,8 @@ Series[Sin[x]/x, {x, 0, 8}]
 - `Print` output and messages appear where they happen. Messages don’t
   stop the render; a syntax error or `Abort[]` does, unless
   `error: true`.
+- `wolfram` chunks are the same as `mathematica` ones, under the name
+  Positron and VS Code give the language, and share their kernel.
 - `session`, `timeout`, `error` and `engine.path` work as for the
   shells. The option `conch.mathematica` sets the kernel to start (or
   the app it’s in); otherwise conch uses the kernel WolframScript is set

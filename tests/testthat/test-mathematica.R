@@ -1,5 +1,10 @@
 local_wolfram <- function(env = parent.frame()) local_fresh_sessions("mathematica", env)
 
+test_that("wolfram is another name for the mathematica engine", {
+  expect_identical(body(knitr::knit_engines$get("wolfram")), body(eng_mathematica))
+  expect_identical(knitr::cache_engines$get("wolfram"), cache_mathematica)
+})
+
 test_that("definitions carry over between calls", {
   local_wolfram()
   mathematica_run("f[x_] := x^2; n = 3;")
@@ -178,14 +183,40 @@ f[4]
 ```
 )---")
   at <- function(s) regexpr(s, out, fixed = TRUE)
-  expect_true(all(diff(c(at("f[3]"), at("## 9"), at('Print["hi"]'), at("## hi"), at("## 16"))) > 0))
+  expect_true(all(diff(c(at("f[3]"), at("(* 9 *)"), at('Print["hi"]'), at("(* hi *)"), at("(* 16 *)"))) > 0))
   expect_match(out, "``` mathematica", fixed = TRUE)
+})
+
+test_that("wolfram chunks share the mathematica chunks' kernel", {
+  local_wolfram()
+  out <- knit_text(r"---(
+```{mathematica}
+shared = 6 7;
+```
+
+```{wolfram}
+shared
+```
+)---")
+  expect_match(out, "``` wolfram\nshared\n```\n\n```\n(* 42 *)", fixed = TRUE)
+})
+
+test_that("with a comment prefix, output becomes (* *) comments; without, it's bare", {
+  expect_equal(wl_comment("10\n"), "(* 10 *)\n")
+  expect_equal(wl_comment("a\nb"), "(* a\n   b *)")
+  expect_true(wl_commented(list(comment = "##")))
+  expect_false(wl_commented(list(comment = "")))
+  expect_false(wl_commented(list(comment = NA)))
+  expect_false(wl_commented(list(comment = "#>", results = "asis")))
+  local_wolfram()
+  out <- knit_text("```{mathematica, comment=''}\n6 7\n```")
+  expect_match(out, "```\n42\n```", fixed = TRUE)
 })
 
 test_that("the form chunk option picks InputForm, 2D or TeX", {
   local_wolfram()
   out <- knit_text("```{mathematica, form='output'}\nx^2\n```")
-  expect_match(out, "##  2\n## x", fixed = TRUE)
+  expect_match(out, "(*  2\n   x *)", fixed = TRUE)
   out <- knit_text("```{mathematica, form='tex', echo=FALSE}\nx^2/2\n```")
   expect_match(out, "$$\n\\frac{x^2}{2}\n$$", fixed = TRUE)
 })
@@ -193,9 +224,9 @@ test_that("the form chunk option picks InputForm, 2D or TeX", {
 test_that("results = 'hold' and echo = FALSE put the output in one piece", {
   local_wolfram()
   held <- knit_text("```{mathematica, results='hold'}\n1 + 1\n2 + 2\n```")
-  expect_match(held, "1 + 1\n2 + 2\n```\n\n```\n## 2\n## 4", fixed = TRUE)
+  expect_match(held, "1 + 1\n2 + 2\n```\n\n```\n(* 2\n   4 *)", fixed = TRUE)
   hidden <- knit_text("```{mathematica, echo=FALSE}\n1 + 1\n2 + 2\n```")
-  expect_match(hidden, "## 2\n## 4", fixed = TRUE)
+  expect_match(hidden, "(* 2\n   4 *)", fixed = TRUE)
 })
 
 test_that("a syntax error stops the render unless error = TRUE", {
@@ -203,9 +234,9 @@ test_that("a syntax error stops the render unless error = TRUE", {
   expect_error(knit_text("```{mathematica, error=FALSE}\nf[x]]\n```"), "syntax error")
   out <- knit_text("```{mathematica, error=TRUE}\n1 + 1\nf[x]]\n3\n```")
   at <- function(s) regexpr(s, out, fixed = TRUE)
-  expect_true(at("## 2") < at("f[x]]"))
+  expect_true(at("(* 2 *)") < at("f[x]]"))
   expect_true(at("f[x]]") < at("ToExpression::sntx"))
-  expect_no_match(out, "## 3", fixed = TRUE)
+  expect_no_match(out, "(* 3 *)", fixed = TRUE)
 })
 
 test_that("a graphics result becomes a figure", {
@@ -296,7 +327,7 @@ cached
   first <- knit_text(doc, dir)
   mathematica_restart(NULL) # as if this were a new render
   second <- knit_text(doc, dir)
-  pid_line <- regmatches(first, regexpr("## [0-9]+", first))
+  pid_line <- regmatches(first, regexpr("\\(\\* [0-9]+ \\*\\)", first))
   expect_match(second, pid_line, fixed = TRUE)
-  expect_match(second, '## "yes"', fixed = TRUE)
+  expect_match(second, '(* "yes" *)', fixed = TRUE)
 })

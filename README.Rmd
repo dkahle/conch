@@ -7,7 +7,8 @@ output: github_document
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  fig.path = "man/figures/README-"
 )
 ```
 
@@ -168,6 +169,15 @@ Solve[a x^2 + b x + c == 0, x]
 Series[Sin[x]/x, {x, 0, 8}]
 ```
 
+Where an R chunk would mark output with `#>`, a Mathematica chunk writes it
+as a `(* ... *)` comment, so the code and its output stay valid Wolfram
+Language (`comment: ""`, Quarto's default, leaves it bare). Graphics become
+figures:
+
+```{mathematica plot3d, fig.width = 6, fig.retina = 2}
+Plot3D[Sin[x y], {x, 0, 3}, {y, 0, 3}]
+```
+
 `inst/examples/mathematica.qmd` is a complete example document.
 
 - `form` picks how results print: `input` (the default, one line of
@@ -183,6 +193,8 @@ Series[Sin[x]/x, {x, 0, 8}]
   frame) makes one figure.
 - `Print` output and messages appear where they happen. Messages don't stop
   the render; a syntax error or `Abort[]` does, unless `error: true`.
+- `wolfram` chunks are the same as `mathematica` ones, under the name
+  Positron and VS Code give the language, and share their kernel.
 - `session`, `timeout`, `error` and `engine.path` work as for the shells. The
   option `conch.mathematica` sets the kernel to start (or the app it's in);
   otherwise conch uses the kernel WolframScript is set up for, then looks

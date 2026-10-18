@@ -54,12 +54,18 @@ eng_shell <- function(options, shell) {
     )
   }
   convert <- if (shell == "mathematica") wolfram_pieces(res, options)
-  knitr::engine_output(options, out = interleave(res$lines, res$starts, outs, options, convert))
+  pieces <- interleave(res$lines, res$starts, outs, options, convert)
+  if (shell == "mathematica" && wl_commented(options)) {
+    pieces <- lapply(pieces, function(p) if (is_text(p)) wl_comment(p) else p)
+    options$comment <- ""
+  }
+  knitr::engine_output(options, out = pieces)
 }
 
 run_chunk <- function(options, shell) {
   path <- options$engine.path
-  if (is.list(path)) path <- path[[options$engine]]
+  # (a wolfram chunk takes a path set for mathematica too)
+  if (is.list(path)) path <- path[[options$engine]] %||% path[[shell]]
   lines <- as_lines(options$code)
   session <- options$session %||% "default"
   timeout <- options$timeout %||% getOption("conch.timeout", Inf)
