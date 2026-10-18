@@ -8,19 +8,21 @@
 [![R-CMD-check](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-Persistent zsh and bash sessions for knitr and Quarto.
+Persistent zsh, bash and Mathematica sessions for knitr and Quarto.
 
 knitr’s built-in `zsh` and `bash` engines start a fresh shell for every
 chunk, so nothing carries over from one chunk to the next. conch
 replaces them with long-lived shells, one zsh and one bash, so the
 variables, functions, aliases, options and working directory that one
 chunk sets up are there for the next. R code can read and set the
-shells’ variables too.
+shells’ variables too. `mathematica` chunks get the same treatment: they
+share one long-lived Wolfram kernel, and their graphics become figures.
 
 ## Installation
 
-conch needs zsh or bash, or both; macOS includes both. Install the
-development version from GitHub with:
+conch needs zsh or bash, or both; macOS includes both. Mathematica
+chunks need a licensed Wolfram kernel, from Mathematica or the free
+Wolfram Engine. Install the development version from GitHub with:
 
 ``` r
 # install.packages("pak")
@@ -133,6 +135,72 @@ Alongside the usual ones (`eval`, `echo`, `include`, `collapse`,
 - `engine.path`: the shell to start, e.g. `/opt/homebrew/bin/bash`. The
   options `conch.zsh` and `conch.bash` set the default for every chunk.
 
+## Mathematica
+
+Every `mathematica` chunk runs in one Wolfram kernel, so definitions
+carry over from chunk to chunk, and R, shell and Mathematica chunks can
+share a document. Each top-level expression’s result follows its code,
+as in a notebook, and a trailing `;` hides it:
+
+```` markdown
+```{mathematica}
+f[x_] := x^2 + 1
+f[3]
+Solve[a x^2 + b x + c == 0, x]
+1/0
+```
+
+```{mathematica}
+#| form: output
+Series[Sin[x]/x, {x, 0, 8}]
+```
+````
+
+renders as
+
+``` mathematica
+f[x_] := x^2 + 1
+f[3]
+#> 10
+Solve[a x^2 + b x + c == 0, x]
+#> {{x -> (-b - Sqrt[b^2 - 4*a*c])/(2*a)}, {x -> (-b + Sqrt[b^2 - 4*a*c])/(2*a)}}
+1/0
+#> Power::infy: Infinite expression 0^(-1) encountered.
+#> ComplexInfinity
+```
+
+``` mathematica
+Series[Sin[x]/x, {x, 0, 8}]
+#>      2    4      6       8
+#>     x    x      x       x          9
+#> 1 - -- + --- - ---- + ------ + O[x]
+#>     6    120   5040   362880
+```
+
+(This part of the README is written out by hand, so that building it
+doesn’t need a Wolfram license. `inst/examples/mathematica.qmd` is a
+complete example document.)
+
+- `form` picks how results print: `input` (the default, one line of
+  InputForm, which you can paste back in), `output` (the text kernel’s
+  2D layout) or `tex` (typeset as display math).
+  `options(conch.mathematica.form = )` changes the default. A result
+  that asks to be shown a particular way, such as `m // MatrixForm`,
+  `Short[...]` or a `Grid`, shows that way in any form.
+- Graphics (`Plot`, `Graphics`, `Image`, …) become figures, sized by
+  `fig-width` and `fig-dpi` like R plots, in the format `fig-format`
+  (`dev`) asks for, so captions and cross-references work as usual.
+- `Print` output and messages appear where they happen. Messages don’t
+  stop the render; a syntax error or `Abort[]` does, unless
+  `error: true`.
+- `session`, `timeout`, `error` and `engine.path` work as for the
+  shells. The option `conch.mathematica` sets the kernel to start;
+  otherwise conch looks for `WolframKernel` on the `PATH`, then in the
+  usual install locations.
+
+From R, `mathematica_run(code)` runs code in a session (graphics print
+as `-Graphics-` there), and `mathematica_restart()` starts one over.
+
 ## From R
 
 Each function comes in a zsh and a bash flavour:
@@ -179,7 +247,8 @@ leave the shell waiting for more input.
   variables behave. `quarto render` and the RStudio buttons start a new
   R process each time, so every render starts fresh. If you render
   repeatedly from one R console, call `zsh_restart(NULL)` and
-  `bash_restart(NULL)` between renders.
+  `bash_restart(NULL)` between renders (and
+  `mathematica_restart(NULL)`).
 - **`exit` and `set -e` end the session.** With `set -e` on, the session
   ends at the first failing command, as a script would. So does an
   `exec` of a command that doesn’t exist, in bash. conch says so, and
@@ -195,5 +264,19 @@ leave the shell waiting for more input.
   interleave differently than they would in a terminal. knitr’s built-in
   engine behaves the same way.
 - **Background jobs** (`cmd &`) can print into a later chunk’s output.
+- **The kernel starts with `-noinit`**, so your `init.m` doesn’t run,
+  and it needs its license each time it starts. With a network license,
+  the license server has to be reachable, or the chunk fails with a
+  license error.
+- **InputForm is long.** Objects that a notebook shows as a summary box,
+  such as an `InterpolatingFunction` from `NDSolve` or a `SparseArray`,
+  print as their one-line summary,
+  `InterpolatingFunction[{{0., 1.}}, <>]`. Other big results print in
+  full, as InputForm always does; end the line with `;`, or wrap the
+  result in `Short`.
+- **The first figure takes a few seconds** while the kernel starts the
+  Wolfram front end, which does the drawing.
+- **`Quit[]` ends the session**, as `exit` does for a shell; conch says
+  so, and the next chunk gets a fresh kernel.
 - **Running chunks one at a time** in RStudio or Positron hasn’t been
   tested; conch is built for rendering.

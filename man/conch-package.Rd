@@ -4,9 +4,9 @@
 \name{conch-package}
 \alias{conch}
 \alias{conch-package}
-\title{conch: Persistent 'zsh' and 'bash' Sessions for 'knitr' and 'Quarto'}
+\title{conch: Persistent Shell and 'Mathematica' Sessions for 'knitr' and 'Quarto'}
 \description{
-'knitr' language engines that run the 'zsh' and 'bash' chunks of an R Markdown or 'Quarto' document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells' variables.
+'knitr' language engines that run the 'zsh' and 'bash' chunks of an R Markdown or 'Quarto' document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells' variables. A 'mathematica' engine does the same for Wolfram Language code, in a long-lived Wolfram kernel, and turns its graphics into figures.
 }
 \seealso{
 Useful links:

@@ -38,6 +38,11 @@ bash_run <- function(code, session = "default", intern = FALSE,
 shell_run <- function(code, shell, session, intern, timeout) {
   complete <- command_starts(code, shell)$complete
   res <- run_code(code, shell, session, timeout, complete = complete)
+  finish_run(res, intern)
+}
+
+# Print the output and return the status, or return the output lines.
+finish_run <- function(res, intern) {
   if (res$state != "done") stop(failure(res), with_output(res$output), call. = FALSE)
   if (!intern) {
     cat(res$output)
@@ -193,6 +198,7 @@ split_units <- function(x, tok, n) {
 rx_escape <- function(x) gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", x)
 
 failure <- function(res) {
+  if (identical(res$shell, "mathematica")) return(wolfram_failure(res))
   switch(res$state,
     timeout = sprintf(paste(
       "%s didn't finish within %s seconds, so conch killed the session;",
@@ -203,6 +209,31 @@ failure <- function(res) {
       "with `set -e` on), so its variables and other state are gone"
     ), res$shell, res$status),
     sprintf("%s exited with status %d", res$shell, res$status)
+  )
+}
+
+wolfram_failure <- function(res) {
+  switch(res$state,
+    timeout = sprintf(paste(
+      "mathematica didn't finish within %s seconds, so conch killed the kernel;",
+      "its definitions and other state are gone"
+    ), format(res$timeout)),
+    died = if (grepl("No valid password found", res$output, fixed = TRUE)) {
+      paste(
+        "the Wolfram kernel couldn't get a license",
+        "(for a network license, is the license server reachable?)"
+      )
+    } else {
+      sprintf(paste(
+        "the mathematica session ended with exit status %d (`Quit[]`, `Exit[]`",
+        "or a crash), so its definitions and other state are gone"
+      ), res$status)
+    },
+    switch(as.character(res$status),
+      "1" = "mathematica stopped at a syntax error",
+      "2" = "the mathematica evaluation was aborted",
+      sprintf("mathematica stopped with status %d", res$status)
+    )
   )
 }
 

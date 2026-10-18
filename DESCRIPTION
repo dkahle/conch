@@ -1,5 +1,5 @@
 Package: conch
-Title: Persistent 'zsh' and 'bash' Sessions for 'knitr' and 'Quarto'
+Title: Persistent Shell and 'Mathematica' Sessions for 'knitr' and 'Quarto'
 Version: 0.0.0.9000
 Authors@R:
     person("David", "Kahle", , "david_kahle@baylor.edu", role = c("aut", "cre"))
@@ -7,7 +7,9 @@ Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
     of an R Markdown or 'Quarto' document in long-lived shell processes, so
     variables, functions, aliases, options and the working directory carry
     over from chunk to chunk. R code can also read and set the shells'
-    variables.
+    variables. A 'mathematica' engine does the same for Wolfram Language
+    code, in a long-lived Wolfram kernel, and turns its graphics into
+    figures.
 License: MIT + file LICENSE
 URL: https://github.com/dkahle/conch
 BugReports: https://github.com/dkahle/conch/issues
@@ -18,9 +20,11 @@ Imports:
     knitr,
     processx
 Suggests:
+    png,
     rmarkdown,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
-SystemRequirements: zsh and/or bash
+SystemRequirements: zsh and/or bash; optionally, a licensed Wolfram
+    kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks
 OS_type: unix

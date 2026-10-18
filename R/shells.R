@@ -1,13 +1,22 @@
 # What differs between the shells conch runs. Everything else (sessions,
 # marker protocol, splitting the output, the knitr engine) is shared.
+# (Mathematica's kernel starts the same way, but runs code its own way; see
+# wolfram.R.)
 
 shell_path <- function(shell, path = NULL) {
-  path %||% getOption(paste0("conch.", shell), shell)
+  path <- path %||% getOption(paste0("conch.", shell))
+  if (!is.null(path)) return(path)
+  if (shell == "mathematica") wolfram_kernel() else shell
 }
 
-# Skip startup files, so a document renders the same on any machine.
+# Skip startup files, so a document renders the same on any machine. The
+# kernel's -noprompt also means no banner and no In/Out labels.
 shell_args <- function(shell) {
-  switch(shell, zsh = "-f", bash = c("--norc", "--noprofile"))
+  switch(shell,
+    zsh = "-f",
+    bash = c("--norc", "--noprofile"),
+    mathematica = c("-noinit", "-noprompt")
+  )
 }
 
 # A non-interactive bash runs the file named in BASH_ENV when it starts.
@@ -17,14 +26,15 @@ shell_env <- function(shell) {
 
 # The first line a new session runs. It opens a private copy of stdout for
 # conch's markers, so a chunk that runs `exec >file` can't swallow them and
-# hang the render. bash sessions then run init.bash.
+# hang the render. bash sessions then run init.bash; kernels load init.wl.
 shell_init <- function(shell) {
   switch(shell,
     zsh = "exec {__conch_fd}>&1; typeset -r __conch_fd",
     bash = paste(
       "exec 77>&1; \\builtin source",
       sh_quote(system.file("init.bash", package = "conch")), "</dev/null"
-    )
+    ),
+    mathematica = sprintf("Get[%s];", wl_quote(system.file("init.wl", package = "conch")))
   )
 }
 

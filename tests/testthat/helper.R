@@ -4,12 +4,30 @@ skip_if_no_shell <- function(shell) {
 
 skip_if_no_zsh <- function() skip_if_no_shell("zsh")
 
+# A kernel can be installed but unlicensed (or its license server out of
+# reach), so check that it really evaluates something. Once per test run.
+skip_if_no_wolfram <- function() {
+  if (is.null(the_tests$wolfram)) {
+    the_tests$wolfram <- tryCatch(
+      {
+        out <- mathematica_run("1 + 1", session = "conch-check", intern = TRUE, timeout = 60)
+        identical(as.vector(out), "2")
+      },
+      error = function(e) FALSE
+    )
+    mathematica_restart("conch-check")
+  }
+  skip_if(!the_tests$wolfram, "no working Wolfram kernel")
+}
+the_tests <- new.env(parent = emptyenv())
+
 # Start the test with no live sessions, and leave none behind.
 local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
-  skip_if_no_shell(shell)
+  if (shell == "mathematica") skip_if_no_wolfram() else skip_if_no_shell(shell)
   restart_all <- function() {
     zsh_restart(NULL)
     bash_restart(NULL)
+    mathematica_restart(NULL)
   }
   restart_all()
   withr::defer(restart_all(), envir = env)

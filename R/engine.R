@@ -40,6 +40,7 @@ eng_shell <- function(options, shell) {
     return(knitr::engine_output(options, options$code, ""))
   }
   res <- run_chunk(options, shell)
+  if (!is.null(res$fig_dir)) on.exit(unlink(res$fig_dir, recursive = TRUE), add = TRUE)
   if (res$state != "done" || res$status != 0) {
     if (!isTRUE(options$error)) stop(failure(res), with_output(res$output), call. = FALSE)
   }
@@ -52,28 +53,35 @@ eng_shell <- function(options, shell) {
       "Error: ", failure(res), "\n"
     )
   }
-  knitr::engine_output(options, out = interleave(res$lines, res$starts, outs, options))
+  convert <- if (shell == "mathematica") wolfram_pieces(res, options)
+  knitr::engine_output(options, out = interleave(res$lines, res$starts, outs, options, convert))
 }
 
 run_chunk <- function(options, shell) {
   path <- options$engine.path
   if (is.list(path)) path <- path[[options$engine]]
   lines <- as_lines(options$code)
-  cmds <- command_starts(lines, shell, path)
+  session <- options$session %||% "default"
+  timeout <- options$timeout %||% getOption("conch.timeout", Inf)
   # results: hold puts all the output after all the code, as one piece
-  if (identical(options$results, "hold")) cmds$starts <- 1L
+  hold <- identical(options$results, "hold")
+  if (shell == "mathematica") {
+    return(run_wolfram(lines, session, timeout, path, wolfram_opts(options), hold = hold))
+  }
+  cmds <- command_starts(lines, shell, path)
+  if (hold) cmds$starts <- 1L
   run_code(
-    lines, shell, options$session %||% "default",
-    timeout = options$timeout %||% getOption("conch.timeout", Inf),
-    path = path, starts = cmds$starts, complete = cmds$complete
+    lines, shell, session,
+    timeout = timeout, path = path, starts = cmds$starts, complete = cmds$complete
   )
 }
 
 # The chunk as knitr's engine_output() takes it from evaluate(): each
 # command's code followed by its output, as for R chunks. Code that prints
 # nothing joins the code after it, and output with no code shown in between
-# (echo: false) joins the output before it.
-interleave <- function(lines, starts, outputs, options) {
+# (echo: false) joins the output before it. `convert` turns a command's
+# output into a list of pieces, when it can hold more than text (figures).
+interleave <- function(lines, starts, outputs, options, convert = NULL) {
   shown <- if (isFALSE(options$echo)) {
     rep(FALSE, length(lines))
   } else if (is.numeric(options$echo)) {
@@ -93,13 +101,14 @@ interleave <- function(lines, starts, outputs, options) {
   for (k in seq_along(starts)) {
     idx <- starts[k]:ends[k]
     src <- c(src, lines[idx][shown[idx]])
-    if (nzchar(outputs[k])) {
-      add_source()
+    out <- if (is.null(convert)) outputs[k][nzchar(outputs[k])] else convert(outputs[k])
+    if (length(out)) add_source()
+    for (o in out) {
       last <- length(pieces)
-      if (last && is.character(pieces[[last]])) {
-        pieces[[last]] <- paste0(pieces[[last]], outputs[k])
+      if (last && is_text(o) && is_text(pieces[[last]])) {
+        pieces[[last]] <- paste0(pieces[[last]], o)
       } else {
-        pieces[[last + 1]] <- outputs[k]
+        pieces[[last + 1]] <- o
       }
     }
   }
@@ -107,13 +116,18 @@ interleave <- function(lines, starts, outputs, options) {
   pieces
 }
 
+# Plain output text, as opposed to a figure or asis output (which are
+# character vectors too, with a class).
+is_text <- function(x) is.character(x) && is.null(oldClass(x))
+
 # knitr calls this instead of the engine when a cached chunk hasn't changed,
 # then reuses the saved output. Later chunks still need the chunk's effects
 # on the shell (variables, cwd, ...), so run it again and drop the output.
 # At cache levels 1 and 2 knitr calls the engine afterwards anyway.
 cache_shell <- function(options, shell) {
   if (isTRUE(options$eval) && (!isTRUE(options$include) || options$cache == 3)) {
-    run_chunk(options, shell)
+    res <- run_chunk(options, shell)
+    if (!is.null(res$fig_dir)) unlink(res$fig_dir, recursive = TRUE)
   }
   invisible()
 }

@@ -1,0 +1,60 @@
+---
+title: "conch: Mathematica"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `mathematica` chunk runs in the same Wolfram kernel, so what one chunk
+defines, the next can use. Each result follows the expression that made it,
+and a trailing `;` hides it.
+
+```{mathematica}
+f[x_] := x^2 + 1
+squares = Table[f[k], {k, 5}];
+f[3]
+```
+
+```{mathematica}
+squares
+Print["f[10] is ", f[10]]
+```
+
+Results print in InputForm unless the chunk asks for another `form`:
+
+```{mathematica}
+#| form: output
+Series[Sin[x]/x, {x, 0, 8}]
+```
+
+```{mathematica}
+#| form: tex
+Integrate[1/(x^3 + 1), x]
+```
+
+Messages appear where they happen, like warnings in R, and don't stop the
+render:
+
+```{mathematica}
+1/0
+```
+
+Graphics become figures, so captions and cross-references work as for R
+plots; see @fig-sine.
+
+```{mathematica}
+#| label: fig-sine
+#| fig-cap: "A sine wave, drawn by Mathematica."
+#| fig-width: 5
+Plot[Sin[x], {x, 0, 2 Pi}]
+```
+
+A syntax error stops the render unless the chunk has `error: true`:
+
+```{mathematica}
+#| error: true
+g[x]]
+```
