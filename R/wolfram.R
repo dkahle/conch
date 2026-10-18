@@ -11,10 +11,12 @@
 #' use. Each top-level expression is evaluated in turn, as in a notebook, and
 #' each result that isn't `Null` is printed; a trailing `;` hides it.
 #'
-#' The kernel is found from `options(conch.mathematica = )`, then
-#' `WolframKernel`, `wolfram` or `math` on the `PATH`, then the usual install
-#' locations. It needs a working license, which for a network license means
-#' the license server must be reachable.
+#' The kernel is found from `options(conch.mathematica = )` (the kernel, or
+#' the app or directory it's installed in), then the kernel WolframScript is
+#' set up to use, then `WolframKernel`, `wolfram` or `math` on the `PATH`,
+#' then the usual install locations, Wolfram Engine's included. It needs a
+#' working license, which for a network license means the license server
+#' must be reachable.
 #'
 #' @param code Wolfram Language code, as a string or a character vector of
 #'   lines.
@@ -65,9 +67,11 @@ mathematica_restart <- function(session = "default") restart("mathematica", sess
 #' `dev` asks for (PNG, SVG, PDF or JPEG), so `fig.cap` and the other figure
 #' options work as for R plots. They're `fig.width` wide, at `dpi`, and as
 #' tall as the graphic's own `AspectRatio` makes them. (knitr needs the png
-#' package to show a PNG at the right size when `fig.retina` isn't 1.)
-#' Exporting them needs the Wolfram front end, which the kernel starts the
-#' first time.
+#' package to show a PNG at the right size when `fig.retina` isn't 1.) A list
+#' of graphics makes one figure each. Any other result that holds graphics,
+#' such as a `Grid` of plots or a `Manipulate` (which shows its first
+#' frame), makes one figure, scaled to `fig.width`. Exporting them needs the
+#' Wolfram front end, which the kernel starts the first time.
 #'
 #' A syntax error or an `Abort[]` stops the chunk, and the render unless
 #' `error` is `TRUE`. Messages don't: they appear in the output, as warnings
@@ -81,18 +85,16 @@ eng_mathematica <- function(options) eng_shell(options, "mathematica")
 cache_mathematica <- function(options) cache_shell(options, "mathematica")
 
 # Where to find a kernel when neither engine.path nor options(conch.mathematica)
-# says. (Wolfram Player has a kernel too, but it can't run arbitrary code.)
+# says: the kernel WolframScript is set up to use, then the PATH, then the usual
+# install locations, newest version first.
 wolfram_kernel <- function() {
-  for (cmd in c("WolframKernel", "wolfram", "math")) {
-    path <- Sys.which(cmd)
-    if (nzchar(path)) return(unname(path))
-  }
   candidates <- c(
-    "/Applications/Wolfram.app/Contents/MacOS/WolframKernel",
-    "/Applications/Mathematica.app/Contents/MacOS/WolframKernel",
-    rev(sort(Sys.glob("/usr/local/Wolfram/*/*/Executables/WolframKernel")))
+    wolframscript_kernels(),
+    unname(Sys.which(c("WolframKernel", "wolfram", "math"))),
+    mac_kernels(),
+    unix_kernels()
   )
-  found <- candidates[file.exists(candidates)]
+  found <- Filter(nzchar, vapply(candidates, kernel_in, "", USE.NAMES = FALSE))
   if (!length(found)) {
     stop(
       "can't find a Wolfram kernel; set `options(conch.mathematica = )` ",
@@ -101,6 +103,55 @@ wolfram_kernel <- function() {
     )
   }
   found[1]
+}
+
+# The kernel executable a path names: the path itself, or the kernel inside an
+# app bundle or install directory. "" if there's none.
+kernel_in <- function(path) {
+  path <- path.expand(path)
+  if (!nzchar(path) || !file.exists(path)) return("")
+  if (!dir.exists(path)) return(path)
+  inside <- file.path(path, c(
+    "WolframKernel",
+    "Executables/WolframKernel",
+    "Contents/MacOS/WolframKernel",
+    # Wolfram Engine keeps its kernel in a Wolfram Player bundle of its own
+    "Contents/Resources/Wolfram Player.app/Contents/MacOS/WolframKernel"
+  ))
+  inside <- inside[file.exists(inside) & !dir.exists(inside)]
+  if (length(inside)) inside[1] else ""
+}
+
+# WolframScript's kernel, from its environment variable or its config file.
+wolframscript_kernels <- function(env = Sys.getenv("WOLFRAMSCRIPT_KERNELPATH"),
+                                  confs = c(
+                                    "~/Library/Application Support/Wolfram/WolframScript/WolframScript.conf",
+                                    "~/.config/Wolfram/WolframScript/WolframScript.conf"
+                                  )) {
+  confs <- path.expand(confs)
+  lines <- unlist(lapply(confs[file.exists(confs)], readLines, warn = FALSE))
+  set <- grep("^\\s*WOLFRAMSCRIPT_KERNELPATH\\s*=", lines, value = TRUE)
+  paths <- gsub('^"|"$', "", trimws(sub("^[^=]*=", "", set)))
+  c(env[nzchar(env)], paths)
+}
+
+# Wolfram, Mathematica and Wolfram Engine app bundles, in that order. (Wolfram
+# Player has a kernel too, but it can't run arbitrary code, and WolframScript
+# has none.)
+mac_kernels <- function(roots = c("/Applications", "~/Applications")) {
+  apps <- list.files(path.expand(roots), pattern = "(wolfram|mathematica).*[.]app$",
+                     ignore.case = TRUE, full.names = TRUE)
+  apps <- apps[!grepl("^wolfram ?(player|script)", basename(apps), ignore.case = TRUE)]
+  apps[order(match(basename(apps), c("Wolfram.app", "Mathematica.app")), basename(apps))]
+}
+
+# Linux-style installs, <root>/<product>/<version>, newest version first.
+unix_kernels <- function(roots = c("/usr/local/Wolfram", "/opt/Wolfram", "~/Wolfram")) {
+  dirs <- Sys.glob(file.path(path.expand(roots), "*", "*"))
+  version <- numeric_version(basename(dirs), strict = FALSE)
+  dirs <- dirs[!is.na(version)]
+  version <- version[!is.na(version)]
+  dirs[order(version, decreasing = TRUE)]
 }
 
 wolfram_form <- function(form = NULL) {

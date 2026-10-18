@@ -5,3 +5,6 @@
 .DS_Store
 README.html
 .claude/settings.local.json
+# renders of the example documents
+inst/examples/*.html
+inst/examples/*_files/

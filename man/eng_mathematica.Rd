@@ -34,9 +34,11 @@ Graphics results (\code{Plot[...]} and friends) become figures, in the format
 \code{dev} asks for (PNG, SVG, PDF or JPEG), so \code{fig.cap} and the other figure
 options work as for R plots. They're \code{fig.width} wide, at \code{dpi}, and as
 tall as the graphic's own \code{AspectRatio} makes them. (knitr needs the png
-package to show a PNG at the right size when \code{fig.retina} isn't 1.)
-Exporting them needs the Wolfram front end, which the kernel starts the
-first time.
+package to show a PNG at the right size when \code{fig.retina} isn't 1.) A list
+of graphics makes one figure each. Any other result that holds graphics,
+such as a \code{Grid} of plots or a \code{Manipulate} (which shows its first
+frame), makes one figure, scaled to \code{fig.width}. Exporting them needs the
+Wolfram front end, which the kernel starts the first time.
 
 A syntax error or an \code{Abort[]} stops the chunk, and the render unless
 \code{error} is \code{TRUE}. Messages don't: they appear in the output, as warnings

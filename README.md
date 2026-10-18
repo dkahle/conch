@@ -156,7 +156,7 @@ Series[Sin[x]/x, {x, 0, 8}]
 ```
 ````
 
-renders as
+Here is the real thing:
 
 ``` mathematica
 f[x_] := x^2 + 1
@@ -177,9 +177,7 @@ Series[Sin[x]/x, {x, 0, 8}]
 #>     6    120   5040   362880
 ```
 
-(This part of the README is written out by hand, so that building it
-doesn’t need a Wolfram license. `inst/examples/mathematica.qmd` is a
-complete example document.)
+`inst/examples/mathematica.qmd` is a complete example document.
 
 - `form` picks how results print: `input` (the default, one line of
   InputForm, which you can paste back in), `output` (the text kernel’s
@@ -189,14 +187,17 @@ complete example document.)
   `Short[...]` or a `Grid`, shows that way in any form.
 - Graphics (`Plot`, `Graphics`, `Image`, …) become figures, sized by
   `fig-width` and `fig-dpi` like R plots, in the format `fig-format`
-  (`dev`) asks for, so captions and cross-references work as usual.
+  (`dev`) asks for, so captions and cross-references work as usual. A
+  list of plots makes one figure each, and a `Grid` of plots or a
+  `Manipulate` (its first frame) makes one figure.
 - `Print` output and messages appear where they happen. Messages don’t
   stop the render; a syntax error or `Abort[]` does, unless
   `error: true`.
 - `session`, `timeout`, `error` and `engine.path` work as for the
-  shells. The option `conch.mathematica` sets the kernel to start;
-  otherwise conch looks for `WolframKernel` on the `PATH`, then in the
-  usual install locations.
+  shells. The option `conch.mathematica` sets the kernel to start (or
+  the app it’s in); otherwise conch uses the kernel WolframScript is set
+  up for, then looks for `WolframKernel` on the `PATH`, then in the
+  usual install locations, Wolfram Engine’s included.
 
 From R, `mathematica_run(code)` runs code in a session (graphics print
 as `-Graphics-` there), and `mathematica_restart()` starts one over.

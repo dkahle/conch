@@ -76,6 +76,17 @@ test_that("graphics print as -Graphics- outside knitr", {
   expect_equal(mathematica_run("Plot[x, {x, 0, 1}]", intern = TRUE), "-Graphics-")
 })
 
+test_that("graphics inside a result print as -Graphics- outside knitr", {
+  local_wolfram()
+  out <- mathematica_run(c(
+    "{Plot[x, {x, 0, 1}], Plot[x^2, {x, 0, 1}]}",
+    'Plot[x, {x, 0, 1}, PlotLegends -> "Expressions"]',
+    '<|"g" -> Graph[{1 -> 2}]|>',
+    'Print["p = ", Plot[x, {x, 0, 1}]]'
+  ), intern = TRUE)
+  expect_equal(out, c("{-Graphics-, -Graphics-}", "-Graphics-", '<|"g" -> -Graph-|>', "p = -Graphics-"))
+})
+
 test_that("a syntax error stops the run but keeps the session", {
   local_wolfram()
   mathematica_run("kept = 1;")
@@ -214,6 +225,38 @@ test_that("a figure is fig.width * dpi pixels wide, as an R plot is", {
   out <- knit_text("```{mathematica, fig.width=4, dpi=144}\nPlot[x, {x, 0, 1}]\n```", dir)
   fig <- regmatches(out, regexpr("figure/[^)\"]+[.]png", out))
   expect_equal(dim(png::readPNG(file.path(dir, fig)))[2], 4 * 144)
+})
+
+test_that("a list of graphics makes a figure each; a Grid or Manipulate makes one", {
+  local_wolfram()
+  skip_if_not_installed("png")
+  dir <- withr::local_tempdir()
+  out <- knit_text(r"---(
+```{mathematica, fig.width=4}
+Table[Plot[x^n, {x, 0, 1}], {n, 2}]
+Grid[{{Plot[x, {x, 0, 1}], Plot[x^2, {x, 0, 1}]}}]
+Manipulate[Plot[a x, {x, 0, 1}], {a, 1, 2}]
+```
+
+```{mathematica, fig.width=4, dev='svg'}
+Grid[{{Plot[x, {x, 0, 1}], Plot[x^2, {x, 0, 1}]}}]
+```
+
+```{mathematica, fig.width=4, dev='pdf'}
+Plot[x, {x, 0, 1}, PlotLegends -> "Expressions"]
+```
+)---", dir)
+  expect_no_match(out, "Graphics", fixed = TRUE)
+  expect_no_match(out, "-Manipulate-", fixed = TRUE)
+  png <- regmatches(out, gregexpr("figure/[^)\"]+[.]png", out))[[1]]
+  expect_length(png, 4)
+  widths <- vapply(file.path(dir, png), function(f) dim(png::readPNG(f))[2], 1)
+  expect_equal(unname(widths), rep(4 * 72, 4), tolerance = 0.02)
+  svg <- regmatches(out, regexpr("figure/[^)\"]+[.]svg", out))
+  head <- paste(readLines(file.path(dir, svg), n = 5, warn = FALSE), collapse = " ")
+  width <- as.numeric(sub('.*<svg[^>]* width="([0-9.]+)pt".*', "\\1", head))
+  expect_equal(width, 4 * 72, tolerance = 0.02)
+  expect_match(out, "figure/[^)\"]+[.]pdf")
 })
 
 test_that("an SVG figure is fig.width inches wide", {

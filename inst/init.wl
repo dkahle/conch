@@ -137,7 +137,14 @@ evaluateOne[held_HoldComplete] := Module[
   If[!quiet && value =!= Null, emit[If[ValueQ[$PrePrint], $PrePrint[value], value]]];
   If[outcome === $aborted, 2, 0]];
 
-graphicsQ[v_] := MatchQ[v, _Graphics | _Graphics3D | _GeoGraphics | _Image | _Legended | _Graph];
+graphicsPattern = _Graphics | _Graphics3D | _GeoGraphics | _Image | _Image3D | _Legended | _Graph |
+  _Manipulate | _Animate;
+graphicsQ[v_] := MatchQ[v, graphicsPattern];
+
+(* How graphics read as text, as OutputForm writes them: -Graphics-, -Image-,
+   ... A legend doesn't change that. *)
+graphicText[v_Legended] := graphicText[First[v]];
+graphicText[v_] := "-" <> ToString[Head[v]] <> "-";
 
 formQ[v_] := MemberQ[$OutputForms, Head[v]];
 
@@ -147,9 +154,10 @@ formQ[v_] := MemberQ[$OutputForms, Head[v]];
    as -Graphics-: their InputForm is pages of coordinates. *)
 shownQ[v_] := graphicsQ[v] || formQ[v] || MatchQ[v, _Grid | _Column | _Row];
 
-textOf[v_] := If[$form === "output" || shownQ[v],
-  ToString[v, OutputForm, PageWidth -> $width],
-  inputText[v]];
+textOf[v_] := Which[
+  graphicsQ[v], graphicText[v],
+  $form === "output" || shownQ[v], ToString[v, OutputForm, PageWidth -> $width],
+  True, inputText[v]];
 
 (* Objects that a notebook shows as a summary box. Their InputForm is all of
    their data (an InterpolatingFunction from NDSolve runs to pages), so in
@@ -159,14 +167,17 @@ textOf[v_] := If[$form === "output" || shownQ[v],
    wouldn't fit on one line. A fitted model shows its fitted function, and a
    Dataset its data. An expression with one of these heads that isn't really
    such an object (TimeSeries[x], unevaluated) has an ordinary OutputForm,
-   and is usually short, so it prints as it is. *)
+   and is usually short, so it prints as it is. Graphics inside a result
+   print as -Graphics- and the like. *)
 summaryHeads = {InterpolatingFunction, SparseArray, StructuredArray, SymmetrizedArray,
   CompiledFunction, LibraryFunction, Dataset, FittedModel, NearestFunction,
   ClassifierFunction, PredictorFunction, TimeSeries, TemporalData, EventSeries,
   BSplineFunction, BezierFunction, DataDistribution, ParametricFunction,
-  NumericArray, ByteArray, Audio, Video, MeshRegion, BoundaryMeshRegion};
+  NumericArray, ByteArray, Audio, Video, MeshRegion, BoundaryMeshRegion,
+  Graphics, Graphics3D, Image, Image3D, Legended, Graph, Manipulate, Animate};
 summaryPattern = Alternatives @@ (Blank /@ summaryHeads);
 
+summaryText[x_?graphicsQ] := graphicText[x];
 summaryText[x : (_FittedModel | _Dataset)] := With[{n = Normal[x]},
   If[Head[n] =!= Head[x], ToString[Head[x]] <> "[" <> inputText[n] <> "]", summaryOf[x]]];
 summaryText[x_] := summaryOf[x];
@@ -199,30 +210,46 @@ inputText[v_] := Module[{objects, texts, marks},
     ToString[v /. MapThread[Verbatim[#1] -> #2 &, {objects, marks}], InputForm, PageWidth -> $width],
     MapThread["\"" <> #1 <> "\"" -> #2 &, {marks, texts}]]];
 
+(* With a figure directory (in a knitr chunk), a graphic becomes a figure, a
+   list of graphics one figure each, and any other result that holds graphics
+   (a Grid of plots, a Manipulate) one figure of the whole thing. *)
 emit[v_] := Which[
-  graphicsQ[v] && StringQ[$opts["figures"]], exportFigure[v],
-  $form === "tex" && !shownQ[v],
+  StringQ[$opts["figures"]] && figureListQ[v], Scan[exportFigure, v],
+  StringQ[$opts["figures"]] && (graphicsQ[v] || holdsGraphicsQ[v]), exportFigure[v],
+  $form === "tex" && !shownQ[v] && !holdsGraphicsQ[v],
     WriteString[stdout, "\n", $tok, ":tex:", StringReplace[ToString[TeXForm[v]], "\n" -> " "], "\n"],
   True, WriteString[stdout, textOf[v], "\n"]];
 
-(* Graphics go to a file in the run's figure directory, laid out
-   fig.width inches wide and rendered at dpi. The front end exports PDF at
-   magnification 0.72 (ImageSize -> 360 makes a 260 pt page), so a PDF asks
-   for magnification 1, and since Export's ImageSize doesn't reach a
-   graphic inside Style, the size goes on the graphic. If the export fails
-   (no front end), the result prints as text instead, after Export's
-   message. *)
+figureListQ[v_] := ListQ[v] && 0 < Length[v] <= 20 && AllTrue[v, graphicsQ];
+holdsGraphicsQ[v_] := !FreeQ[v, graphicsPattern];
+
+(* Graphics go to a file in the run's figure directory, laid out fig.width
+   inches wide and rendered at dpi. The front end exports PDF at
+   magnification 0.72 (ImageSize -> 360 makes a 260 pt page), so vector
+   formats ask for magnification 1. If the export fails (no front end), the
+   result prints as text instead, after Export's message. *)
 exportFigure[v_] := Module[{ext = Lookup[$opts, "dev", "png"],
-    size = Round[72 Lookup[$opts, "fig.width", 7]], dpi = Lookup[$opts, "dpi", 72], file, res},
+    size = Round[72 Lookup[$opts, "fig.width", 7]], dpi = Lookup[$opts, "dpi", 72], file, shown, res},
   file = FileNameJoin[{$opts["figures"], "figure-" <> ToString[++$figures] <> "." <> ext}];
+  shown = If[ImageQ[v], v, sized[v, size]];
   res = Which[
     ImageQ[v], Export[file, v],
-    MemberQ[{"png", "jpeg"}, ext], Export[file, Rasterize[v, ImageSize -> size, ImageResolution -> dpi]],
-    ext === "pdf", Export[file, Style[Show[v, ImageSize -> size], Magnification -> 1]],
-    True, Export[file, v, ImageSize -> size]];
+    MemberQ[{"png", "jpeg"}, ext], Export[file, Rasterize[shown, ImageResolution -> dpi]],
+    Head[shown] === Style, Export[file, shown],
+    True, Export[file, Style[shown, Magnification -> 1]]];
   If[StringQ[res] && FileExistsQ[res],
     WriteString[stdout, "\n", $tok, ":fig:", res, "\n"],
-    WriteString[stdout, ToString[v, OutputForm], "\n"]]];
+    WriteString[stdout, textOf[v], "\n"]]];
+
+(* A graphic laid out `size` points wide. The size goes on the graphic, since
+   Export's ImageSize doesn't reach one inside Style. Anything Show can't
+   size (a Grid of plots, a Manipulate) is magnified to that width instead,
+   from its width as drawn. *)
+sized[v_, size_] := Module[{s, image},
+  s = If[MatchQ[v, _Graphics | _Graphics3D | _Legended | _Graph], Quiet[Show[v, ImageSize -> size]], None];
+  If[MatchQ[s, _Graphics | _Graphics3D | _Legended | _Graph], Return[s, Module]];
+  image = Quiet[Rasterize[v, ImageResolution -> 72]];
+  Style[v, Magnification -> If[ImageQ[image], N[size / First[ImageDimensions[image]]], 1]]];
 
 (* While conch runs code, Print shows strings as they are and everything
    else as a result would print (or as one 2D block, with form "output"), and

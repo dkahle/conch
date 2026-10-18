@@ -5,8 +5,12 @@
 
 shell_path <- function(shell, path = NULL) {
   path <- path %||% getOption(paste0("conch.", shell))
-  if (!is.null(path)) return(path)
-  if (shell == "mathematica") wolfram_kernel() else shell
+  if (shell == "mathematica") {
+    # an app bundle or install directory names the kernel inside it
+    if (is.null(path)) return(wolfram_kernel())
+    return(if (nzchar(kernel_in(path))) kernel_in(path) else path)
+  }
+  path %||% shell
 }
 
 # Skip startup files, so a document renders the same on any machine. The
