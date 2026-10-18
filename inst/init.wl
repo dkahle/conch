@@ -153,28 +153,51 @@ textOf[v_] := If[$form === "output" || shownQ[v],
 
 (* Objects that a notebook shows as a summary box. Their InputForm is all of
    their data (an InterpolatingFunction from NDSolve runs to pages), so in
-   InputForm they print the way OutputForm does,
-   InterpolatingFunction[{{0., 1.}}, <>], when that fits on one line and is
-   shorter. *)
-summaryPattern = _InterpolatingFunction | _SparseArray | _StructuredArray | _SymmetrizedArray |
-  _CompiledFunction | _LibraryFunction | _Dataset | _FittedModel | _NearestFunction |
-  _ClassifierFunction | _PredictorFunction | _TimeSeries | _TemporalData | _EventSeries |
-  _BSplineFunction | _BezierFunction | _DataDistribution | _ParametricFunction |
-  _NumericArray | _ByteArray | _Audio | _Video | _MeshRegion | _BoundaryMeshRegion;
+   InputForm they print as a summary instead: the way OutputForm shows them,
+   InterpolatingFunction[{{0., 1.}}, <>], when that fits on one line and has
+   OutputForm's <>, <n> or <<...>> in it, or else Head[<>] if the InputForm
+   wouldn't fit on one line. A fitted model shows its fitted function, and a
+   Dataset its data. An expression with one of these heads that isn't really
+   such an object (TimeSeries[x], unevaluated) has an ordinary OutputForm,
+   and is usually short, so it prints as it is. *)
+summaryHeads = {InterpolatingFunction, SparseArray, StructuredArray, SymmetrizedArray,
+  CompiledFunction, LibraryFunction, Dataset, FittedModel, NearestFunction,
+  ClassifierFunction, PredictorFunction, TimeSeries, TemporalData, EventSeries,
+  BSplineFunction, BezierFunction, DataDistribution, ParametricFunction,
+  NumericArray, ByteArray, Audio, Video, MeshRegion, BoundaryMeshRegion};
+summaryPattern = Alternatives @@ (Blank /@ summaryHeads);
 
-summaryText[x_] := Module[{t = Quiet[ToString[x, OutputForm, PageWidth -> Infinity]]},
-  If[StringFreeQ[t, "\n"] && StringLength[t] < StringLength[ToString[x, InputForm]], t, None]];
+summaryText[x : (_FittedModel | _Dataset)] := With[{n = Normal[x]},
+  If[Head[n] =!= Head[x], ToString[Head[x]] <> "[" <> inputText[n] <> "]", summaryOf[x]]];
+summaryText[x_] := summaryOf[x];
+
+summaryOf[x_] := Module[{full = ToString[x, InputForm], t},
+  t = ToString[x, OutputForm, PageWidth -> Infinity];
+  Which[
+    StringFreeQ[t, "\n"] && StringLength[t] < StringLength[full] &&
+      StringContainsQ[t, RegularExpression["<>|<\\d+>|<<[^<>]*>>"]], t,
+    StringLength[full] > $width, ToString[Head[x]] <> "[<>]",
+    True, None]];
 
 (* InputForm, with each summary object swapped for a string that marks its
-   place, and the quoted string then swapped for the summary. *)
-inputText[v_] := Module[{n = 0, swaps = {}, marked},
+   place, and the quoted string then swapped for the summary. The swap
+   uses rules with the strings already made, since a replacement inside an
+   Association isn't evaluated. *)
+inputText[v_] := Module[{objects, texts, marks},
+  (* A Dataset overloads FreeQ, ReplaceAll and the like to act on its data,
+     so a result that is one of these objects is handled first, by its
+     head. *)
+  If[MemberQ[summaryHeads, Head[v]],
+    With[{t = Quiet[summaryText[v]]}, If[StringQ[t], Return[t, Module]]]];
   If[FreeQ[v, summaryPattern], Return[ToString[v, InputForm, PageWidth -> $width], Module]];
-  marked = v /. x : summaryPattern :> With[{t = summaryText[x]},
-    If[StringQ[t],
-      With[{mark = "conch:" <> ToString[$tok] <> ":" <> ToString[++n]},
-        AppendTo[swaps, "\"" <> mark <> "\"" -> t]; mark],
-      x]];
-  StringReplace[ToString[marked, InputForm, PageWidth -> $width], swaps]];
+  objects = DeleteDuplicates[Cases[v, summaryPattern, {0, Infinity}]];
+  texts = Quiet[summaryText /@ objects];
+  objects = Pick[objects, StringQ /@ texts];
+  texts = Select[texts, StringQ];
+  marks = Table["conch:" <> ToString[$tok] <> ":" <> ToString[i], {i, Length[objects]}];
+  StringReplace[
+    ToString[v /. MapThread[Verbatim[#1] -> #2 &, {objects, marks}], InputForm, PageWidth -> $width],
+    MapThread["\"" <> #1 <> "\"" -> #2 &, {marks, texts}]]];
 
 emit[v_] := Which[
   graphicsQ[v] && StringQ[$opts["figures"]], exportFigure[v],
@@ -223,7 +246,9 @@ printText[args_List] := Which[
 
 SetAttributes[heldText, HoldAll];
 heldText[s_String] := s;
-heldText[x_] := inputText[HoldForm[x]];
+(* (not inputText: a summary would evaluate the held code, which can issue
+   the same message again) *)
+heldText[x_] := ToString[Unevaluated[x], InputForm];
 messageArg[(HoldForm | HoldCompleteForm)[x_]] := heldText[x];
 messageArg[x_] := heldText[x];
 

@@ -47,6 +47,20 @@ test_that("objects a notebook shows as a summary print as one in InputForm", {
   expect_lt(nchar(out[2]), 40)
   expect_equal(out[3], "y is InterpolatingFunction[{{0., 1.}}, <>]")
   expect_equal(out[4], "37")
+  out <- mathematica_run(c(
+    '{1, <|"k" -> SparseArray[{2 -> 1}, 3]|>}',
+    "LinearModelFit[{{1, 2}, {2, 4}, {3, 6}}, x, x]",
+    'Dataset[{<|"a" -> 1|>, <|"a" -> 2|>}]',
+    "Compile[{x}, x^2]",
+    "{1, Dataset[{1, 2}]}"
+  ), intern = TRUE)
+  expect_length(out, 5)
+  expect_match(out[1], '^\\{1, <\\|"k" -> SparseArray\\[[^]]*<[^]]*\\]\\|>\\}$')
+  expect_match(out[2], "^FittedModel\\[.*x\\]$")
+  expect_equal(out[3], 'Dataset[{<|"a" -> 1|>, <|"a" -> 2|>}]')
+  expect_match(out[4], "^CompiledFunction\\[")
+  expect_lt(nchar(out[4]), 50)
+  expect_equal(out[5], "{1, Dataset[{1, 2}]}")
 })
 
 test_that("Print shows strings bare, and output comes in order", {
