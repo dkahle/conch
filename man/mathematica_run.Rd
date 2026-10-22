@@ -42,10 +42,12 @@ use. Each top-level expression is evaluated in turn, as in a notebook, and
 each result that isn't \code{Null} is printed; a trailing \verb{;} hides it.
 }
 \details{
-The kernel is found from \code{options(conch.mathematica = )}, then
-\code{WolframKernel}, \code{wolfram} or \code{math} on the \code{PATH}, then the usual install
-locations. It needs a working license, which for a network license means
-the license server must be reachable.
+The kernel is found from \code{options(conch.mathematica = )} (the kernel, or
+the app or directory it's installed in), then the kernel WolframScript is
+set up to use, then \code{WolframKernel}, \code{wolfram} or \code{math} on the \code{PATH},
+then the usual install locations, Wolfram Engine's included. It needs a
+working license, which for a network license means the license server
+must be reachable.
 }
 \examples{
 \dontrun{

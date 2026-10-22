@@ -53,13 +53,22 @@ eng_shell <- function(options, shell) {
       "Error: ", failure(res), "\n"
     )
   }
-  convert <- if (shell == "mathematica") wolfram_pieces(res, options)
+  convert <- if (shell %in% c("mathematica", "macaulay2")) record_pieces(res, options)
   pieces <- interleave(res$lines, res$starts, outs, options, convert)
-  if (shell == "mathematica" && wl_commented(options)) {
+  # With a comment prefix set, output reads as comments in the chunk's own
+  # language: Macaulay2's start with --.
+  if (shell == "mathematica" && output_commented(options)) {
     pieces <- lapply(pieces, function(p) if (is_text(p)) wl_comment(p) else p)
     options$comment <- ""
   }
+  if (shell == "macaulay2" && output_commented(options)) options$comment <- "--"
   knitr::engine_output(options, out = pieces)
+}
+
+output_commented <- function(options) {
+  comment <- options$comment
+  is.character(comment) && length(comment) == 1 && !is.na(comment) && nzchar(comment) &&
+    !identical(options$results, "asis")
 }
 
 run_chunk <- function(options, shell) {
@@ -73,6 +82,9 @@ run_chunk <- function(options, shell) {
   hold <- identical(options$results, "hold")
   if (shell == "mathematica") {
     return(run_wolfram(lines, session, timeout, path, wolfram_opts(options), hold = hold))
+  }
+  if (shell == "macaulay2") {
+    return(run_m2(lines, session, timeout, path, list(form = m2_form(options$form)), hold = hold))
   }
   cmds <- command_starts(lines, shell, path)
   if (hold) cmds$starts <- 1L
@@ -125,6 +137,49 @@ interleave <- function(lines, starts, outputs, options, convert = NULL) {
 # Plain output text, as opposed to a figure or asis output (which are
 # character vectors too, with a class).
 is_text <- function(x) is.character(x) && is.null(oldClass(x))
+
+# The records the Wolfram kernel and M2 write into their output, on lines of
+# their own: a figure, "\n<tok>:fig:<file>\n", or a result as TeX,
+# "\n<tok>:tex:<tex>\n".
+record_rx <- function(tok, kind = "fig|tex") paste0("\n", tok, ":(", kind, "):([^\n]*)\n")
+
+# Output with the records turned back into text: TeX as it is, figures
+# (which only a chunk asks for) dropped.
+record_text <- function(x, tok) {
+  x <- gsub(record_rx(tok, "tex"), "\\2\n", x)
+  gsub(record_rx(tok, "fig"), "", x)
+}
+
+# A function that turns one expression's output into the pieces knitr's
+# engine_output() takes: text, figures (moved to the chunk's figure path) and
+# display math.
+record_pieces <- function(res, options) {
+  n <- 0L
+  function(x) {
+    m <- gregexpr(record_rx(res$tok), x, perl = TRUE)[[1]]
+    if (m[1] == -1) return(if (nzchar(x)) list(x) else list())
+    cs <- attr(m, "capture.start")
+    cl <- attr(m, "capture.length")
+    out <- list()
+    pos <- 1L
+    for (i in seq_along(m)) {
+      before <- substr(x, pos, m[i] - 1)
+      if (nzchar(before)) out[[length(out) + 1]] <- before
+      kind <- substr(x, cs[i, 1], cs[i, 1] + cl[i, 1] - 1)
+      val <- substr(x, cs[i, 2], cs[i, 2] + cl[i, 2] - 1)
+      out[[length(out) + 1]] <- if (kind == "tex") {
+        knitr::asis_output(paste0("\n$$\n", val, "\n$$\n"))
+      } else {
+        n <<- n + 1L
+        place_figure(val, options, n)
+      }
+      pos <- m[i] + attr(m, "match.length")[i]
+    }
+    rest <- substr(x, pos, nchar(x))
+    if (nzchar(rest)) out[[length(out) + 1]] <- rest
+    out
+  }
+}
 
 # knitr calls this instead of the engine when a cached chunk hasn't changed,
 # then reuses the saved output. Later chunks still need the chunk's effects

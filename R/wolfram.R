@@ -184,16 +184,9 @@ wolfram_dev <- function(dev) {
   "png"
 }
 
-# A Wolfram Language string literal.
 # Wolfram Language has no line comments, and knitr's ## or #> would read as
 # slots, so with a comment prefix set, each piece of output becomes one
 # (* ... *) comment, its lines lined up under the first.
-wl_commented <- function(options) {
-  comment <- options$comment
-  is.character(comment) && length(comment) == 1 && !is.na(comment) && nzchar(comment) &&
-    !identical(options$results, "asis")
-}
-
 wl_comment <- function(x) {
   end <- if (endsWith(x, "\n")) "\n" else ""
   lines <- strsplit(sub("\n$", "", x), "\n", fixed = TRUE)[[1]]
@@ -203,6 +196,7 @@ wl_comment <- function(x) {
   paste0(paste(lines, collapse = "\n"), end)
 }
 
+# A Wolfram Language string literal.
 wl_quote <- function(x) paste0('"', gsub('(["\\\\])', "\\\\\\1", x), '"')
 
 # A Wolfram Language association, from a list of strings, numbers and flags.
@@ -253,7 +247,7 @@ run_wolfram <- function(lines, session = "default", timeout = Inf, path = NULL,
     units$outputs <- paste(units$outputs, collapse = "")
     starts <- 1L
   }
-  res$output <- wolfram_text(paste(units$outputs, collapse = ""), tok)
+  res$output <- record_text(paste(units$outputs, collapse = ""), tok)
   res$units <- units$outputs
   res$done <- units$done
   res$lines <- lines
@@ -284,46 +278,6 @@ wolfram_opts <- function(options) {
 # nearly always. Drop that line.
 wolfram_tidy <- function(x) {
   gsub("(^|\n)\n(?=[[:alpha:]$][[:alnum:]$`]*::[[:alnum:]$]+: )", "\\1", x, perl = TRUE)
-}
-
-wolfram_rx <- function(tok, kind = "fig|tex") paste0("\n", tok, ":(", kind, "):([^\n]*)\n")
-
-# Output with conch's records turned back into text: TeX as it is, figures
-# (which only a chunk asks for) dropped.
-wolfram_text <- function(x, tok) {
-  x <- gsub(wolfram_rx(tok, "tex"), "\\2\n", x)
-  gsub(wolfram_rx(tok, "fig"), "", x)
-}
-
-# A function that turns one expression's output into the pieces knitr's
-# engine_output() takes: text, figures (moved to the chunk's figure path) and
-# display math.
-wolfram_pieces <- function(res, options) {
-  n <- 0L
-  function(x) {
-    m <- gregexpr(wolfram_rx(res$tok), x, perl = TRUE)[[1]]
-    if (m[1] == -1) return(if (nzchar(x)) list(x) else list())
-    cs <- attr(m, "capture.start")
-    cl <- attr(m, "capture.length")
-    out <- list()
-    pos <- 1L
-    for (i in seq_along(m)) {
-      before <- substr(x, pos, m[i] - 1)
-      if (nzchar(before)) out[[length(out) + 1]] <- before
-      kind <- substr(x, cs[i, 1], cs[i, 1] + cl[i, 1] - 1)
-      val <- substr(x, cs[i, 2], cs[i, 2] + cl[i, 2] - 1)
-      out[[length(out) + 1]] <- if (kind == "tex") {
-        knitr::asis_output(paste0("\n$$\n", val, "\n$$\n"))
-      } else {
-        n <<- n + 1L
-        place_figure(val, options, n)
-      }
-      pos <- m[i] + attr(m, "match.length")[i]
-    }
-    rest <- substr(x, pos, nchar(x))
-    if (nzchar(rest)) out[[length(out) + 1]] <- rest
-    out
-  }
 }
 
 place_figure <- function(src, options, n) {

@@ -21,13 +21,33 @@ skip_if_no_wolfram <- function() {
 }
 the_tests <- new.env(parent = emptyenv())
 
+# Likewise, check that M2 is there and really runs. Once per test run.
+skip_if_no_m2 <- function() {
+  if (is.null(the_tests$m2)) {
+    the_tests$m2 <- tryCatch(
+      {
+        out <- macaulay2_run("1 + 1", session = "conch-check", intern = TRUE, timeout = 60)
+        identical(as.vector(out), "o1 = 2")
+      },
+      error = function(e) FALSE
+    )
+    macaulay2_restart("conch-check")
+  }
+  skip_if(!the_tests$m2, "no working Macaulay2")
+}
+
 # Start the test with no live sessions, and leave none behind.
 local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
-  if (shell == "mathematica") skip_if_no_wolfram() else skip_if_no_shell(shell)
+  switch(shell,
+    mathematica = skip_if_no_wolfram(),
+    macaulay2 = skip_if_no_m2(),
+    skip_if_no_shell(shell)
+  )
   restart_all <- function() {
     zsh_restart(NULL)
     bash_restart(NULL)
     mathematica_restart(NULL)
+    macaulay2_restart(NULL)
   }
   restart_all()
   withr::defer(restart_all(), envir = env)

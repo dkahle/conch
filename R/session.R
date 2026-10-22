@@ -4,7 +4,8 @@
 sessions <- list(
   zsh = new.env(parent = emptyenv()),
   bash = new.env(parent = emptyenv()),
-  mathematica = new.env(parent = emptyenv())
+  mathematica = new.env(parent = emptyenv()),
+  macaulay2 = new.env(parent = emptyenv())
 )
 
 get_session <- function(shell, session = "default", path = NULL) {
@@ -38,14 +39,14 @@ restart <- function(shell, session) {
 
 #' Restart shell sessions
 #'
-#' Kills the shell process (or Wolfram kernel) behind a session. The next
-#' chunk or call that uses the session starts a fresh one.
+#' Kills the shell process (or Wolfram kernel, or M2 process) behind a
+#' session. The next chunk or call that uses the session starts a fresh one.
 #'
 #' Sessions otherwise last as long as the R process. `quarto render` and the
 #' RStudio Render and Knit buttons use a new R process each time, so every
 #' render starts fresh. If you render repeatedly from one R console, call
-#' `zsh_restart(NULL)`, `bash_restart(NULL)` and `mathematica_restart(NULL)`
-#' between renders to get the same.
+#' `zsh_restart(NULL)`, `bash_restart(NULL)`, `mathematica_restart(NULL)` and
+#' `macaulay2_restart(NULL)` between renders to get the same.
 #'
 #' @param session Session names. `NULL` restarts every session of that shell.
 #' @return `NULL`, invisibly.

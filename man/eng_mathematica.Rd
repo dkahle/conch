@@ -19,12 +19,12 @@ The chunk's output, for knitr.
 Loading conch makes this knitr's \code{mathematica} engine. Every \code{mathematica}
 chunk then runs in one long-lived Wolfram kernel (see \code{\link[=mathematica_run]{mathematica_run()}}),
 and each expression's output appears right after its code.
-
+}
+\details{
 \code{wolfram} chunks are the same engine, under the name that Positron and
 VS Code give the language. They share the same sessions, so what a
 \code{mathematica} chunk defines, a \code{wolfram} chunk can use.
-}
-\details{
+
 Besides the options shell chunks take (\code{session}, \code{timeout}, \code{error},
 \code{engine.path}, see \code{\link[=eng_zsh]{eng_zsh()}}), these chunks understand:
 \itemize{

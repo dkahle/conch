@@ -1,5 +1,5 @@
 Package: conch
-Title: Persistent Shell and 'Mathematica' Sessions for 'knitr' and 'Quarto'
+Title: Persistent Shell and Computer Algebra Sessions for 'knitr' and 'Quarto'
 Version: 0.0.0.9000
 Authors@R:
     person("David", "Kahle", , "david_kahle@baylor.edu", role = c("aut", "cre"))
@@ -9,7 +9,8 @@ Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
     over from chunk to chunk. R code can also read and set the shells'
     variables. A 'mathematica' engine does the same for Wolfram Language
     code, in a long-lived Wolfram kernel, and turns its graphics into
-    figures.
+    figures. A 'macaulay2' engine does the same for 'Macaulay2' code,
+    showing each result as 'Macaulay2' does at its prompt.
 License: MIT + file LICENSE
 URL: https://github.com/dkahle/conch
 BugReports: https://github.com/dkahle/conch/issues
@@ -26,5 +27,6 @@ Suggests:
     withr
 Config/testthat/edition: 3
 SystemRequirements: zsh and/or bash; optionally, a licensed Wolfram
-    kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks
+    kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
+    and Macaulay2 for 'macaulay2' chunks
 OS_type: unix

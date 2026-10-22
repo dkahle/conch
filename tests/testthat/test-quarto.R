@@ -47,3 +47,15 @@ test_that("the Mathematica example renders with Quarto", {
   expect_length(fig, 1)
   expect_true(file.exists(fig))
 })
+
+test_that("the Macaulay2 example renders with Quarto", {
+  skip_if_no_m2()
+  skip_if_no_quarto()
+  md <- render_example("macaulay2")
+  expect_match(md, "o3 = {ideal (y, x), ideal (z, x), ideal (z, y)}", fixed = TRUE)
+  expect_match(md, "o4 = 2", fixed = TRUE)
+  expect_match(md, "o7 = 6", fixed = TRUE)
+  expect_match(md, "x^3+3*x^2*y+3*x*y^2+y^3", fixed = TRUE)
+  expect_match(md, "\\begin{array}{ccc} y\\,z&x\\,z&x\\,y \\end{array}", fixed = TRUE)
+  expect_match(md, "stdio:2:1:[^\n]*--back trace--")
+})

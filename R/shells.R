@@ -1,7 +1,7 @@
 # What differs between the shells conch runs. Everything else (sessions,
 # marker protocol, splitting the output, the knitr engine) is shared.
-# (Mathematica's kernel starts the same way, but runs code its own way; see
-# wolfram.R.)
+# (Mathematica's kernel and Macaulay2 start the same way, but run code their
+# own ways; see wolfram.R and macaulay2.R.)
 
 shell_path <- function(shell, path = NULL) {
   path <- path %||% getOption(paste0("conch.", shell))
@@ -10,16 +10,22 @@ shell_path <- function(shell, path = NULL) {
     if (is.null(path)) return(wolfram_kernel())
     return(if (nzchar(kernel_in(path))) kernel_in(path) else path)
   }
+  if (shell == "macaulay2") {
+    if (is.null(path)) return(m2_path())
+    return(if (nzchar(m2_in(path))) m2_in(path) else path)
+  }
   path %||% shell
 }
 
 # Skip startup files, so a document renders the same on any machine. The
-# kernel's -noprompt also means no banner and no In/Out labels.
+# kernel's -noprompt also means no banner and no In/Out labels. M2 shouldn't
+# stop in its debugger at an error, waiting for input.
 shell_args <- function(shell) {
   switch(shell,
     zsh = "-f",
     bash = c("--norc", "--noprofile"),
-    mathematica = c("-noinit", "-noprompt")
+    mathematica = c("-noinit", "-noprompt"),
+    macaulay2 = c("-q", "--no-readline", "--silent", "--no-debug")
   )
 }
 
@@ -30,7 +36,8 @@ shell_env <- function(shell) {
 
 # The first line a new session runs. It opens a private copy of stdout for
 # conch's markers, so a chunk that runs `exec >file` can't swallow them and
-# hang the render. bash sessions then run init.bash; kernels load init.wl.
+# hang the render. bash sessions then run init.bash; kernels load init.wl,
+# and M2 init.m2.
 shell_init <- function(shell) {
   switch(shell,
     zsh = "exec {__conch_fd}>&1; typeset -r __conch_fd",
@@ -38,7 +45,8 @@ shell_init <- function(shell) {
       "exec 77>&1; \\builtin source",
       sh_quote(system.file("init.bash", package = "conch")), "</dev/null"
     ),
-    mathematica = sprintf("Get[%s];", wl_quote(system.file("init.wl", package = "conch")))
+    mathematica = sprintf("Get[%s];", wl_quote(system.file("init.wl", package = "conch"))),
+    macaulay2 = sprintf("load %s;", m2_quote(system.file("init.m2", package = "conch")))
   )
 }
 

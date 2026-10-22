@@ -8,7 +8,8 @@
 [![R-CMD-check](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-Persistent zsh, bash and Mathematica sessions for knitr and Quarto.
+Persistent zsh, bash, Mathematica and Macaulay2 sessions for knitr and
+Quarto.
 
 knitr’s built-in `zsh` and `bash` engines start a fresh shell for every
 chunk, so nothing carries over from one chunk to the next. conch
@@ -17,12 +18,17 @@ variables, functions, aliases, options and working directory that one
 chunk sets up are there for the next. R code can read and set the
 shells’ variables too. `mathematica` chunks get the same treatment: they
 share one long-lived Wolfram kernel, and their graphics become figures.
+So do `macaulay2` chunks, which share one long-lived M2 and show their
+results as M2 does at its prompt.
 
 ## Installation
 
 conch needs zsh or bash, or both; macOS includes both. Mathematica
 chunks need a licensed Wolfram kernel, from Mathematica or the free
-Wolfram Engine. Install the development version from GitHub with:
+Wolfram Engine. Macaulay2 chunks need
+[Macaulay2](https://macaulay2.com/Downloads/), which is free (on a Mac,
+`brew install macaulay2/tap/M2`). Install the development version from
+GitHub with:
 
 ``` r
 # install.packages("pak")
@@ -215,6 +221,73 @@ Plot3D[Sin[x y], {x, 0, 3}, {y, 0, 3}]
 From R, `mathematica_run(code)` runs code in a session (graphics print
 as `-Graphics-` there), and `mathematica_restart()` starts one over.
 
+## Macaulay2
+
+Every `macaulay2` chunk runs in one M2 process, so rings, ideals and
+functions carry over from chunk to chunk. M2 reads each chunk as if you
+typed it at its prompt, so each statement’s result follows its code the
+way M2 shows it, numbered on from chunk to chunk; a later chunk can use
+`o3` or `oo`, and a trailing `;` hides the value:
+
+```` markdown
+```{macaulay2}
+R = QQ[x, y, z]
+I = ideal(x*y, y*z, x*z)
+primaryDecomposition I
+```
+
+```{macaulay2}
+#| form: tex
+gens gb I
+```
+````
+
+Here is the real thing:
+
+```
+R = QQ[x, y, z]
+-- o1 = R
+-- 
+-- o1 : PolynomialRing
+I = ideal(x*y, y*z, x*z)
+-- o2 = ideal (x*y, y*z, x*z)
+-- 
+-- o2 : Ideal of R
+primaryDecomposition I
+-- o3 = {ideal (y, x), ideal (z, x), ideal (z, y)}
+-- 
+-- o3 : List
+```
+
+```
+gens gb I
+```
+
+$$\left(\!\begin{array}{ccc} y\,z&x\,z&x\,y \end{array}\!\right)$$
+
+Where an R chunk would mark output with `#>`, a Macaulay2 chunk starts
+it with `--`, M2’s comment, so the code and its output stay valid
+Macaulay2 (`comment: ""`, Quarto’s default, leaves it bare).
+`inst/examples/macaulay2.qmd` is a complete example document.
+
+- `form` picks how results print: `standard` (the default, as at M2’s
+  prompt), `net` (the value alone, in 2D), `string` (the value on one
+  line, from `toString`) or `tex` (typeset as display math, from
+  `texMath`). `options(conch.macaulay2.form = )` changes the default.
+- An error stops the render, unless `error: true`; then the error
+  follows the statement that failed, and the rest of the chunk shows
+  without running, as M2 stops reading a file at an error. Messages give
+  positions as `stdio:<line>:<column>`, counting from the top of the
+  chunk.
+- `m2` chunks are the same as `macaulay2` ones, and share their session.
+- `session`, `timeout`, `error` and `engine.path` work as for the
+  shells. The option `conch.macaulay2` sets the M2 to start; otherwise
+  conch looks for `M2` on the `PATH`, then where Homebrew and
+  Macaulay2’s own installers put it.
+
+From R, `macaulay2_run(code)` runs code in a session, and
+`macaulay2_restart()` starts one over.
+
 ## From R
 
 Each function comes in a zsh and a bash flavour:
@@ -261,8 +334,8 @@ leave the shell waiting for more input.
   variables behave. `quarto render` and the RStudio buttons start a new
   R process each time, so every render starts fresh. If you render
   repeatedly from one R console, call `zsh_restart(NULL)` and
-  `bash_restart(NULL)` between renders (and
-  `mathematica_restart(NULL)`).
+  `bash_restart(NULL)` between renders (and `mathematica_restart(NULL)`
+  and `macaulay2_restart(NULL)`).
 - **`exit` and `set -e` end the session.** With `set -e` on, the session
   ends at the first failing command, as a script would. So does an
   `exec` of a command that doesn’t exist, in bash. conch says so, and
@@ -292,5 +365,10 @@ leave the shell waiting for more input.
   Wolfram front end, which does the drawing.
 - **`Quit[]` ends the session**, as `exit` does for a shell; conch says
   so, and the next chunk gets a fresh kernel.
+- **M2 starts with `-q`**, so your `init.m2` doesn’t run, and M2 doesn’t
+  look for packages you installed in your home directory; load one with
+  `needsPackage("Name", FileName => "<path to Name.m2>")`.
+- **`exit` and `restart` end the M2 session**; conch says so, and the
+  next chunk gets a fresh M2.
 - **Running chunks one at a time** in RStudio or Positron hasn’t been
   tested; conch is built for rendering.
