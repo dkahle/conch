@@ -1,0 +1,54 @@
+\documentclass{article}
+\title{conch demo}
+\date{}
+
+\begin{document}
+\maketitle
+
+<<setup, include=FALSE>>=
+library(conch)
+@
+
+conch's chunks work in a knitr \texttt{.Rnw} document as they do in R
+Markdown and Quarto; each chunk names its language with \texttt{engine}.
+Every \texttt{zsh} chunk runs in the same shell, so what one chunk sets
+up, the next can use. The same goes for \texttt{bash} chunks, which share
+a bash of their own.
+
+<<engine='zsh'>>=
+name="conch"
+shout() { print -r -- "${(U)1}!" }
+cd /tmp
+@
+
+<<engine='zsh'>>=
+shout "hello from $name"
+pwd
+@
+
+R can read the shell's variables, even inline: this shell is in
+\texttt{\Sexpr{zsh_get("PWD")}}. It can set them too:
+
+<<>>=
+zsh_set(n = 3, fruits = c("apple", "fig"))
+@
+
+<<engine='zsh'>>=
+for i in {1..$n}; do print -r -- "$i: $fruits"; done
+@
+
+bash chunks work the same way:
+
+<<engine='bash'>>=
+tick() { count=$((count + 1)); echo "tick $count"; }
+count=0
+tick
+@
+
+<<engine='bash'>>=
+tick
+@
+
+R sees bash's variables too: the count is \Sexpr{bash_get("count")}.
+
+\end{document}

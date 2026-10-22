@@ -288,6 +288,32 @@ Macaulay2 (`comment: ""`, Quarto’s default, leaves it bare).
 From R, `macaulay2_run(code)` runs code in a session, and
 `macaulay2_restart()` starts one over.
 
+## Sweave (`.Rnw`) documents
+
+conch’s chunks work in LaTeX documents too, as long as knitr weaves
+them; R’s own Sweave runs only R code. (In RStudio, set “Weave Rnw files
+using” to knitr; a vignette needs `%\VignetteEngine{knitr::knitr}`.) A
+chunk names its language with the `engine` option, and takes the others
+as usual:
+
+``` latex
+<<engine='zsh'>>=
+cd /tmp
+@
+
+<<engine='macaulay2', form='tex'>>=
+gens gb I
+@
+```
+
+knitr colors code other than R with the
+[highlight](https://gitlab.com/saalen/highlight) program
+(`brew install highlight`), which knows zsh and bash, but not
+Mathematica or Macaulay2, whose code shows plain. Without it, knitr
+prints an error for each piece of code and shows it plain;
+`highlight = FALSE` on those chunks quiets that.
+`inst/examples/demo.Rnw` is a complete example document.
+
 ## From R
 
 Each function comes in a zsh and a bash flavour:

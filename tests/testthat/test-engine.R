@@ -209,3 +209,23 @@ print ${cached:-unset}
   # ... yet the new shell still got its variable
   expect_match(second, "## yes", fixed = TRUE)
 })
+
+test_that("the .Rnw demo knits, with state carried across chunks", {
+  local_fresh_sessions()
+  skip_if_no_shell("bash")
+  # (knitr would color the shell code with the highlight program, and
+  # without it prints an error for each piece of code)
+  highlight <- knitr::opts_chunk$get("highlight")
+  knitr::opts_chunk$set(highlight = FALSE)
+  withr::defer(knitr::opts_chunk$set(highlight = highlight))
+  dir <- withr::local_tempdir()
+  file.copy(system.file("examples", "demo.Rnw", package = "conch"), dir)
+  withr::local_dir(dir)
+  knitr::knit("demo.Rnw", quiet = TRUE, envir = new.env())
+  tex <- paste(readLines("demo.tex"), collapse = "\n")
+  expect_match(tex, "## HELLO FROM CONCH!", fixed = TRUE)
+  expect_match(tex, "this shell is in\n\\texttt{/tmp}.", fixed = TRUE)
+  expect_match(tex, "## 3: apple fig", fixed = TRUE)
+  expect_match(tex, "## tick 2", fixed = TRUE)
+  expect_match(tex, "the count is 2.", fixed = TRUE)
+})
