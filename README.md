@@ -79,6 +79,7 @@ cd /tmp
 ``` zsh
 shout "hello from $name"
 #> HELLO FROM CONCH!
+
 pwd
 #> /tmp
 ```
@@ -93,6 +94,7 @@ R can read the shell’s variables, inline as well (this shell is in
 
 ``` r
 zsh_set(n = 3, fruits = c("apple", "fig"))
+
 zsh_get("fruits")
 #> [1] "apple" "fig"
 ```
@@ -109,6 +111,7 @@ bash chunks work the same way, in a shell of their own:
 ``` bash
 tick() { count=$((count + 1)); echo "tick $count"; }
 count=0
+
 tick
 #> tick 1
 ```
@@ -116,6 +119,7 @@ tick
 ``` bash
 tick
 #> tick 2
+
 echo "zsh's \$name is '$name' here"
 #> zsh's $name is '' here
 ```
@@ -151,8 +155,11 @@ as in a notebook, and a trailing `;` hides it:
 ```` markdown
 ```{mathematica}
 f[x_] := x^2 + 1
+
 f[3]
+
 Solve[a x^2 + b x + c == 0, x]
+
 1/0
 ```
 
@@ -166,10 +173,13 @@ Here is the real thing:
 
 ``` mathematica
 f[x_] := x^2 + 1
+
 f[3]
 (* 10 *)
+
 Solve[a x^2 + b x + c == 0, x]
 (* {{x -> (-b - Sqrt[b^2 - 4*a*c])/(2*a)}, {x -> (-b + Sqrt[b^2 - 4*a*c])/(2*a)}} *)
+
 1/0
 (* Power::infy: Infinite expression 0^(-1) encountered.
    ComplexInfinity *)
@@ -232,7 +242,9 @@ way M2 shows it, numbered on from chunk to chunk; a later chunk can use
 ```` markdown
 ```{macaulay2}
 R = QQ[x, y, z]
+
 I = ideal(x*y, y*z, x*z)
+
 primaryDecomposition I
 ```
 
@@ -249,10 +261,12 @@ R = QQ[x, y, z]
 -- o1 = R
 -- 
 -- o1 : PolynomialRing
+
 I = ideal(x*y, y*z, x*z)
 -- o2 = ideal (x*y, y*z, x*z)
 -- 
 -- o2 : Ideal of R
+
 primaryDecomposition I
 -- o3 = {ideal (y, x), ideal (z, x), ideal (z, y)}
 -- 
@@ -263,7 +277,9 @@ primaryDecomposition I
 gens gb I
 ```
 
-$$\left(\!\begin{array}{ccc} y\,z&x\,z&x\,y \end{array}\!\right)$$
+``` math
+\left(\!\begin{array}{ccc} y\,z&x\,z&x\,y \end{array}\!\right)
+```
 
 Where an R chunk would mark output with `#>`, a Macaulay2 chunk starts
 it with `--`, M2’s comment, so the code and its output stay valid

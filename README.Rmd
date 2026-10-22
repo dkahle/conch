@@ -1,5 +1,9 @@
 ---
-output: github_document
+output:
+  github_document:
+    # write display math as ```math blocks: in $$...$$, GitHub would take
+    # \! and \, as Markdown escapes
+    math_method: null
 ---
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
@@ -85,6 +89,7 @@ cd /tmp
 
 ```{zsh}
 shout "hello from $name"
+
 pwd
 ```
 
@@ -97,6 +102,7 @@ R can read the shell's variables, inline as well (this shell is in
 
 ```{r}
 zsh_set(n = 3, fruits = c("apple", "fig"))
+
 zsh_get("fruits")
 ```
 
@@ -109,11 +115,13 @@ bash chunks work the same way, in a shell of their own:
 ```{bash}
 tick() { count=$((count + 1)); echo "tick $count"; }
 count=0
+
 tick
 ```
 
 ```{bash}
 tick
+
 echo "zsh's \$name is '$name' here"
 ```
 
@@ -147,8 +155,11 @@ trailing `;` hides it:
 ````{verbatim, lang = "markdown"}
 ```{mathematica}
 f[x_] := x^2 + 1
+
 f[3]
+
 Solve[a x^2 + b x + c == 0, x]
+
 1/0
 ```
 
@@ -162,8 +173,11 @@ Here is the real thing:
 
 ```{mathematica}
 f[x_] := x^2 + 1
+
 f[3]
+
 Solve[a x^2 + b x + c == 0, x]
+
 1/0
 ```
 
@@ -218,7 +232,9 @@ M2 shows it, numbered on from chunk to chunk; a later chunk can use `o3` or
 ````{verbatim, lang = "markdown"}
 ```{macaulay2}
 R = QQ[x, y, z]
+
 I = ideal(x*y, y*z, x*z)
+
 primaryDecomposition I
 ```
 
@@ -232,7 +248,9 @@ Here is the real thing:
 
 ```{macaulay2}
 R = QQ[x, y, z]
+
 I = ideal(x*y, y*z, x*z)
+
 primaryDecomposition I
 ```
 
