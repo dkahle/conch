@@ -229,3 +229,12 @@ test_that("the .Rnw demo knits, with state carried across chunks", {
   expect_match(tex, "## tick 2", fixed = TRUE)
   expect_match(tex, "the count is 2.", fixed = TRUE)
 })
+
+test_that("a blank line before a command shows only when collapse is on, as for R chunks", {
+  local_fresh_sessions()
+  doc <- "```{zsh}\necho one\n\necho two\n```"
+  apart <- knit_text(doc)
+  expect_match(apart, "```\n\n``` zsh\necho two\n```", fixed = TRUE)
+  together <- knit_text(sub("{zsh}", "{zsh, collapse=TRUE}", doc, fixed = TRUE))
+  expect_match(together, "## one\n\necho two\n## two", fixed = TRUE)
+})

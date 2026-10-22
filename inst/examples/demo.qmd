@@ -19,6 +19,7 @@ cd /tmp
 
 ```{zsh}
 shout "hello from $name"
+
 pwd
 ```
 
@@ -38,6 +39,7 @@ bash chunks work the same way:
 ```{bash}
 tick() { count=$((count + 1)); echo "tick $count"; }
 count=0
+
 tick
 ```
 

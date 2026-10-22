@@ -15,11 +15,13 @@ and a trailing `;` hides it.
 ```{mathematica}
 f[x_] := x^2 + 1
 squares = Table[f[k], {k, 5}];
+
 f[3]
 ```
 
 ```{mathematica}
 squares
+
 Print["f[10] is ", f[10]]
 ```
 

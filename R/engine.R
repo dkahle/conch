@@ -99,6 +99,9 @@ run_chunk <- function(options, shell) {
 # nothing joins the code after it, and output with no code shown in between
 # (echo: false) joins the output before it. `convert` turns a command's
 # output into a list of pieces, when it can hold more than text (figures).
+# The code stays a vector of lines, so knitr's strip.white can drop the
+# blank lines that start or end a piece: it does unless collapse is on,
+# when a blank line before a command separates it from the output above.
 interleave <- function(lines, starts, outputs, options, convert = NULL) {
   shown <- if (isFALSE(options$echo)) {
     rep(FALSE, length(lines))
@@ -112,7 +115,7 @@ interleave <- function(lines, starts, outputs, options, convert = NULL) {
   src <- character()
   add_source <- function() {
     if (length(src)) {
-      pieces[[length(pieces) + 1]] <<- structure(list(src = paste(src, collapse = "\n")), class = "source")
+      pieces[[length(pieces) + 1]] <<- structure(list(src = src), class = "source")
     }
     src <<- character()
   }
