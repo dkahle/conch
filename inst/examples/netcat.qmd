@@ -1,0 +1,75 @@
+---
+title: "conch: two shells and netcat"
+format: html
+knitr:
+  opts_chunk:
+    timeout: 10
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Each `session` is a shell of its own, so a document can have two zsh
+processes, here a server and a client, that talk through netcat (`nc`) over
+a Unix socket. R picks the socket's path and gives it to both:
+
+```{r}
+sock <- tempfile(fileext = ".sock")
+zsh_set(sock = sock, .session = "server")
+zsh_set(sock = sock, .session = "client")
+```
+
+conch runs one chunk at a time and waits for it to finish, so `nc` can't
+run in the foreground: it would wait for the other side, which can't run
+until it's done. So each side runs `nc` as a coprocess, in the background,
+and writes to it with `print -p` and reads from it with `read -p`. Like
+everything else in a session, the coprocess carries over from chunk to
+chunk. (A chunk that waits anyway gives up after its `timeout`, 10 seconds
+here.)
+
+The server starts `nc` listening, and waits until the socket is there:
+
+```{zsh}
+#| session: server
+# server
+coproc nc -lU $sock
+while [[ ! -S $sock ]]; do sleep 0.1; done
+
+echo "server $$ is listening"
+```
+
+The client starts its own `nc`, which connects, and sends a line:
+
+```{zsh}
+#| session: client
+# client
+coproc nc -U $sock
+
+echo "client $$ is connecting"
+
+print -p "hello from the client"
+```
+
+The server reads the line and answers:
+
+```{zsh}
+#| session: server
+# server
+read -p line
+echo "server got: $line"
+
+print -p "hi back from server $$"
+```
+
+```{zsh}
+#| session: client
+# client
+read -p reply
+echo "client got: $reply"
+```
+
+Both `nc`s end with their sessions, when the render finishes. Over TCP it
+goes the same way, with `nc -l 50123` and `nc localhost 50123`, but then the
+port has to be free.

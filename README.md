@@ -137,7 +137,8 @@ Alongside the usual ones (`eval`, `echo`, `include`, `collapse`,
 `results: asis` or `hold`, …):
 
 - `session`: the session to run in. Each name is its own shell; the
-  default is `"default"`.
+  default is `"default"`. In `inst/examples/netcat.qmd`, two zsh
+  sessions talk through netcat.
 - `timeout`: seconds to wait before killing a hung session. The default
   is `getOption("conch.timeout", Inf)`.
 - `error`: as with knitr’s shell engines, a non-zero exit status stops

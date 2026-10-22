@@ -59,3 +59,15 @@ test_that("the Macaulay2 example renders with Quarto", {
   expect_match(md, "\\begin{array}{ccc} y\\,z&x\\,z&x\\,y \\end{array}", fixed = TRUE)
   expect_match(md, "stdio:3:1:[^\n]*--back trace--")
 })
+
+test_that("the netcat example renders with Quarto, two zsh sessions talking", {
+  skip_if_no_netcat()
+  skip_if_no_quarto()
+  md <- render_example("netcat")
+  expect_match(md, "server got: hello from the client", fixed = TRUE)
+  expect_match(md, "client got: hi back from server [0-9]+")
+  # two sessions, two shells
+  server <- regmatches(md, regexec("server ([0-9]+) is listening", md))[[1]][2]
+  client <- regmatches(md, regexec("client ([0-9]+) is connecting", md))[[1]][2]
+  expect_false(is.na(server) || is.na(client) || server == client)
+})

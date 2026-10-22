@@ -4,6 +4,22 @@ skip_if_no_shell <- function(shell) {
 
 skip_if_no_zsh <- function() skip_if_no_shell("zsh")
 
+# netcat has to know -U, and a sandbox may not let it listen.
+skip_if_no_netcat <- function() {
+  skip_if_no_zsh()
+  skip_if(!nzchar(Sys.which("nc")), "netcat is not installed")
+  path <- tempfile(fileext = ".sock")
+  on.exit(unlink(path))
+  code <- paste(
+    'nc -lU "$1" &',
+    'for i in {1..20}; do [[ -S $1 ]] && break; sleep 0.1; done',
+    '[[ -S $1 ]]; ok=$?; kill $! 2>/dev/null; exit $ok',
+    sep = "\n"
+  )
+  status <- system2("zsh", c("-fc", shQuote(code), "_", shQuote(path)), stdout = FALSE, stderr = FALSE)
+  skip_if(status != 0, "netcat can't listen on a Unix socket here")
+}
+
 # A kernel can be installed but unlicensed (or its license server out of
 # reach), so check that it really evaluates something. Once per test run.
 skip_if_no_wolfram <- function() {
