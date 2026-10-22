@@ -85,6 +85,12 @@ echo traced
   zsh_run("set +x", intern = TRUE)
 })
 
+test_that("a builtin's error names the chunk's own line too", {
+  local_fresh_sessions()
+  out <- knit_text("```{zsh, error=TRUE}\necho one\necho two\ncd /no_such_dir_xyz\n```")
+  expect_match(out, "## zsh:cd:3: no such file or directory: /no_such_dir_xyz", fixed = TRUE)
+})
+
 test_that("a syntax error shows up after the command that has it", {
   local_fresh_sessions()
   out <- knit_text("```{zsh, error=TRUE}\necho before\necho \"unterminated\n```")

@@ -105,14 +105,17 @@ tidy_zsh <- function(x, file, tok, script) {
       "\\+", rx_escape(file), ":(", paste(marker_lines, collapse = "|"), ")> [^\n]*\n"
     ), "", x)
   }
-  # zsh names the temp file in messages and traces. Say "zsh", as `zsh -c`
+  # zsh names the temp file in messages and traces, "<file>:<line>", or
+  # "<file>:<builtin>:<line>" for a builtin's error. Say "zsh", as `zsh -c`
   # does, with line numbers that don't count conch's marker lines.
-  m <- gregexpr(paste0(rx_escape(file), ":[0-9]+"), x)
+  m <- gregexpr(paste0(rx_escape(file), ":([^:\\s]+:)?[0-9]+"), x, perl = TRUE)
   hits <- regmatches(x, m)[[1]]
   if (length(hits)) {
+    at <- substring(hits, nchar(file) + 2)
+    builtin <- sub("[0-9]+$", "", at)
     # (a syntax error found at the end of the file names the line after it)
-    n <- pmin(as.integer(substring(hits, nchar(file) + 2)), length(script$orig))
-    regmatches(x, m) <- list(paste0("zsh:", script$orig[n]))
+    n <- pmin(as.integer(substring(at, nchar(builtin) + 1)), length(script$orig))
+    regmatches(x, m) <- list(paste0("zsh:", builtin, script$orig[n]))
   }
   gsub(file, "zsh", x, fixed = TRUE)
 }
