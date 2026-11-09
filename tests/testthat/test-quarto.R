@@ -16,8 +16,12 @@ render_example <- function(name, env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = env)
   file.copy(system.file("examples", paste0(name, ".qmd"), package = "conch"), dir)
   withr::local_dir(dir, .local_envir = env)
-  status <- system2("quarto", c("render", paste0(name, ".qmd"), "--to", "gfm"), stdout = FALSE, stderr = FALSE)
-  expect_equal(status, 0)
+  out <- suppressWarnings(system2(
+    "quarto", c("render", paste0(name, ".qmd"), "--to", "gfm"),
+    stdout = TRUE, stderr = TRUE
+  ))
+  # (Quarto's own messages say why a render failed)
+  expect_null(attr(out, "status"), info = paste(out, collapse = "\n"))
   paste(readLines(paste0(name, ".md")), collapse = "\n")
 }
 
@@ -58,6 +62,21 @@ test_that("the Macaulay2 example renders with Quarto", {
   expect_match(md, "x^3+3*x^2*y+3*x*y^2+y^3", fixed = TRUE)
   expect_match(md, "\\begin{array}{ccc} y\\,z&x\\,z&x\\,y \\end{array}", fixed = TRUE)
   expect_match(md, "stdio:3:1:[^\n]*--back trace--")
+})
+
+test_that("the MATLAB example renders with Quarto", {
+  skip_if_no_matlab()
+  skip_if_no_quarto()
+  md <- render_example("matlab")
+  expect_match(md, "ans =[\\s%]+34\n", perl = TRUE)
+  expect_match(md, "ans =[\\s%]+28[.]2743\n", perl = TRUE)
+  expect_match(md, "areas =[\\s%]+3[.]1416 +12[.]5664 +28[.]2743 +50[.]2655", perl = TRUE)
+  expect_match(md, "Warning: Matrix is singular to working precision.", fixed = TRUE)
+  expect_match(md, "Error using *", fixed = TRUE)
+  expect_no_match(md, "\n *never shown *\n")
+  figs <- regmatches(md, gregexpr("matlab_files/[^)\" ]+[.]png", md))[[1]]
+  expect_length(unique(figs), 2)
+  expect_true(all(file.exists(figs)))
 })
 
 test_that("the netcat example renders with Quarto, two zsh sessions talking", {

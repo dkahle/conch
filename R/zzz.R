@@ -5,14 +5,15 @@ the$line_maps <- new.env(parent = emptyenv())
   # knitr's own zsh and bash engines start a new shell for every chunk; take
   # their place
   the$builtin_engines <- knitr::knit_engines$get(c("zsh", "bash"))
-  # (knitr has no mathematica, wolfram, macaulay2 or m2 engine of its own)
+  # (knitr has no mathematica, wolfram, macaulay2, m2 or matlab engine of its
+  # own)
   knitr::knit_engines$set(
     zsh = eng_zsh, bash = eng_bash, mathematica = eng_mathematica, wolfram = eng_wolfram,
-    macaulay2 = eng_macaulay2, m2 = eng_m2
+    macaulay2 = eng_macaulay2, m2 = eng_m2, matlab = eng_matlab
   )
   knitr::cache_engines$set(
     zsh = cache_zsh, bash = cache_bash, mathematica = cache_mathematica, wolfram = cache_mathematica,
-    macaulay2 = cache_macaulay2, m2 = cache_macaulay2
+    macaulay2 = cache_macaulay2, m2 = cache_macaulay2, matlab = cache_matlab
   )
 }
 
@@ -21,9 +22,13 @@ the$line_maps <- new.env(parent = emptyenv())
   bash_restart(NULL)
   mathematica_restart(NULL)
   macaulay2_restart(NULL)
+  matlab_restart(NULL)
   knitr::knit_engines$set(the$builtin_engines)
-  knitr::knit_engines$set(mathematica = NULL, wolfram = NULL, macaulay2 = NULL, m2 = NULL)
+  knitr::knit_engines$set(
+    mathematica = NULL, wolfram = NULL, macaulay2 = NULL, m2 = NULL, matlab = NULL
+  )
   knitr::cache_engines$set(
-    zsh = NULL, bash = NULL, mathematica = NULL, wolfram = NULL, macaulay2 = NULL, m2 = NULL
+    zsh = NULL, bash = NULL, mathematica = NULL, wolfram = NULL, macaulay2 = NULL, m2 = NULL,
+    matlab = NULL
   )
 }

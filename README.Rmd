@@ -22,7 +22,8 @@ knitr::opts_chunk$set(
 [![R-CMD-check](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-Persistent zsh, bash, Mathematica and Macaulay2 sessions for knitr and Quarto.
+Persistent zsh, bash, Mathematica, Macaulay2 and MATLAB sessions for knitr
+and Quarto.
 
 knitr's built-in `zsh` and `bash` engines start a fresh shell for every chunk,
 so nothing carries over from one chunk to the next. conch replaces them with
@@ -31,14 +32,17 @@ options and working directory that one chunk sets up are there for the next.
 R code can read and set the shells' variables too. `mathematica` chunks get
 the same treatment: they share one long-lived Wolfram kernel, and their
 graphics become figures. So do `macaulay2` chunks, which share one
-long-lived M2 and show their results as M2 does at its prompt.
+long-lived M2 and show their results as M2 does at its prompt, and `matlab`
+chunks, which share one long-lived MATLAB and turn its figures into the
+document's.
 
 ## Installation
 
 conch needs zsh or bash, or both; macOS includes both. Mathematica chunks
 need a licensed Wolfram kernel, from Mathematica or the free Wolfram Engine.
 Macaulay2 chunks need [Macaulay2](https://macaulay2.com/Downloads/), which
-is free (on a Mac, `brew install macaulay2/tap/M2`).
+is free (on a Mac, `brew install macaulay2/tap/M2`). MATLAB chunks need a
+licensed MATLAB.
 Install the development version from GitHub with:
 
 ``` r
@@ -282,6 +286,87 @@ with `--`, M2's comment, so the code and its output stay valid Macaulay2
 From R, `macaulay2_run(code)` runs code in a session, and
 `macaulay2_restart()` starts one over.
 
+## MATLAB
+
+Every `matlab` chunk runs in one MATLAB process, so variables and functions
+carry over from chunk to chunk. Each statement's output follows its code, as
+MATLAB shows it at its prompt (less the blank lines it puts around each
+value), and a trailing `;` hides it. A function can go anywhere in a chunk;
+the code above it can call it, and so can later chunks:
+
+````{verbatim, lang = "markdown"}
+```{matlab}
+A = magic(3)
+
+b = A \ [1; 2; 3]
+
+r = sq(4)
+
+function y = sq(x)
+  y = x.^2;
+end
+```
+
+```{matlab}
+sq(A(1, :))
+```
+````
+
+Here is the real thing:
+
+```{matlab}
+A = magic(3)
+
+b = A \ [1; 2; 3]
+
+r = sq(4)
+
+function y = sq(x)
+  y = x.^2;
+end
+```
+
+```{matlab}
+sq(A(1, :))
+```
+
+Where an R chunk would mark output with `#>`, a MATLAB chunk starts it with
+`%`, MATLAB's comment, so the code and its output stay valid MATLAB
+(`comment: ""`, Quarto's default, leaves it bare). Plots become the
+document's figures:
+
+```{matlab waves, fig.width = 6, fig.height = 4, fig.retina = 2}
+x = linspace(0, 2*pi);
+plot(x, sin(x), x, cos(x))
+legend('sin', 'cos')
+title('Two waves')
+```
+
+`inst/examples/matlab.qmd` is a complete example document.
+
+- Every figure open when a chunk ends becomes a figure, `fig-width` by
+  `fig-height` inches at `fig-dpi`, in the format `fig-format` (`dev`) asks
+  for, so captions and cross-references work as usual. A figure shows after
+  the last statement that ran while it was the current figure, so a plot
+  shows with the `title` and labels the statements after it add, and a new
+  `figure` takes over from there. Figures close when the chunk ends.
+- An error stops the render, unless `error: true`; then the error follows
+  the statement that failed, and the rest of the chunk shows without
+  running, as in a script. MATLAB checks a chunk's syntax before running any
+  of it, so a syntax error means none of it runs. Warnings don't stop
+  anything. Line numbers in the messages of a function a chunk defines count
+  from the top of that chunk.
+- Chunk options go on lines that start with MATLAB's comment, `%|`, as in
+  `%| fig-width: 6`; Quarto rejects `#|` in a `matlab` chunk.
+- `session`, `timeout`, `error` and `engine.path` work as for the shells.
+  The option `conch.matlab` sets the MATLAB to start (`matlab`, or the app
+  or folder it's installed in); otherwise conch looks for `matlab` on the
+  `PATH`, then for the newest `/Applications/MATLAB_R*.app` or
+  `/usr/local/MATLAB/R*`.
+
+From R, `matlab_run(code)` runs code in a session (figures stay open
+there), and `matlab_restart()` starts one over.
+
 ## Sweave (`.Rnw`) documents
 
 conch's chunks work in LaTeX documents too, as long as knitr weaves them;
@@ -349,8 +434,8 @@ can't leave the shell waiting for more input.
   variables behave. `quarto render` and the RStudio buttons start a new R
   process each time, so every render starts fresh. If you render repeatedly
   from one R console, call `zsh_restart(NULL)` and `bash_restart(NULL)`
-  between renders (and `mathematica_restart(NULL)` and
-  `macaulay2_restart(NULL)`).
+  between renders (and `mathematica_restart(NULL)`,
+  `macaulay2_restart(NULL)` and `matlab_restart(NULL)`).
 - **`exit` and `set -e` end the session.** With `set -e` on, the session ends
   at the first failing command, as a script would. So does an `exec` of a
   command that doesn't exist, in bash. conch says so, and the next chunk gets
@@ -384,5 +469,16 @@ can't leave the shell waiting for more input.
   `needsPackage("Name", FileName => "<path to Name.m2>")`.
 - **`exit` and `restart` end the M2 session**; conch says so, and the next
   chunk gets a fresh M2.
+- **MATLAB takes about half a minute to start**, once per render (and per
+  session); the first `matlab` chunk waits for it, and its `timeout` covers
+  the wait. MATLAB has to start without asking for anything, so if it wants
+  you to sign in to your MathWorks account, start it once in a terminal
+  (`matlab -nodisplay`) and sign in there; it remembers.
+- **Your `startup.m` runs**, as MATLAB has no way to skip it. conch then
+  moves MATLAB to R's working directory.
+- **MATLAB code can't read input.** `input`, `keyboard`, and `pause` with no
+  argument wait for a key that never comes, until the chunk's `timeout`.
+- **`exit` and `quit` end the MATLAB session**; conch says so, and the next
+  chunk gets a fresh MATLAB.
 - **Running chunks one at a time** in RStudio or Positron hasn't been tested;
   conch is built for rendering.

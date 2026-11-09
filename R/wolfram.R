@@ -175,15 +175,6 @@ wolfram_form <- function(form = NULL) {
   form
 }
 
-# The figure format for knitr's `dev` option.
-wolfram_dev <- function(dev) {
-  dev <- tolower(as.character(dev %||% "png")[1])
-  if (grepl("svg", dev)) return("svg")
-  if (grepl("pdf", dev)) return("pdf")
-  if (grepl("jpe?g", dev)) return("jpeg")
-  "png"
-}
-
 # Wolfram Language has no line comments, and knitr's ## or #> would read as
 # slots, so with a comment prefix set, each piece of output becomes one
 # (* ... *) comment, its lines lined up under the first.
@@ -267,7 +258,7 @@ wolfram_opts <- function(options) {
   list(
     form = wolfram_form(options$form),
     figures = dir,
-    dev = wolfram_dev(options$dev),
+    dev = figure_dev(options$dev),
     fig.width = options$fig.width %||% 7,
     dpi = options$dpi %||% 72
   )
@@ -278,23 +269,4 @@ wolfram_opts <- function(options) {
 # nearly always. Drop that line.
 wolfram_tidy <- function(x) {
   gsub("(^|\n)\n(?=[[:alpha:]$][[:alnum:]$`]*::[[:alnum:]$]+: )", "\\1", x, perl = TRUE)
-}
-
-place_figure <- function(src, options, n) {
-  dest <- knitr::fig_path(paste0(".", sub(".*[.]", "", src)), options, number = n)
-  dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
-  file.copy(src, dest, overwrite = TRUE)
-  knitr::include_graphics(dest, dpi = figure_dpi(options))
-}
-
-# knitr sizes an image file by dividing its pixel width by this dpi (as 96
-# pixels to the inch in HTML). Pick it so the figure comes out the size of an
-# R plot with the same options: fig.width inches in LaTeX, and fig.width *
-# dpi pixels in HTML, where knitr's dpi has been multiplied by fig.retina.
-figure_dpi <- function(options) {
-  dpi <- options$dpi %||% 72
-  if (!knitr::is_html_output()) return(dpi)
-  r <- options$fig.retina
-  # (at fig.retina 1, an R plot has no width set, and shows at its own size)
-  if (is.numeric(r) && r != 1) 96 * r else NA
 }

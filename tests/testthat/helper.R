@@ -52,6 +52,24 @@ skip_if_no_m2 <- function() {
   skip_if(!the_tests$m2, "no working Macaulay2")
 }
 
+# Likewise for MATLAB, which may also want a sign-in. Once per test run.
+# MATLAB takes half a minute to start, so the session this starts stays up,
+# and the MATLAB tests share it. The skip says what went wrong ("" when
+# nothing did), since an installed MATLAB that won't start needs fixing.
+skip_if_no_matlab <- function() {
+  if (is.null(the_tests$matlab)) {
+    the_tests$matlab <- tryCatch(
+      {
+        # (not disp(), which pads a number to the width of a column)
+        out <- matlab_run("fprintf('%d\\n', 1 + 1)", intern = TRUE, timeout = 600)
+        if (identical(as.vector(out), "2")) "" else paste0("it printed:\n", paste(out, collapse = "\n"))
+      },
+      error = function(e) conditionMessage(e)
+    )
+  }
+  skip_if(nzchar(the_tests$matlab), paste("no working MATLAB:", substr(the_tests$matlab, 1, 1000)))
+}
+
 # Start the test with no live sessions, and leave none behind.
 local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
   switch(shell,
@@ -64,6 +82,7 @@ local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
     bash_restart(NULL)
     mathematica_restart(NULL)
     macaulay2_restart(NULL)
+    matlab_restart(NULL)
   }
   restart_all()
   withr::defer(restart_all(), envir = env)

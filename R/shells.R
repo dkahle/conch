@@ -1,7 +1,8 @@
 # What differs between the shells conch runs. Everything else (sessions,
 # marker protocol, splitting the output, the knitr engine) is shared.
 # (Mathematica's kernel and Macaulay2 start the same way, but run code their
-# own ways; see wolfram.R and macaulay2.R.)
+# own ways; see wolfram.R and macaulay2.R. MATLAB starts its own way too; see
+# matlab.R.)
 
 shell_path <- function(shell, path = NULL) {
   path <- path %||% getOption(paste0("conch.", shell))
@@ -14,18 +15,30 @@ shell_path <- function(shell, path = NULL) {
     if (is.null(path)) return(m2_path())
     return(if (nzchar(m2_in(path))) m2_in(path) else path)
   }
+  if (shell == "matlab") {
+    if (is.null(path)) return(matlab_path())
+    return(if (nzchar(matlab_in(path))) matlab_in(path) else path)
+  }
   path %||% shell
 }
 
 # Skip startup files, so a document renders the same on any machine. The
 # kernel's -noprompt also means no banner and no In/Out labels. M2 shouldn't
-# stop in its debugger at an error, waiting for input.
+# stop in its debugger at an error, waiting for input. MATLAB can't skip its
+# startup.m; -r sets the session up once that has run (see start_matlab()).
 shell_args <- function(shell) {
   switch(shell,
     zsh = "-f",
     bash = c("--norc", "--noprofile"),
     mathematica = c("-noinit", "-noprompt"),
-    macaulay2 = c("-q", "--no-readline", "--silent", "--no-debug")
+    macaulay2 = c("-q", "--no-readline", "--silent", "--no-debug"),
+    matlab = c(
+      "-nodisplay", "-nosplash", "-r",
+      paste(
+        "try, addpath(getenv('CONCH_MATLAB')); conch_start;",
+        "catch conch_error, fprintf('\\n%s:failed:%s\\n', getenv('CONCH_TOKEN'), conch_error.message); end"
+      )
+    )
   )
 }
 

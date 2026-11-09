@@ -53,15 +53,17 @@ eng_shell <- function(options, shell) {
       "Error: ", failure(res), "\n"
     )
   }
-  convert <- if (shell %in% c("mathematica", "macaulay2")) record_pieces(res, options)
+  convert <- if (shell %in% c("mathematica", "macaulay2", "matlab")) record_pieces(res, options)
   pieces <- interleave(res$lines, res$starts, outs, options, convert)
+  if (shell == "matlab") pieces <- matlab_pieces(pieces)
   # With a comment prefix set, output reads as comments in the chunk's own
-  # language: Macaulay2's start with --.
+  # language: Macaulay2's start with --, and MATLAB's with %.
   if (shell == "mathematica" && output_commented(options)) {
     pieces <- lapply(pieces, function(p) if (is_text(p)) wl_comment(p) else p)
     options$comment <- ""
   }
   if (shell == "macaulay2" && output_commented(options)) options$comment <- "--"
+  if (shell == "matlab" && output_commented(options)) options$comment <- "%"
   knitr::engine_output(options, out = pieces)
 }
 
@@ -85,6 +87,9 @@ run_chunk <- function(options, shell) {
   }
   if (shell == "macaulay2") {
     return(run_m2(lines, session, timeout, path, list(form = m2_form(options$form)), hold = hold))
+  }
+  if (shell == "matlab") {
+    return(run_matlab(lines, session, timeout, path, matlab_opts(options), hold = hold))
   }
   cmds <- command_starts(lines, shell, path)
   if (hold) cmds$starts <- 1L
@@ -141,8 +146,8 @@ interleave <- function(lines, starts, outputs, options, convert = NULL) {
 # character vectors too, with a class).
 is_text <- function(x) is.character(x) && is.null(oldClass(x))
 
-# The records the Wolfram kernel and M2 write into their output, on lines of
-# their own: a figure, "\n<tok>:fig:<file>\n", or a result as TeX,
+# The records the Wolfram kernel, M2 and MATLAB write into their output, on
+# lines of their own: a figure, "\n<tok>:fig:<file>\n", or a result as TeX,
 # "\n<tok>:tex:<tex>\n".
 record_rx <- function(tok, kind = "fig|tex") paste0("\n", tok, ":(", kind, "):([^\n]*)\n")
 
@@ -182,6 +187,34 @@ record_pieces <- function(res, options) {
     if (nzchar(rest)) out[[length(out) + 1]] <- rest
     out
   }
+}
+
+# The figure format for knitr's `dev` option.
+figure_dev <- function(dev) {
+  dev <- tolower(as.character(dev %||% "png")[1])
+  if (grepl("svg", dev)) return("svg")
+  if (grepl("pdf", dev)) return("pdf")
+  if (grepl("jpe?g", dev)) return("jpeg")
+  "png"
+}
+
+place_figure <- function(src, options, n) {
+  dest <- knitr::fig_path(paste0(".", sub(".*[.]", "", src)), options, number = n)
+  dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
+  file.copy(src, dest, overwrite = TRUE)
+  knitr::include_graphics(dest, dpi = figure_dpi(options))
+}
+
+# knitr sizes an image file by dividing its pixel width by this dpi (as 96
+# pixels to the inch in HTML). Pick it so the figure comes out the size of an
+# R plot with the same options: fig.width inches in LaTeX, and fig.width *
+# dpi pixels in HTML, where knitr's dpi has been multiplied by fig.retina.
+figure_dpi <- function(options) {
+  dpi <- options$dpi %||% 72
+  if (!knitr::is_html_output()) return(dpi)
+  r <- options$fig.retina
+  # (at fig.retina 1, an R plot has no width set, and shows at its own size)
+  if (is.numeric(r) && r != 1) 96 * r else NA
 }
 
 # knitr calls this instead of the engine when a cached chunk hasn't changed,

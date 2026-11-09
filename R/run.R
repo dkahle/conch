@@ -200,6 +200,7 @@ rx_escape <- function(x) gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", x)
 failure <- function(res) {
   if (identical(res$shell, "mathematica")) return(wolfram_failure(res))
   if (identical(res$shell, "macaulay2")) return(m2_failure(res))
+  if (identical(res$shell, "matlab")) return(matlab_failure(res))
   switch(res$state,
     timeout = sprintf(paste(
       "%s didn't finish within %s seconds, so conch killed the session;",

@@ -10,7 +10,9 @@ Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
     variables. A 'mathematica' engine does the same for Wolfram Language
     code, in a long-lived Wolfram kernel, and turns its graphics into
     figures. A 'macaulay2' engine does the same for 'Macaulay2' code,
-    showing each result as 'Macaulay2' does at its prompt.
+    showing each result as 'Macaulay2' does at its prompt. A 'matlab'
+    engine does the same for 'MATLAB' code, in a long-lived 'MATLAB'
+    process, and turns its figures into the document's figures.
 License: MIT + file LICENSE
 URL: https://github.com/dkahle/conch
 BugReports: https://github.com/dkahle/conch/issues
@@ -28,5 +30,6 @@ Suggests:
 Config/testthat/edition: 3
 SystemRequirements: zsh and/or bash; optionally, a licensed Wolfram
     kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
-    and Macaulay2 for 'macaulay2' chunks
+    Macaulay2 for 'macaulay2' chunks, and a licensed MATLAB for 'matlab'
+    chunks
 OS_type: unix

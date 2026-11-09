@@ -1,0 +1,70 @@
+---
+title: "conch: MATLAB"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `matlab` chunk runs in the same MATLAB, so what one chunk defines, the
+next can use. Each statement's output follows its code, as MATLAB shows it
+at its prompt, and a trailing `;` hides it.
+
+```{matlab}
+A = magic(4)
+
+total = sum(A(:));
+
+total / 4
+```
+
+A function can go anywhere in a chunk. The code above it can call it, and
+so can later chunks:
+
+```{matlab}
+area(3)
+
+function a = area(r)
+  % the area of a circle of radius r
+  a = pi * r.^2;
+end
+```
+
+```{matlab}
+areas = area(1:4)
+```
+
+Figures become the document's figures. Each one shows after the last
+statement that ran while it was the current figure:
+
+```{matlab}
+%| fig-width: 6
+%| fig-height: 4
+x = linspace(0, 2*pi);
+plot(x, sin(x))
+title('A sine wave')
+
+figure
+bar([3 1 4 1 5 9])
+title('Some bars')
+```
+
+Warnings don't stop the render:
+
+```{matlab}
+inv([1 2; 2 4])
+```
+
+An error stops the render unless the chunk has `error: true`. Then the
+error follows the statement that failed, and the code after it doesn't run:
+
+```{matlab}
+%| error: true
+B = ones(2, 3);
+
+B * B
+
+disp('never shown')
+```
