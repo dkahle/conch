@@ -111,7 +111,8 @@ interleave <- function(lines, starts, outputs, options, convert = NULL) {
   shown <- if (isFALSE(options$echo)) {
     rep(FALSE, length(lines))
   } else if (is.numeric(options$echo)) {
-    seq_along(lines) %in% options$echo
+    # (as an index, as knitr takes it, so negative numbers drop lines)
+    seq_along(lines) %in% seq_along(lines)[options$echo]
   } else {
     rep(TRUE, length(lines))
   }

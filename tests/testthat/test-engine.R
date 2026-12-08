@@ -67,6 +67,11 @@ test_that("results = 'hold' and echo = FALSE put the output in one piece", {
   some <- knit_text("```{zsh, echo=2}\necho one\necho two\n```")
   expect_no_match(some, "echo one", fixed = TRUE)
   expect_match(some, "echo two", fixed = TRUE)
+  # (negative numbers drop lines, as for knitr's own engines)
+  most <- knit_text("```{zsh, echo=-1}\necho one\necho two\necho three\n```")
+  expect_no_match(most, "echo one", fixed = TRUE)
+  expect_match(most, "echo two", fixed = TRUE)
+  expect_match(most, "echo three", fixed = TRUE)
 })
 
 test_that("messages and traces use the chunk's own line numbers", {

@@ -5,6 +5,13 @@ test_that("wolfram is another name for the mathematica engine", {
   expect_identical(knitr::cache_engines$get("wolfram"), cache_mathematica)
 })
 
+test_that("a chunk with a width per figure asks the kernel for the first", {
+  opts <- wolfram_opts(list(fig.width = c(4, 6), dpi = 72))
+  withr::defer(unlink(opts$figures, recursive = TRUE))
+  expect_equal(opts$fig.width, 4)
+  expect_match(wl_assoc(opts), '"fig.width" -> 4, "dpi" -> 72|>', fixed = TRUE)
+})
+
 test_that("definitions carry over between calls", {
   local_wolfram()
   mathematica_run("f[x_] := x^2; n = 3;")

@@ -259,7 +259,9 @@ wolfram_opts <- function(options) {
     form = wolfram_form(options$form),
     figures = dir,
     dev = figure_dev(options$dev),
-    fig.width = options$fig.width %||% 7,
+    # (knitr allows a width per figure; the kernel takes the first, as
+    # MATLAB does)
+    fig.width = options$fig.width[1] %||% 7,
     dpi = options$dpi %||% 72
   )
 }

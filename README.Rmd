@@ -138,6 +138,12 @@ Alongside knitr's usual ones (`eval`, `echo`, `include`, `collapse`,
 - **Caching saves no time.** A cached chunk shows its saved output, but
   conch runs its code again, discarding the output, so later chunks still
   see its effects. Quarto's `freeze` works as usual.
+- **Don't cache the setup chunk.** If you turn caching on for every
+  chunk, give the `library(conch)` chunk `cache: false`. knitr skips a
+  cached R chunk that hasn't changed, so otherwise conch may not load in a
+  later render: `zsh` and `bash` chunks then fall back to knitr's own
+  engines, a new shell for each chunk, and the other languages' chunks
+  don't run.
 - **Running chunks one at a time** in RStudio or Positron hasn't been
   tested; conch is built for rendering.
 
