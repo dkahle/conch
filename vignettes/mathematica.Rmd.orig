@@ -1,0 +1,232 @@
+---
+title: "Mathematica"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mathematica}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- mathematica.Rmd is generated from mathematica.Rmd.orig by vignettes/precompile.R. Please edit that file. -->
+
+```{r, include = FALSE}
+# (error = FALSE, as in rmarkdown, so a chunk that fails by mistake stops
+# the knit; the ones that show errors say error: true)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE, fig.path = "mathematica-")
+library(conch)
+```
+
+knitr has no Mathematica engine of its own. With conch loaded, every
+`mathematica` chunk in a document runs in one long-lived Wolfram kernel: the
+definitions one chunk makes are there for the chunks after it, each
+expression's result follows its code, as in a notebook, and graphics become
+the document's figures.
+
+## Setting up
+
+You need a licensed Wolfram kernel: Mathematica's, or the free [Wolfram
+Engine](https://www.wolfram.com/engine/)'s (activate it once with
+`wolframscript`). With a network license, the license server has to be
+reachable whenever the kernel starts. Then load conch in an R chunk at the
+top of the document, which `include: false` can hide:
+
+```r
+library(conch)
+```
+
+From there on, every `mathematica` chunk runs in one shared kernel. This
+vignette is built that way.
+
+## One kernel for the whole document
+
+```{mathematica}
+f[x_] := x^2 + 1
+squares = Table[f[k], {k, 5}];
+
+f[3]
+```
+
+```{mathematica}
+squares
+
+Print["f[10] is ", f[10]]
+```
+
+A trailing `;` hides a result, as in a notebook, and `Print` output shows
+where it happens. `%` and `Out[n]` refer to the code's own results, from
+chunk to chunk too:
+
+```{mathematica}
+6 7
+
+% + 1
+```
+
+## How results print
+
+By default each result prints in InputForm, on one line that you can paste
+back into Mathematica:
+
+```{mathematica}
+Solve[a x^2 + b x + c == 0, x]
+```
+
+The `form` chunk option picks another way: `output`, the text kernel's 2D
+layout, or `tex`, typeset as display math.
+
+```{mathematica}
+#| form: output
+Series[Sin[x]/x, {x, 0, 8}]
+```
+
+```{mathematica}
+#| form: tex
+Integrate[1/(x^3 + 1), x]
+```
+
+`options(conch.mathematica.form = "output")`, say, in the setup chunk
+changes the default for every chunk.
+
+A result that asks to be shown a particular way shows that way in any form:
+one in a form wrapper, such as `MatrixForm` or `Short`, or a layout, such as
+`Grid`.
+
+```{mathematica}
+{{1, 2}, {3, 4}} // MatrixForm
+
+Short[Range[100]]
+```
+
+Objects that a notebook shows as a summary box, such as an
+`InterpolatingFunction` or a `SparseArray`, print as their one-line summary
+instead of their whole InputForm:
+
+```{mathematica}
+sol = NDSolve[{y'[t] == -y[t], y[0] == 1}, y, {t, 0, 1}]
+
+y[1] /. First[sol]
+```
+
+Where an R chunk would mark output with `#>`, a `mathematica` chunk writes
+it as a `(* ... *)` comment, as above, so the code and its output stay valid
+Wolfram Language. With `comment: ""` (Quarto's default), output appears as
+it is.
+
+## Messages and errors
+
+Messages appear where they happen, as warnings do in R chunks, and don't
+stop the render:
+
+```{mathematica}
+1/0
+```
+
+A syntax error, or an `Abort[]`, stops the chunk, and the render unless the
+chunk has `error: true`. The code after it doesn't run.
+
+```{mathematica}
+#| error: true
+g[x]]
+```
+
+## Graphics
+
+Graphics (`Plot`, `Graphics`, `Image`, ...) become figures, so captions,
+cross-references and the other figure options work as they do for R plots.
+A figure is `fig.width` inches wide, at `dpi`, and as tall as the graphic's
+own `AspectRatio` makes it.
+
+```{mathematica}
+#| fig-width: 5
+#| fig-cap: "A sine wave, drawn by Mathematica."
+Plot[Sin[x], {x, 0, 2 Pi}]
+```
+
+A list of graphics makes one figure each. Any other result that holds
+graphics, such as a `Grid` of plots, makes one figure of the whole thing,
+scaled to `fig.width`; a `Manipulate` shows its first frame.
+
+```{mathematica}
+#| fig-width: 6
+Grid[{{Plot[Sin[x], {x, 0, 2 Pi}], Plot[Cos[x], {x, 0, 2 Pi}]}}]
+```
+
+The format comes from `dev` (`fig-format` in Quarto): PNG, SVG, PDF or JPEG.
+The kernel exports graphics with the Wolfram front end, which it starts the
+first time, so the first figure takes a few seconds.
+
+## `wolfram` chunks
+
+`wolfram` chunks are the same as `mathematica` ones, under the name that
+Positron and VS Code give the language, and they share their kernel:
+
+```{wolfram}
+f[5]
+```
+
+## From R
+
+`mathematica_run()` runs code in a session from R. It prints the output, or
+with `intern = TRUE` returns the lines; graphics print as `-Graphics-`
+there. It takes `form` too.
+
+```{r}
+mathematica_run("f[4]")
+
+mathematica_run("Plot[x, {x, 0, 1}]", intern = TRUE)
+```
+
+`mathematica_restart()` kills a session; the next chunk or call that uses it
+starts a fresh kernel.
+
+## Finding the kernel
+
+conch starts the kernel that `options(conch.mathematica = )` names (the
+kernel itself, or the app or folder it's installed in). Otherwise it uses
+the kernel that WolframScript is set up for, then `WolframKernel`, `wolfram`
+or `math` on the `PATH`, then the usual install locations, Wolfram Engine's
+included, newest version first. A chunk's `engine.path` does the same for
+the chunk that starts a session.
+
+## Chunk options
+
+Along with knitr's usual ones (`eval`, `echo`, `include`, `collapse`,
+`results`, ...), `mathematica` chunks take:
+
+- `form`: how results print, `"input"`, `"output"` or `"tex"`, as above.
+- `session`: the session to run in. Each name is its own kernel; the
+  default is `"default"`.
+- `timeout`: seconds to wait before killing a hung kernel. The default is
+  `getOption("conch.timeout", Inf)`.
+- `error`: whether a syntax error or an abort lets the render go on.
+- `engine.path`: the kernel to start, as above.
+
+## How it works
+
+Each session is a kernel that conch starts with `-noinit -noprompt` and
+holds open, with conch's own code loaded. For each chunk, conch writes the
+code to a temporary file and sends the kernel one line that runs it. The
+kernel splits the code into expressions by the text kernel's own rule (an
+expression ends at the first line where the code so far is complete),
+evaluates them one at a time, prints each result in the chunk's form, and
+exports graphics to files. It writes a marker after each expression, and
+conch splits the output at the markers.
+
+## Things to know
+
+- **The kernel starts with `-noinit`**, so your `init.m` doesn't run. It
+  needs its license each time it starts, so with a network license, the
+  license server has to be reachable, or the chunk fails with a license
+  error.
+- **InputForm is long.** Apart from the summary objects above, big results
+  print in full, as InputForm always does; end the line with `;`, or wrap
+  the result in `Short`.
+- **`Quit[]` ends the session**, as `exit` does for a shell; conch says so,
+  and the next chunk gets a fresh kernel.
+- **Sessions last as long as the R process**, as R's own variables do.
+  `quarto render` and the RStudio buttons start a new R process each time,
+  so every render starts fresh. If you render repeatedly from one R
+  console, call `mathematica_restart(NULL)` between renders.
+- **Caching saves no time.** A cached chunk shows its saved output, but
+  conch runs its code again, discarding the output, so later chunks still
+  see its effects. Quarto's `freeze` works as usual.

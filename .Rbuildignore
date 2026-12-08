@@ -6,3 +6,5 @@
 ^\.Rproj\.user$
 ^inst/examples/.*\.html$
 ^inst/examples/.*_files$
+^vignettes/.*\.Rmd\.orig$
+^vignettes/precompile\.R$

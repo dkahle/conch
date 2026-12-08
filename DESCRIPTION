@@ -1,5 +1,5 @@
 Package: conch
-Title: Persistent Shell and Computer Algebra Sessions for 'knitr' and 'Quarto'
+Title: Persistent Sessions for Non-R Chunks in 'knitr' and 'Quarto'
 Version: 0.0.0.9000
 Authors@R:
     person("David", "Kahle", , "david_kahle@baylor.edu", role = c("aut", "cre"))
@@ -28,6 +28,7 @@ Suggests:
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
+VignetteBuilder: knitr
 SystemRequirements: zsh and/or bash; optionally, a licensed Wolfram
     kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
     Macaulay2 for 'macaulay2' chunks, and a licensed MATLAB for 'matlab'
