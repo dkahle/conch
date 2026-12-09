@@ -121,7 +121,7 @@ go on from chunk to chunk, so a later chunk can use <code>oo</code> or
 <span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">-- o5 : BettiTally</span></span></code></pre></div>
 <p>A statement can span lines; M2 decides where each one ends:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode macaulay2"><code class="sourceCode macaulay2"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>mono = (n, k) -&gt;</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>    <span class="fu">ideal</span> <span class="fu">flatten</span> <span class="fu">entries</span> <span class="fu">basis</span>(k, <span class="dt">QQ</span>[<span class="fu">vars</span>(<span class="dv">0</span>..n<span class="dv">-1</span>)])</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>    <span class="fu">ideal</span> <span class="fu">flatten</span> <span class="fu">entries</span> <span class="fu">basis</span>(k, <span class="dt">QQ</span>[<span class="fu">vars</span>(<span class="dv">0</span>..n-<span class="dv">1</span>)])</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">-- o6 = mono</span></span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">-- </span></span>
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">-- o6 : FunctionClosure</span></span>
