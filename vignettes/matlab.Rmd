@@ -188,7 +188,7 @@ plot(x, sin(x))
 title('A sine wave')
 ```
 
-![plot of chunk unnamed-chunk-10](matlab-unnamed-chunk-10-1.png)
+<img src="matlab-unnamed-chunk-10-1.png" alt="" width="432" />
 
 ``` matlab
 
@@ -197,7 +197,7 @@ bar([3 1 4 1 5 9])
 title('Some bars')
 ```
 
-![plot of chunk unnamed-chunk-10](matlab-unnamed-chunk-10-2.png)
+<img src="matlab-unnamed-chunk-10-2.png" alt="" width="432" />
 
 Figures close when the chunk ends, so each chunk starts with none, as R
 chunks do.

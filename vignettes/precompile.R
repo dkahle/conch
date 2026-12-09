@@ -12,6 +12,16 @@
 # It knits with the working copy of conch, not an installed one.
 
 pkgload::load_all(quiet = TRUE)
+# Figures at twice their pixels, shown at their size, as rmarkdown and Quarto
+# make them (knit() alone makes them at 1x, which looks blurry on a high-DPI
+# screen). knitr needs the png package to give such a figure its width.
+if (!requireNamespace("png", quietly = TRUE)) {
+  stop("knitting the vignettes needs the png package, to size their figures")
+}
+knitr::opts_chunk$set(fig.retina = 2)
+# As rmarkdown tells knitr when it renders to HTML. (Otherwise a figure
+# without fig.cap gets the caption "plot of chunk <label>".)
+knitr::opts_knit$set(rmarkdown.pandoc.to = "html")
 names <- commandArgs(trailingOnly = TRUE)
 if (!length(names)) {
   names <- sub("[.]Rmd[.]orig$", "", list.files("vignettes", "[.]Rmd[.]orig$"))

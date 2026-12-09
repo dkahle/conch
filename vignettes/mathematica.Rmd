@@ -170,7 +170,10 @@ computer is in dark mode.
 Plot[Sin[x], {x, 0, 2 Pi}]
 ```
 
-![A sine wave, drawn by Mathematica.](mathematica-unnamed-chunk-12-1.png)
+<div class="figure">
+<img src="mathematica-unnamed-chunk-12-1.png" alt="A sine wave, drawn by Mathematica." width="360" />
+<p class="caption">A sine wave, drawn by Mathematica.</p>
+</div>
 
 A list of graphics makes one figure each. Any other result that holds
 graphics, such as a `Grid` of plots, makes one figure of the whole thing,
@@ -181,7 +184,7 @@ scaled to `fig.width`; a `Manipulate` shows its first frame.
 Grid[{{Plot[Sin[x], {x, 0, 2 Pi}], Plot[Cos[x], {x, 0, 2 Pi}]}}]
 ```
 
-![plot of chunk unnamed-chunk-13](mathematica-unnamed-chunk-13-1.png)
+<img src="mathematica-unnamed-chunk-13-1.png" alt="" width="432" />
 
 The format comes from `dev` (`fig-format` in Quarto): PNG, SVG, PDF or JPEG.
 The kernel exports graphics with the Wolfram front end, which it starts the
