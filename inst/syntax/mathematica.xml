@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  conch's grammar for the Wolfram Language, in the KDE syntax-highlighting
+  format that pandoc and Quarto read as a syntax definition: see
+  ?conch::mathematica_syntax. Its name, Mathematica, matches `mathematica`
+  code blocks, in place of pandoc's own grammar, and its extensions match
+  `wolfram`, `wl`, `wls` and `nb` ones.
+
+  It colors as a notebook does once its code has run: pattern names (x_,
+  opts:) and slots (#, #1) stand out, and so do comments and strings, while
+  symbols, built-in or not, numbers and operators stay plain. Unlike a
+  notebook, it can't color a pattern's uses on the right of := or the
+  local variables of Module and the like, nor show a symbol without a
+  value in blue.
+-->
+<language name="Mathematica" section="Scientific" extensions="*.wl;*.wls;*.nb;*.wolfram" version="1" kateversion="5.0" license="MIT">
+  <highlighting>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="Comment" char="(" char1="*"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <!-- (a named pattern: x_, x__, x_., x_Integer, or the x of x:pat,
+             but not the colon of := :> or f::usage) -->
+        <RegExpr attribute="Pattern" context="#stay" String="[A-Za-z$][A-Za-z0-9$`]*(_{1,3}(\.|[A-Za-z$][A-Za-z0-9$`]*)?|(?=:[^=&gt;:]))"/>
+        <!-- (a slot: #, #1, ##, ##2, #name) -->
+        <RegExpr attribute="Pattern" context="#stay" String="##?([0-9]+|[A-Za-z][A-Za-z0-9]*)?"/>
+        <!-- (any other name, taken whole, so a pattern can't start inside
+             one) -->
+        <RegExpr attribute="Normal Text" context="#stay" String="[A-Za-z$][A-Za-z0-9$`]*"/>
+      </context>
+      <!-- Wolfram Language comments nest: each (* opens one more *) -->
+      <context name="Comment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="Comment" char="(" char1="*"/>
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1=")"/>
+      </context>
+      <context name="String" attribute="String" lineEndContext="#stay">
+        <!-- (\" \n and the like, named characters such as \[Alpha], and
+             character codes: \:03b1 \.e9 \|01d400 \351) -->
+        <RegExpr attribute="Special Char" context="#stay" String="\\(\[[A-Za-z0-9]+\]|:[0-9a-fA-F]{4}|\.[0-9a-fA-F]{2}|\|[0-9a-fA-F]{6}|[0-7]{3}|.)"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Special Char" defStyleNum="dsSpecialChar"/>
+      <itemData name="Pattern" defStyleNum="dsAttribute"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <keywords casesensitive="1"/>
+  </general>
+</language>

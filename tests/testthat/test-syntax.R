@@ -144,3 +144,54 @@ test_that("the Macaulay2 grammar colors m2 code blocks too", {
     '<span class="fu">codim</span> I'
   )
 })
+
+test_that("mathematica_syntax() gives the Mathematica grammar", {
+  expect_true(file.exists(mathematica_syntax()))
+  expect_equal(basename(mathematica_syntax()), "mathematica.xml")
+})
+
+test_that("the Mathematica grammar colors patterns, slots, comments and strings", {
+  code <- c(
+    "f[x_] := x^2 + Sin[x]",
+    "g[x_Integer, y__, z_., _Real] := {x, y, z}",
+    "h[opts:OptionsPattern[]] := a:=b; f::usage",
+    "Map[#^2 &, {1, 2}]; #1 + ##2 + #name &",
+    "sin[k] + Plot[f[x], {x, 0, 2 Pi}]",
+    "(* a (* nested *) comment *) Print[\"a\\n\\\"b\\\" \\[Alpha]\"]",
+    "(* {1, 2,",
+    "   3} *)"
+  )
+  expect_equal(highlight(code, "mathematica", mathematica_syntax()), c(
+    'f[<span class="at">x_</span>] := x^2 + Sin[x]',
+    # (a bare blank, like _Real, isn't a name)
+    paste0(
+      'g[<span class="at">x_Integer</span>, <span class="at">y__</span>, ',
+      '<span class="at">z_.</span>, _Real] := {x, y, z}'
+    ),
+    # (the colons of := and :: aren't patterns')
+    'h[<span class="at">opts</span>:OptionsPattern[]] := a:=b; f::usage',
+    paste0(
+      'Map[<span class="at">#</span>^2 &, {1, 2}]; <span class="at">#1</span> + ',
+      '<span class="at">##2</span> + <span class="at">#name</span> &'
+    ),
+    # (pandoc's own grammar would color sin, k, f and x as built-in functions,
+    # and the brackets too)
+    'sin[k] + Plot[f[x], {x, 0, 2 Pi}]',
+    paste0(
+      '<span class="co">(* a (* nested *) comment *)</span> Print[<span class="st">"a</span>',
+      '<span class="sc">\\n\\"</span><span class="st">b</span><span class="sc">\\"</span>',
+      '<span class="st"> </span><span class="sc">\\[Alpha]</span><span class="st">"</span>]'
+    ),
+    '<span class="co">(* {1, 2,</span>',
+    '<span class="co">   3} *)</span>'
+  ))
+})
+
+test_that("the Mathematica grammar colors wolfram and wl code blocks too", {
+  for (lang in c("wolfram", "wl")) {
+    expect_equal(
+      highlight("f[x_] := x", lang, mathematica_syntax()),
+      'f[<span class="at">x_</span>] := x'
+    )
+  }
+})

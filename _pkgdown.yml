@@ -14,6 +14,7 @@ reference:
   contents:
   - eng_mathematica
   - mathematica_run
+  - mathematica_syntax
 - title: Macaulay2
   contents:
   - eng_macaulay2
