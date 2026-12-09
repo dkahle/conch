@@ -8,3 +8,6 @@
 ^inst/examples/.*_files$
 ^vignettes/.*\.Rmd\.orig$
 ^vignettes/precompile\.R$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

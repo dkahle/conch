@@ -101,12 +101,12 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 
 | Chunks | Run in | Need | Guide |
 |---|---|---|---|
-| `zsh` | one zsh | zsh, which macOS includes | [zsh](vignettes/zsh.Rmd) |
-| `bash` | one bash | bash | [bash](vignettes/bash.Rmd) |
-| `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](vignettes/mathematica.Rmd) |
-| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](vignettes/macaulay2.Rmd) |
-| `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](vignettes/matlab.Rmd) |
-| `lean`, `lean4` | one Lean 4, with a Lake project's packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](vignettes/lean.Rmd) |
+| `zsh` | one zsh | zsh, which macOS includes | [zsh](https://dkahle.github.io/conch/articles/zsh.html) |
+| `bash` | one bash | bash | [bash](https://dkahle.github.io/conch/articles/bash.html) |
+| `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](https://dkahle.github.io/conch/articles/mathematica.html) |
+| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](https://dkahle.github.io/conch/articles/macaulay2.html) |
+| `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://dkahle.github.io/conch/articles/matlab.html) |
+| `lean`, `lean4` | one Lean 4, with a Lake project's packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://dkahle.github.io/conch/articles/lean.html) |
 
 Each guide, also a vignette (`vignette("matlab", package = "conch")`), goes
 through one language's chunks in detail: how their output prints, figures,

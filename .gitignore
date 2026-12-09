@@ -8,3 +8,6 @@ README.html
 # renders of the example documents
 inst/examples/*.html
 inst/examples/*_files/
+
+# a local pkgdown build
+docs/

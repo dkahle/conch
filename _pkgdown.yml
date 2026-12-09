@@ -1,0 +1,42 @@
+url: https://dkahle.github.io/conch/
+
+template:
+  bootstrap: 5
+
+reference:
+- title: zsh and bash
+  contents:
+  - eng_zsh
+  - zsh_run
+  - zsh_get
+  - zsh_set
+- title: Mathematica
+  contents:
+  - eng_mathematica
+  - mathematica_run
+- title: Macaulay2
+  contents:
+  - eng_macaulay2
+  - macaulay2_run
+- title: MATLAB
+  contents:
+  - eng_matlab
+  - matlab_run
+- title: Lean
+  contents:
+  - eng_lean
+  - lean_run
+- title: Sessions
+  contents:
+  - zsh_restart
+
+articles:
+- title: Languages
+  navbar: ~
+  contents:
+  - zsh
+  - bash
+  - mathematica
+  - macaulay2
+  - matlab
+  - lean
