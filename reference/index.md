@@ -22,6 +22,8 @@
   : The knitr engine for Mathematica chunks
 - [`mathematica_run()`](https://www.kahle.io/conch/reference/mathematica_run.md)
   : Run code in a persistent Mathematica session
+- [`mathematica_syntax()`](https://www.kahle.io/conch/reference/mathematica_syntax.md)
+  : Color Mathematica code
 
 ## Macaulay2
 

@@ -59,8 +59,6 @@
 </nav><div class="container template-article">
 
 
-
-
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Mathematica</h1>
@@ -94,24 +92,24 @@ shared kernel. This vignette is built that way.</p>
 <div class="section level2">
 <h2 id="one-kernel-for-the-whole-document">One kernel for the whole document<a class="anchor" aria-label="anchor" href="#one-kernel-for-the-whole-document"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">f</span><span class="op">[</span><span class="at">x_</span><span class="op">]</span> <span class="ex">:=</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>squares <span class="ex">=</span> <span class="fu">Table</span><span class="op">[</span><span class="fu">f</span><span class="op">[</span><span class="fu">k</span><span class="op">],</span> <span class="op">{</span><span class="fu">k</span><span class="op">,</span> <span class="dv">5</span><span class="op">}]</span>;</span>
+<div class="sourceCode" id="cb2"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>f[<span class="at">x_</span>] := x^2 + 1</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>squares = Table[f[k], {k, 5}];</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">f</span><span class="op">[</span><span class="dv">3</span><span class="op">]</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>f[3]</span>
 <span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">(* 10 *)</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>squares</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">(* {2, 5, 10, 17, 26} *)</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">Print</span><span class="op">[</span><span class="st">"f[10] is "</span><span class="op">,</span> <span class="fu">f</span><span class="op">[</span><span class="dv">10</span><span class="op">]]</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>Print[<span class="st">"f[10] is "</span>, f[10]]</span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">(* f[10] is 101 *)</span></span></code></pre></div>
 <p>A trailing <code>;</code> hides a result, as in a notebook, and
 <code>Print</code> output shows where it happens. <code>%</code> and
 <code>Out[n]</code> refer to the code’s own results, from chunk to chunk
 too:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="dv">6</span> <span class="dv">7</span></span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>6 7</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">(* 42 *)</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="sc">%</span> <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>% + 1</span>
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">(* 43 *)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -119,39 +117,40 @@ too:</p>
 </h2>
 <p>By default each result prints in InputForm, on one line that you can
 paste back into Mathematica:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[</span><span class="fu">a</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">b</span> <span class="fu">x</span> <span class="sc">+</span> <span class="fu">c</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>Solve[a x^2 + b x + c == 0, x]</span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">(* {{x -&gt; (-b - Sqrt[b^2 - 4*a*c])/(2*a)}, {x -&gt; (-b + Sqrt[b^2 - 4*a*c])/(2*a)}} *)</span></span></code></pre></div>
 <p>The <code>form</code> chunk option picks another way:
 <code>output</code>, the text kernel’s 2D layout, or <code>tex</code>,
 typeset as display math.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">Series</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">/</span><span class="fu">x</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">8</span><span class="op">}]</span></span>
+<div class="sourceCode" id="cb6"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>Series[Sin[x]/x, {x, 0, 8}]</span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">(*      2    4      6       8</span></span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">       x    x      x       x          9</span></span>
 <span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">   1 - -- + --- - ---- + ------ + O[x]</span></span>
 <span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">       6    120   5040   362880 *)</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">Integrate</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mfrac><mn>1</mn><mn>6</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><mrow><msup><mrow><mi mathvariant="normal">tan</mi><mo>⁡</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>2</mn><mi>x</mi><mo>−</mo><mn>1</mn></mrow><msqrt><mn>3</mn></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msqrt><mn>3</mn></msqrt></mfrac></mrow><annotation encoding="application/x-tex">
--\frac{1}{6} \log \left(x^2-x+1\right)+\frac{1}{3} \log (x+1)+\frac{\tan ^{-1}\left(\frac{2 x-1}{\sqrt{3}}\right)}{\sqrt{3}}
-</annotation></semantics></math></p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>Integrate[1/(x^3 + 1), x]</span></code></pre></div>
+<p><span class="math display">\[
+-\frac{1}{6} \log \left(x^2-x+1\right)+\frac{1}{3} \log (x+1)+\frac{\tan
+^{-1}\left(\frac{2 x-1}{\sqrt{3}}\right)}{\sqrt{3}}
+\]</span></p>
 <p><code>options(conch.mathematica.form = "output")</code>, say, in the
 setup chunk changes the default for every chunk.</p>
 <p>A result that asks to be shown a particular way shows that way in any
 form: one in a form wrapper, such as <code>MatrixForm</code> or
 <code>Short</code>, or a layout, such as <code>Grid</code>.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">}}</span> <span class="sc">//</span> <span class="fu">MatrixForm</span></span>
+<div class="sourceCode" id="cb8"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>{{1, 2}, {3, 4}} // MatrixForm</span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">(* 1   2</span></span>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">   </span></span>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">   3   4 *)</span></span>
 <span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="fu">Short</span><span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">100</span><span class="op">]]</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>Short[Range[100]]</span>
 <span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">(* {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, &lt;&lt;85&gt;&gt;, 96, 97, 98, 99, 100} *)</span></span></code></pre></div>
 <p>Objects that a notebook shows as a summary box, such as an
 <code>InterpolatingFunction</code> or a <code>SparseArray</code>, print
 as their one-line summary instead of their whole InputForm:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>sol <span class="ex">=</span> <span class="fu">NDSolve</span><span class="op">[{</span>y'<span class="op">[</span><span class="fu">t</span><span class="op">]</span> <span class="ex">==</span> <span class="sc">-</span><span class="fu">y</span><span class="op">[</span><span class="fu">t</span><span class="op">],</span> <span class="fu">y</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">1</span><span class="op">},</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">t</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]</span></span>
+<div class="sourceCode" id="cb9"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>sol = NDSolve[{y'[t] == -y[t], y[0] == 1}, y, {t, 0, 1}]</span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">(* {{y -&gt; InterpolatingFunction[{{0., 1.}}, &lt;&gt;]}} *)</span></span>
 <span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">y</span><span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="ot">/.</span> <span class="fu">First</span><span class="op">[</span>sol<span class="op">]</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>y[1] /. First[sol]</span>
 <span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">(* 0.36787945780186754 *)</span></span></code></pre></div>
 <p>Where an R chunk would mark output with <code>#&gt;</code>, a
 <code>mathematica</code> chunk writes it as a <code>(* ... *)</code>
@@ -164,13 +163,13 @@ appears as it is.</p>
 </h2>
 <p>Messages appear where they happen, as warnings do in R chunks, and
 don’t stop the render:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="dv">1</span><span class="sc">/</span><span class="dv">0</span></span>
+<div class="sourceCode" id="cb10"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>1/0</span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">(* Power::infy: Infinite expression 0^(-1) encountered.</span></span>
 <span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">   ComplexInfinity *)</span></span></code></pre></div>
 <p>A syntax error, or an <code>Abort[]</code>, stops the chunk, and the
 render unless the chunk has <code>error: true</code>. The code after it
 doesn’t run.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">g</span><span class="op">[</span><span class="fu">x</span><span class="op">]]</span></span>
+<div class="sourceCode" id="cb11"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>g[x]]</span>
 <span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">(* ToExpression::sntx: Invalid syntax in or before "g[x]] ".</span></span>
 <span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">                                                         ^ *)</span></span></code></pre></div>
 </div>
@@ -183,7 +182,7 @@ the other figure options work as they do for R plots. A figure is
 <code>fig.width</code> inches wide, at <code>dpi</code>, and as tall as
 the graphic’s own <code>AspectRatio</code> makes it. Figures are light,
 as R’s are, even when the computer is in dark mode.</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}]</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>Plot[Sin[x], {x, 0, 2 Pi}]</span></code></pre></div>
 <div class="figure">
 <img src="mathematica-unnamed-chunk-12-1.png" alt="A sine wave, drawn by Mathematica." width="360"><p class="caption">
 A sine wave, drawn by Mathematica.
@@ -193,7 +192,7 @@ A sine wave, drawn by Mathematica.
 graphics, such as a <code>Grid</code> of plots, makes one figure of the
 whole thing, scaled to <code>fig.width</code>; a <code>Manipulate</code>
 shows its first frame.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">Grid</span><span class="op">[{{</span><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}],</span> <span class="fu">Plot</span><span class="op">[</span><span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}]}}]</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>Grid[{{Plot[Sin[x], {x, 0, 2 Pi}], Plot[Cos[x], {x, 0, 2 Pi}]}}]</span></code></pre></div>
 <p><img src="mathematica-unnamed-chunk-13-1.png" alt="" width="432"></p>
 <p>The format comes from <code>dev</code> (<code>fig-format</code> in
 Quarto): PNG, SVG, PDF or JPEG. The kernel exports graphics with the
@@ -207,8 +206,8 @@ takes a few seconds.</p>
 <p><code>wolfram</code> chunks are the same as <code>mathematica</code>
 ones, under the name that Positron and VS Code give the language, and
 they share their kernel:</p>
-<pre class="wolfram"><code>f[5]
-(* 26 *)</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode wolfram"><code class="sourceCode mathematica"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>f[5]</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">(* 26 *)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="from-r">From R<a class="anchor" aria-label="anchor" href="#from-r"></a>
@@ -260,6 +259,30 @@ render go on.</li>
 <li>
 <code>engine.path</code>: the kernel to start, as above.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="colored-code">Colored code<a class="anchor" aria-label="anchor" href="#colored-code"></a>
+</h2>
+<p>Pandoc, which colors the code in R Markdown and Quarto documents, has
+its own grammar for Mathematica, but it matches names without regard to
+case, so most of your own symbols, such as <code>f</code> and
+<code>x</code>, show as built-in functions, and it leaves
+<code>wolfram</code> chunks without colors. conch comes with a grammar
+that colors as a notebook does once its code has run: pattern names
+(<code>x_</code>) and slots (<code>#</code>) stand out, and so do
+comments and strings, while symbols, numbers and operators stay plain.
+<code><a href="../reference/mathematica_syntax.html">mathematica_syntax()</a></code> gives its path. In R Markdown, pass it
+to pandoc in the output format’s options, as this vignette does:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">output</span><span class="kw">:</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="at">  </span><span class="fu">html_document</span><span class="kw">:</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="at">    </span><span class="fu">pandoc_args</span><span class="kw">:</span><span class="at"> !expr c("--syntax-definition", conch::mathematica_syntax())</span></span></code></pre></div>
+<p>Quarto’s options can’t run R, so copy the file next to the document
+once, with <code>file.copy(conch::mathematica_syntax(), ".")</code>, and
+name it there:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">syntax-definitions</span><span class="kw">:</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> mathematica.xml</span></span></code></pre></div>
+<p>The output conch puts in a chunk is a <code>(* ... *)</code> comment,
+so it’s colored as one.</p>
 </div>
 <div class="section level2">
 <h2 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>

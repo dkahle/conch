@@ -77,9 +77,8 @@ Series[Sin[x]/x, {x, 0, 8}]
 Integrate[1/(x^3 + 1), x]
 ```
 
-``` math
--\frac{1}{6} \log \left(x^2-x+1\right)+\frac{1}{3} \log (x+1)+\frac{\tan ^{-1}\left(\frac{2 x-1}{\sqrt{3}}\right)}{\sqrt{3}}
-```
+\\ -\frac{1}{6} \log \left(x^2-x+1\right)+\frac{1}{3} \log
+(x+1)+\frac{\tan ^{-1}\left(\frac{2 x-1}{\sqrt{3}}\right)}{\sqrt{3}} \\
 
 `options(conch.mathematica.form = "output")`, say, in the setup chunk
 changes the default for every chunk.
@@ -217,6 +216,37 @@ Along with knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
   is `getOption("conch.timeout", Inf)`.
 - `error`: whether a syntax error or an abort lets the render go on.
 - `engine.path`: the kernel to start, as above.
+
+## Colored code
+
+Pandoc, which colors the code in R Markdown and Quarto documents, has
+its own grammar for Mathematica, but it matches names without regard to
+case, so most of your own symbols, such as `f` and `x`, show as built-in
+functions, and it leaves `wolfram` chunks without colors. conch comes
+with a grammar that colors as a notebook does once its code has run:
+pattern names (`x_`) and slots (`#`) stand out, and so do comments and
+strings, while symbols, numbers and operators stay plain.
+[`mathematica_syntax()`](https://www.kahle.io/conch/reference/mathematica_syntax.md)
+gives its path. In R Markdown, pass it to pandoc in the output format’s
+options, as this vignette does:
+
+``` yaml
+output:
+  html_document:
+    pandoc_args: !expr c("--syntax-definition", conch::mathematica_syntax())
+```
+
+Quarto’s options can’t run R, so copy the file next to the document
+once, with `file.copy(conch::mathematica_syntax(), ".")`, and name it
+there:
+
+``` yaml
+syntax-definitions:
+  - mathematica.xml
+```
+
+The output conch puts in a chunk is a `(* ... *)` comment, so it’s
+colored as one.
 
 ## How it works
 
