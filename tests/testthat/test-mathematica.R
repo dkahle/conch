@@ -297,6 +297,26 @@ Plot[x, {x, 0, 1}, PlotLegends -> "Expressions"]
   expect_match(out, "figure/[^)\"]+[.]pdf")
 })
 
+test_that("a figure is light even with the front end in dark mode", {
+  local_wolfram()
+  skip_if_not_installed("png")
+  dir <- withr::local_tempdir()
+  # (the first chunk puts the front end in dark mode, as a Mac in dark mode
+  # does; a Grid then came out dark, while a lone Plot stayed light)
+  out <- knit_text(r"---(
+```{mathematica}
+If[Names["System`LightDark"] =!= {}, UsingFrontEnd[SetOptions[$FrontEndSession, LightDark -> "Dark"]]];
+```
+
+```{mathematica, fig.width=4}
+Grid[{{Plot[x, {x, 0, 1}], Plot[x^2, {x, 0, 1}]}}]
+```
+)---", dir)
+  fig <- regmatches(out, regexpr("figure/[^)\"]+[.]png", out))
+  corner <- png::readPNG(file.path(dir, fig))[1, 1, 1:3]
+  expect_gt(min(corner), 0.9)
+})
+
 test_that("an SVG figure is fig.width inches wide", {
   local_wolfram()
   dir <- withr::local_tempdir()

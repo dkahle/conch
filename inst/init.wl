@@ -230,6 +230,7 @@ holdsGraphicsQ[v_] := !FreeQ[v, graphicsPattern];
    result prints as text instead, after Export's message. *)
 exportFigure[v_] := Module[{ext = Lookup[$opts, "dev", "png"],
     size = Round[72 Lookup[$opts, "fig.width", 7]], dpi = Lookup[$opts, "dpi", 72], file, shown, res},
+  lightMode[];
   file = FileNameJoin[{$opts["figures"], "figure-" <> ToString[++$figures] <> "." <> ext}];
   shown = If[ImageQ[v], v, sized[v, size]];
   res = Which[
@@ -240,6 +241,14 @@ exportFigure[v_] := Module[{ext = Lookup[$opts, "dev", "png"],
   If[StringQ[res] && FileExistsQ[res],
     WriteString[stdout, "\n", $tok, ":fig:", res, "\n"],
     WriteString[stdout, textOf[v], "\n"]]];
+
+(* A Mathematica with dark mode draws what a notebook would show, such as a
+   Grid of plots, in dark colors when the computer is in dark mode (a lone
+   graphic stays light). Figures are light, as R draws them, so the front end
+   the kernel uses, which is conch's own, goes to light mode before each one:
+   each, since a front end that restarts starts dark again. *)
+lightMode[] := If[Names["System`LightDark"] =!= {},
+  Quiet[UsingFrontEnd[SetOptions[$FrontEndSession, Symbol["System`LightDark"] -> "Light"]]]];
 
 (* A graphic laid out `size` points wide. The size goes on the graphic, since
    Export's ImageSize doesn't reach one inside Style. Anything Show can't

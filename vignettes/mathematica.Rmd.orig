@@ -134,7 +134,8 @@ g[x]]
 Graphics (`Plot`, `Graphics`, `Image`, ...) become figures, so captions,
 cross-references and the other figure options work as they do for R plots.
 A figure is `fig.width` inches wide, at `dpi`, and as tall as the graphic's
-own `AspectRatio` makes it.
+own `AspectRatio` makes it. Figures are light, as R's are, even when the
+computer is in dark mode.
 
 ```{mathematica}
 #| fig-width: 5
