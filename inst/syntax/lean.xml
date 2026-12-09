@@ -250,9 +250,15 @@
         <keyword attribute="Alert" context="#stay" String="alerts"/>
         <AnyChar attribute="Keyword" context="#stay" String="∀∃λ"/>
         <RegExpr attribute="Base-N" context="#stay" String="0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+"/>
-        <Float attribute="Float" context="#stay"/>
-        <Int attribute="Decimal" context="#stay"/>
-        <DetectIdentifier/>
+        <!-- (numbers and names are regexes, as pandoc's own Int and Float
+             rules change from version to version: older ones take the
+             minus of n-1 as a sign) -->
+        <RegExpr attribute="Normal Text" context="#stay" String="\.[0-9]+"/>
+        <RegExpr attribute="Float" context="#stay" String="[0-9]+(\.[0-9]+([eE][-+]?[0-9]+)?|[eE][-+]?[0-9]+)"/>
+        <RegExpr attribute="Decimal" context="#stay" String="[0-9]+"/>
+        <!-- (a name, with its dotted parts, taken whole, so the digits of
+             x1, α1 and h.1 aren't numbers; its letters are Lean's own) -->
+        <RegExpr attribute="Normal Text" context="#stay" String="[A-Za-z_À-ÖØ-öø-ſΑ-ΟΡΤ-Ωα-κμ-ϻἀ-῾℀-⅏𝒜-𝖟][A-Za-z_À-ÖØ-öø-ſΑ-ΟΡΤ-Ωα-κμ-ϻἀ-῾℀-⅏𝒜-𝖟0-9'!?₀-₉ₐ-ₜᵢ-ᵪⱼ]*(\.[A-Za-z_À-ÖØ-öø-ſΑ-ΟΡΤ-Ωα-κμ-ϻἀ-῾℀-⅏𝒜-𝖟0-9'!?₀-₉ₐ-ₜᵢ-ᵪⱼ]+)*"/>
       </context>
       <context name="LineComment" attribute="Comment" lineEndContext="#pop"/>
       <!-- Lean's block comments nest: each /- opens one more -/ -->

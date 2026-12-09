@@ -42,6 +42,7 @@ test_that("the Lean grammar colors Lean's words, comments and literals", {
     "  · exact h.left",
     "@[simp] theorem later : sq 3 = 9 := sorry",
     "example (x1 : ℕ) (h' : x1 = 2) : ∀ y, y = 0x1F ∨ y = 1.5 := by simp [h'] at h'",
+    "#eval (n-1, h.1, x.2.1, (p).1, α1, x₁, 2e3)",
     "#eval \"a\\n\" ++ toString 'c' ++ toString true"
   )
   expect_equal(highlight(code, "lean", lean_syntax()), c(
@@ -61,6 +62,9 @@ test_that("the Lean grammar colors Lean's words, comments and literals", {
       '<span class="kw">∀</span> y, y = <span class="bn">0x1F</span> ∨ y = <span class="fl">1.5</span> := ',
       '<span class="kw">by</span> <span class="fu">simp</span> [h\'] <span class="kw">at</span> h\''
     ),
+    # (only the 1 of n-1 is a number, and no digit of a name is one: pandoc's
+    # own Int rule, which the grammar doesn't use, differs on these by version)
+    '<span class="pp">#eval</span> (n-<span class="dv">1</span>, h.1, x.2.1, (p).1, α1, x₁, <span class="fl">2e3</span>)',
     paste0(
       '<span class="pp">#eval</span> <span class="st">"a</span><span class="sc">\\n</span><span class="st">"</span> ++ ',
       'toString <span class="ch">\'c\'</span> ++ toString <span class="cn">true</span>'

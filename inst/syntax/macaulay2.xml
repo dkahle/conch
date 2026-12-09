@@ -1896,7 +1896,9 @@
         <!-- (a number with a point, but not the 0 of 0..n, or with an
              exponent; p gives a precision, as in 2.5p100) -->
         <RegExpr attribute="Float" context="#stay" String="[0-9]+(\.(?!\.)[0-9]*(p[0-9]+)?([eE][-+]?[0-9]+)?|[eE][-+]?[0-9]+)"/>
-        <Int attribute="Decimal" context="#stay"/>
+        <!-- (not pandoc's own Int rule, which older pandocs give the minus
+             of n-1 as a sign) -->
+        <RegExpr attribute="Decimal" context="#stay" String="[0-9]+"/>
         <!-- (a name, taken whole, so a number at its end isn't one) -->
         <RegExpr attribute="Normal Text" context="#stay" String="[A-Za-z][A-Za-z0-9']*"/>
       </context>
