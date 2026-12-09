@@ -109,8 +109,8 @@ what to know. `inst/examples` has a complete Quarto document for each
 language.
 
 Pandoc colors zsh, bash, Mathematica and MATLAB code on its own. It has
-no grammar for Lean, so conch comes with one: `lean_syntax()` says how
-to use it.
+no grammar for Lean or Macaulay2, so conch comes with one for each:
+`lean_syntax()` and `macaulay2_syntax()` say how to use them.
 
 ## Chunk options
 

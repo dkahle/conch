@@ -18,6 +18,7 @@ reference:
   contents:
   - eng_macaulay2
   - macaulay2_run
+  - macaulay2_syntax
 - title: MATLAB
   contents:
   - eng_matlab

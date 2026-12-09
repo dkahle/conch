@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  conch's grammar for Macaulay2, in the KDE syntax-highlighting format that
+  pandoc and Quarto read as a syntax definition: see
+  ?conch::macaulay2_syntax. Its name, Macaulay2, matches `macaulay2` code
+  blocks, and its extension matches `m2` ones.
+
+  tools/macaulay2-syntax.m2 makes it from tools/macaulay2.xml.in, so edit
+  those. The lists of keywords, types, functions and constants are the ones
+  M2 makes for its own editors' grammars.
+
+  @M2BANNER@
+-->
+<language name="Macaulay2" section="Scientific" extensions="*.m2" version="1" kateversion="5.0" license="MIT">
+  <highlighting>
+    <list name="keywords">
+      @M2KEYWORDS@
+    </list>
+    <list name="types">
+      @M2DATATYPES@
+    </list>
+    <list name="functions">
+      @M2FUNCTIONS@
+    </list>
+    <list name="constants">
+      @M2CONSTANTS@
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="LineComment" char="-" char1="-"/>
+        <Detect2Chars attribute="Comment" context="Comment" char="-" char1="*"/>
+        <StringDetect attribute="String" context="Verbatim" String="///"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="Data Type" context="#stay" String="types"/>
+        <keyword attribute="Function" context="#stay" String="functions"/>
+        <keyword attribute="Constant" context="#stay" String="constants"/>
+        <!-- (a number with a point, but not the 0 of 0..n, or with an
+             exponent; p gives a precision, as in 2.5p100) -->
+        <RegExpr attribute="Float" context="#stay" String="[0-9]+(\.(?!\.)[0-9]*(p[0-9]+)?([eE][-+]?[0-9]+)?|[eE][-+]?[0-9]+)"/>
+        <Int attribute="Decimal" context="#stay"/>
+        <!-- (a name, taken whole, so a number at its end isn't one) -->
+        <RegExpr attribute="Normal Text" context="#stay" String="[A-Za-z][A-Za-z0-9']*"/>
+      </context>
+      <context name="LineComment" attribute="Comment" lineEndContext="#pop"/>
+      <context name="Comment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1="-"/>
+      </context>
+      <context name="String" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Special Char" context="#stay" String="\\."/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+      <context name="Verbatim" attribute="String" lineEndContext="#stay">
+        <StringDetect attribute="String" context="#pop" String="///"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Data Type" defStyleNum="dsDataType"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="Constant" defStyleNum="dsConstant"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Special Char" defStyleNum="dsSpecialChar"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal"/>
+      <itemData name="Float" defStyleNum="dsFloat"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="--"/>
+      <comment name="multiLine" start="-*" end="*-"/>
+    </comments>
+    <keywords casesensitive="1" additionalDeliminator="_#@$"/>
+  </general>
+</language>

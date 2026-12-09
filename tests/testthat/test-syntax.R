@@ -96,3 +96,47 @@ test_that("Quarto colors Lean with the grammar", {
   expect_match(tex, "\\KeywordTok{def}", fixed = TRUE)
   expect_match(tex, "\\DataTypeTok{Nat}", fixed = TRUE)
 })
+
+test_that("macaulay2_syntax() gives the Macaulay2 grammar", {
+  expect_true(file.exists(macaulay2_syntax()))
+  expect_equal(basename(macaulay2_syntax()), "macaulay2.xml")
+})
+
+test_that("the Macaulay2 grammar colors M2's words, comments and literals", {
+  code <- c(
+    "R = QQ[x, y, z];",
+    "I = ideal(x*y, y*z, x*z)",
+    "-- o2 : Ideal of R",
+    "-* a block comment *- betti res I",
+    "f = n -> if n < 2 then n else f(n-1); x_1 + x1 + 2.5",
+    "s = \"a\\n\" | ///raw \"string\"///",
+    "gb(I, Strategy => true)",
+    "vars(0..n-1)"
+  )
+  expect_equal(highlight(code, "macaulay2", macaulay2_syntax()), c(
+    # (QQ is a ring, and so a type to M2)
+    'R = <span class="dt">QQ</span>[x, y, z];',
+    'I = <span class="fu">ideal</span>(x*y, y*z, x*z)',
+    '<span class="co">-- o2 : Ideal of R</span>',
+    '<span class="co">-* a block comment *-</span> <span class="fu">betti</span> <span class="fu">res</span> I',
+    paste0(
+      'f = n -> <span class="kw">if</span> n < <span class="dv">2</span> <span class="kw">then</span> n ',
+      '<span class="kw">else</span> f(n-<span class="dv">1</span>); x_<span class="dv">1</span> + x1 + ',
+      '<span class="fl">2.5</span>'
+    ),
+    paste0(
+      's = <span class="st">"a</span><span class="sc">\\n</span><span class="st">"</span> | ',
+      '<span class="st">///raw "string"///</span>'
+    ),
+    '<span class="fu">gb</span>(I, <span class="cn">Strategy</span> => <span class="cn">true</span>)',
+    # (the 0 of 0..n is a number, not 0. and a dot)
+    '<span class="fu">vars</span>(<span class="dv">0</span>..n-<span class="dv">1</span>)'
+  ))
+})
+
+test_that("the Macaulay2 grammar colors m2 code blocks too", {
+  expect_equal(
+    highlight("codim I", "m2", macaulay2_syntax()),
+    '<span class="fu">codim</span> I'
+  )
+})
