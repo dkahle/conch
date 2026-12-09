@@ -8,7 +8,7 @@ articles:
   mathematica: mathematica.html
   matlab: matlab.html
   zsh: zsh.html
-last_built: 2026-12-09T03:24Z
+last_built: 2026-12-09T03:32Z
 urls:
-  reference: https://dkahle.github.io/conch/reference
-  article: https://dkahle.github.io/conch/articles
+  reference: https://www.kahle.io/conch/reference
+  article: https://www.kahle.io/conch/articles

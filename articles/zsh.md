@@ -146,13 +146,12 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 #> 3: apple fig
 ```
 
-[`zsh_get()`](https://dkahle.github.io/conch/reference/zsh_get.md)
-returns scalars as strings, integers and floats as numbers, arrays as
-character vectors, and associative arrays as named character vectors,
-sorted by key.
-[`zsh_set()`](https://dkahle.github.io/conch/reference/zsh_set.md) turns
-length-one vectors into scalars, longer ones into arrays, and named ones
-into associative arrays.
+[`zsh_get()`](https://www.kahle.io/conch/reference/zsh_get.md) returns
+scalars as strings, integers and floats as numbers, arrays as character
+vectors, and associative arrays as named character vectors, sorted by
+key. [`zsh_set()`](https://www.kahle.io/conch/reference/zsh_set.md)
+turns length-one vectors into scalars, longer ones into arrays, and
+named ones into associative arrays.
 
 ``` zsh
 typeset -i count=42
@@ -169,8 +168,8 @@ zsh_get("ages")
 #> "31" "27"
 ```
 
-[`zsh_run()`](https://dkahle.github.io/conch/reference/zsh_run.md) runs
-code in a session from R. It prints the output, or with `intern = TRUE`
+[`zsh_run()`](https://www.kahle.io/conch/reference/zsh_run.md) runs code
+in a session from R. It prints the output, or with `intern = TRUE`
 returns the lines, as [`system()`](https://rdrr.io/r/base/system.html)
 does:
 
@@ -180,7 +179,7 @@ zsh_run("print -l $fruits", intern = TRUE)
 #> [1] "apple" "fig"
 ```
 
-[`zsh_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
+[`zsh_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
 kills a session; the next chunk or call that uses it starts a fresh one.
 
 ## Chunk options
@@ -232,7 +231,7 @@ leave the shell waiting for more input.
   conch runs its code again, discarding the output, so later chunks
   still see its effects. Quarto’s `freeze` works as usual.
 - **Don’t cache the setup chunk.** If you turn caching on for every
-  chunk, give the [`library(conch)`](https://dkahle.github.io/conch/)
-  chunk `cache: false`. knitr skips a cached R chunk that hasn’t
-  changed, so otherwise conch may not load in a later render, and `zsh`
-  chunks fall back to knitr’s own engine, a new shell for each chunk.
+  chunk, give the [`library(conch)`](https://www.kahle.io/conch/) chunk
+  `cache: false`. knitr skips a cached R chunk that hasn’t changed, so
+  otherwise conch may not load in a later render, and `zsh` chunks fall
+  back to knitr’s own engine, a new shell for each chunk.

@@ -2,7 +2,7 @@
 
 Loading conch makes this knitr's `matlab` engine. Every `matlab` chunk
 then runs in one long-lived MATLAB process (see
-[`matlab_run()`](https://dkahle.github.io/conch/reference/matlab_run.md)),
+[`matlab_run()`](https://www.kahle.io/conch/reference/matlab_run.md)),
 and each statement's output appears right after its code, as MATLAB
 shows it at its prompt, without the blank lines MATLAB puts before and
 after each value.
@@ -27,14 +27,14 @@ The chunk's output, for knitr.
 
 Besides the options shell chunks take (`session`, `timeout`, `error`,
 `engine.path`, see
-[`eng_zsh()`](https://dkahle.github.io/conch/reference/eng_zsh.md)),
-these chunks make figures. Every figure open when the chunk ends becomes
-one, `fig.width` by `fig.height` inches at `dpi`, in the format `dev`
-asks for (PNG, SVG, PDF or JPEG), so `fig.cap` and the other figure
-options work as for R plots. A figure shows after the last statement
-that ran while it was the current figure: a plot shows with the `title`
-and labels the statements after it add, and a new `figure` takes over
-from there. Figures close when the chunk ends.
+[`eng_zsh()`](https://www.kahle.io/conch/reference/eng_zsh.md)), these
+chunks make figures. Every figure open when the chunk ends becomes one,
+`fig.width` by `fig.height` inches at `dpi`, in the format `dev` asks
+for (PNG, SVG, PDF or JPEG), so `fig.cap` and the other figure options
+work as for R plots. A figure shows after the last statement that ran
+while it was the current figure: a plot shows with the `title` and
+labels the statements after it add, and a new `figure` takes over from
+there. Figures close when the chunk ends.
 
 Output follows the chunk's `comment` option in MATLAB's terms: with a
 prefix set (knitr's `##`, or `#>`), output lines start with `%` instead,

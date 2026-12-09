@@ -2,7 +2,7 @@
 
 Loading conch makes this knitr's `mathematica` engine. Every
 `mathematica` chunk then runs in one long-lived Wolfram kernel (see
-[`mathematica_run()`](https://dkahle.github.io/conch/reference/mathematica_run.md)),
+[`mathematica_run()`](https://www.kahle.io/conch/reference/mathematica_run.md)),
 and each expression's output appears right after its code.
 
 ## Usage
@@ -31,8 +31,8 @@ VS Code give the language. They share the same sessions, so what a
 
 Besides the options shell chunks take (`session`, `timeout`, `error`,
 `engine.path`, see
-[`eng_zsh()`](https://dkahle.github.io/conch/reference/eng_zsh.md)),
-these chunks understand:
+[`eng_zsh()`](https://www.kahle.io/conch/reference/eng_zsh.md)), these
+chunks understand:
 
 - `form`: how results print, `"input"` (the default, one line of
   InputForm), `"output"` (2D OutputForm) or `"tex"` (typeset as display

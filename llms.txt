@@ -89,15 +89,15 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 
 | Chunks | Run in | Need | Guide |
 |----|----|----|----|
-| `zsh` | one zsh | zsh, which macOS includes | [zsh](https://dkahle.github.io/conch/articles/zsh.html) |
-| `bash` | one bash | bash | [bash](https://dkahle.github.io/conch/articles/bash.html) |
-| `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](https://dkahle.github.io/conch/articles/mathematica.html) |
-| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](https://dkahle.github.io/conch/articles/macaulay2.html) |
-| `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://dkahle.github.io/conch/articles/matlab.html) |
-| `lean`, `lean4` | one Lean 4, with a Lake project’s packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://dkahle.github.io/conch/articles/lean.html) |
+| `zsh` | one zsh | zsh, which macOS includes | [zsh](https://www.kahle.io/conch/articles/zsh.html) |
+| `bash` | one bash | bash | [bash](https://www.kahle.io/conch/articles/bash.html) |
+| `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](https://www.kahle.io/conch/articles/mathematica.html) |
+| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.html) |
+| `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://www.kahle.io/conch/articles/matlab.html) |
+| `lean`, `lean4` | one Lean 4, with a Lake project’s packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://www.kahle.io/conch/articles/lean.html) |
 
 Each guide, also a vignette
-([`vignette("matlab", package = "conch")`](https://dkahle.github.io/conch/articles/matlab.md)),
+([`vignette("matlab", package = "conch")`](https://www.kahle.io/conch/articles/matlab.md)),
 goes through one language’s chunks in detail: how their output prints,
 figures, errors, the chunk options they add, running code from R, and
 what to know. `inst/examples` has a complete Quarto document for each
@@ -131,11 +131,11 @@ Alongside knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
   conch runs its code again, discarding the output, so later chunks
   still see its effects. Quarto’s `freeze` works as usual.
 - **Don’t cache the setup chunk.** If you turn caching on for every
-  chunk, give the [`library(conch)`](https://dkahle.github.io/conch/)
-  chunk `cache: false`. knitr skips a cached R chunk that hasn’t
-  changed, so otherwise conch may not load in a later render: `zsh` and
-  `bash` chunks then fall back to knitr’s own engines, a new shell for
-  each chunk, and the other languages’ chunks don’t run.
+  chunk, give the [`library(conch)`](https://www.kahle.io/conch/) chunk
+  `cache: false`. knitr skips a cached R chunk that hasn’t changed, so
+  otherwise conch may not load in a later render: `zsh` and `bash`
+  chunks then fall back to knitr’s own engines, a new shell for each
+  chunk, and the other languages’ chunks don’t run.
 - **Running chunks one at a time** in RStudio or Positron hasn’t been
   tested; conch is built for rendering.
 
@@ -177,67 +177,67 @@ guides have the details for each language.
 
 ## zsh and bash
 
-- [`eng_zsh()`](https://dkahle.github.io/conch/reference/eng_zsh.md)
-  [`eng_bash()`](https://dkahle.github.io/conch/reference/eng_zsh.md) :
-  The knitr engines for zsh and bash chunks
-- [`zsh_run()`](https://dkahle.github.io/conch/reference/zsh_run.md)
-  [`bash_run()`](https://dkahle.github.io/conch/reference/zsh_run.md) :
-  Run code in a persistent shell session
-- [`zsh_get()`](https://dkahle.github.io/conch/reference/zsh_get.md)
-  [`bash_get()`](https://dkahle.github.io/conch/reference/zsh_get.md) :
-  Read a shell variable into R
-- [`zsh_set()`](https://dkahle.github.io/conch/reference/zsh_set.md)
-  [`bash_set()`](https://dkahle.github.io/conch/reference/zsh_set.md) :
-  Set shell variables from R
+- [`eng_zsh()`](https://www.kahle.io/conch/reference/eng_zsh.md)
+  [`eng_bash()`](https://www.kahle.io/conch/reference/eng_zsh.md) : The
+  knitr engines for zsh and bash chunks
+- [`zsh_run()`](https://www.kahle.io/conch/reference/zsh_run.md)
+  [`bash_run()`](https://www.kahle.io/conch/reference/zsh_run.md) : Run
+  code in a persistent shell session
+- [`zsh_get()`](https://www.kahle.io/conch/reference/zsh_get.md)
+  [`bash_get()`](https://www.kahle.io/conch/reference/zsh_get.md) : Read
+  a shell variable into R
+- [`zsh_set()`](https://www.kahle.io/conch/reference/zsh_set.md)
+  [`bash_set()`](https://www.kahle.io/conch/reference/zsh_set.md) : Set
+  shell variables from R
 
 ## Mathematica
 
-- [`eng_mathematica()`](https://dkahle.github.io/conch/reference/eng_mathematica.md)
-  [`eng_wolfram()`](https://dkahle.github.io/conch/reference/eng_mathematica.md)
+- [`eng_mathematica()`](https://www.kahle.io/conch/reference/eng_mathematica.md)
+  [`eng_wolfram()`](https://www.kahle.io/conch/reference/eng_mathematica.md)
   : The knitr engine for Mathematica chunks
-- [`mathematica_run()`](https://dkahle.github.io/conch/reference/mathematica_run.md)
+- [`mathematica_run()`](https://www.kahle.io/conch/reference/mathematica_run.md)
   : Run code in a persistent Mathematica session
 
 ## Macaulay2
 
-- [`eng_macaulay2()`](https://dkahle.github.io/conch/reference/eng_macaulay2.md)
-  [`eng_m2()`](https://dkahle.github.io/conch/reference/eng_macaulay2.md)
-  : The knitr engine for Macaulay2 chunks
-- [`macaulay2_run()`](https://dkahle.github.io/conch/reference/macaulay2_run.md)
+- [`eng_macaulay2()`](https://www.kahle.io/conch/reference/eng_macaulay2.md)
+  [`eng_m2()`](https://www.kahle.io/conch/reference/eng_macaulay2.md) :
+  The knitr engine for Macaulay2 chunks
+- [`macaulay2_run()`](https://www.kahle.io/conch/reference/macaulay2_run.md)
   : Run code in a persistent Macaulay2 session
 
 ## MATLAB
 
-- [`eng_matlab()`](https://dkahle.github.io/conch/reference/eng_matlab.md)
-  : The knitr engine for MATLAB chunks
-- [`matlab_run()`](https://dkahle.github.io/conch/reference/matlab_run.md)
-  : Run code in a persistent MATLAB session
+- [`eng_matlab()`](https://www.kahle.io/conch/reference/eng_matlab.md) :
+  The knitr engine for MATLAB chunks
+- [`matlab_run()`](https://www.kahle.io/conch/reference/matlab_run.md) :
+  Run code in a persistent MATLAB session
 
 ## Lean
 
-- [`eng_lean()`](https://dkahle.github.io/conch/reference/eng_lean.md)
-  [`eng_lean4()`](https://dkahle.github.io/conch/reference/eng_lean.md)
-  : The knitr engine for Lean chunks
-- [`lean_run()`](https://dkahle.github.io/conch/reference/lean_run.md) :
-  Run code in a persistent Lean session
+- [`eng_lean()`](https://www.kahle.io/conch/reference/eng_lean.md)
+  [`eng_lean4()`](https://www.kahle.io/conch/reference/eng_lean.md) :
+  The knitr engine for Lean chunks
+- [`lean_run()`](https://www.kahle.io/conch/reference/lean_run.md) : Run
+  code in a persistent Lean session
 
 ## Sessions
 
-- [`zsh_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
-  [`bash_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
-  [`mathematica_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
-  [`macaulay2_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
-  [`matlab_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
-  [`lean_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
+- [`zsh_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`bash_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`mathematica_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`macaulay2_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`matlab_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`lean_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   : Restart shell sessions
 
 # Articles
 
 ### Languages
 
-- [zsh](https://dkahle.github.io/conch/articles/zsh.md):
-- [bash](https://dkahle.github.io/conch/articles/bash.md):
-- [Mathematica](https://dkahle.github.io/conch/articles/mathematica.md):
-- [Macaulay2](https://dkahle.github.io/conch/articles/macaulay2.md):
-- [MATLAB](https://dkahle.github.io/conch/articles/matlab.md):
-- [Lean](https://dkahle.github.io/conch/articles/lean.md):
+- [zsh](https://www.kahle.io/conch/articles/zsh.md):
+- [bash](https://www.kahle.io/conch/articles/bash.md):
+- [Mathematica](https://www.kahle.io/conch/articles/mathematica.md):
+- [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.md):
+- [MATLAB](https://www.kahle.io/conch/articles/matlab.md):
+- [Lean](https://www.kahle.io/conch/articles/lean.md):

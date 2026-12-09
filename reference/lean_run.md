@@ -62,7 +62,7 @@ status isn't 0.
 Imports go at the top of the session's first call (or chunk), which
 loads them. A later `import` is an error: to change the imports, restart
 the session with
-[`lean_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md).
+[`lean_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md).
 
 Lean is found from `options(conch.lean = )` (the `lean` program, or a
 folder with `bin/lean` in it, such as `~/.elan`), then `lean` on the

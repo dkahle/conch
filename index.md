@@ -89,15 +89,15 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 
 | Chunks | Run in | Need | Guide |
 |----|----|----|----|
-| `zsh` | one zsh | zsh, which macOS includes | [zsh](https://dkahle.github.io/conch/articles/zsh.html) |
-| `bash` | one bash | bash | [bash](https://dkahle.github.io/conch/articles/bash.html) |
-| `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](https://dkahle.github.io/conch/articles/mathematica.html) |
-| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](https://dkahle.github.io/conch/articles/macaulay2.html) |
-| `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://dkahle.github.io/conch/articles/matlab.html) |
-| `lean`, `lean4` | one Lean 4, with a Lake project’s packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://dkahle.github.io/conch/articles/lean.html) |
+| `zsh` | one zsh | zsh, which macOS includes | [zsh](https://www.kahle.io/conch/articles/zsh.html) |
+| `bash` | one bash | bash | [bash](https://www.kahle.io/conch/articles/bash.html) |
+| `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](https://www.kahle.io/conch/articles/mathematica.html) |
+| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.html) |
+| `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://www.kahle.io/conch/articles/matlab.html) |
+| `lean`, `lean4` | one Lean 4, with a Lake project’s packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://www.kahle.io/conch/articles/lean.html) |
 
 Each guide, also a vignette
-([`vignette("matlab", package = "conch")`](https://dkahle.github.io/conch/articles/matlab.md)),
+([`vignette("matlab", package = "conch")`](https://www.kahle.io/conch/articles/matlab.md)),
 goes through one language’s chunks in detail: how their output prints,
 figures, errors, the chunk options they add, running code from R, and
 what to know. `inst/examples` has a complete Quarto document for each
@@ -131,11 +131,11 @@ Alongside knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
   conch runs its code again, discarding the output, so later chunks
   still see its effects. Quarto’s `freeze` works as usual.
 - **Don’t cache the setup chunk.** If you turn caching on for every
-  chunk, give the [`library(conch)`](https://dkahle.github.io/conch/)
-  chunk `cache: false`. knitr skips a cached R chunk that hasn’t
-  changed, so otherwise conch may not load in a later render: `zsh` and
-  `bash` chunks then fall back to knitr’s own engines, a new shell for
-  each chunk, and the other languages’ chunks don’t run.
+  chunk, give the [`library(conch)`](https://www.kahle.io/conch/) chunk
+  `cache: false`. knitr skips a cached R chunk that hasn’t changed, so
+  otherwise conch may not load in a later render: `zsh` and `bash`
+  chunks then fall back to knitr’s own engines, a new shell for each
+  chunk, and the other languages’ chunks don’t run.
 - **Running chunks one at a time** in RStudio or Positron hasn’t been
   tested; conch is built for rendering.
 

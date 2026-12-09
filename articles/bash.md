@@ -6,7 +6,7 @@ chunk in a document runs in one long-lived bash instead: the variables,
 functions, aliases, options and working directory that one chunk sets up
 are there for the chunks after it. (`zsh` chunks get the same treatment,
 in a zsh of their own; see
-[`vignette("zsh", package = "conch")`](https://dkahle.github.io/conch/articles/zsh.md).)
+[`vignette("zsh", package = "conch")`](https://www.kahle.io/conch/articles/zsh.md).)
 
 ## Setting up
 
@@ -153,13 +153,13 @@ for ((i = 1; i <= n; i++)); do echo "$i: ${colors[*]}"; done
 #> 3: red green
 ```
 
-[`bash_get()`](https://dkahle.github.io/conch/reference/zsh_get.md)
-returns scalars as strings, integer variables (`declare -i`) and integer
-arrays as numbers, arrays as character vectors, and associative arrays
-as named character vectors, sorted by key.
-[`bash_set()`](https://dkahle.github.io/conch/reference/zsh_set.md)
-turns length-one vectors into scalars, longer ones into arrays, and
-named ones into associative arrays, which bash has from version 4 on.
+[`bash_get()`](https://www.kahle.io/conch/reference/zsh_get.md) returns
+scalars as strings, integer variables (`declare -i`) and integer arrays
+as numbers, arrays as character vectors, and associative arrays as named
+character vectors, sorted by key.
+[`bash_set()`](https://www.kahle.io/conch/reference/zsh_set.md) turns
+length-one vectors into scalars, longer ones into arrays, and named ones
+into associative arrays, which bash has from version 4 on.
 
 ``` bash
 declare -i total=12
@@ -171,7 +171,7 @@ bash_get("total")
 #> [1] 12
 ```
 
-[`bash_run()`](https://dkahle.github.io/conch/reference/zsh_run.md) runs
+[`bash_run()`](https://www.kahle.io/conch/reference/zsh_run.md) runs
 code in a session from R. It prints the output, or with `intern = TRUE`
 returns the lines, as [`system()`](https://rdrr.io/r/base/system.html)
 does:
@@ -182,16 +182,16 @@ bash_run('printf "%s\\n" "${fruits[@]}"', intern = TRUE)
 #> [1] "apple" "fig"   "kiwi"
 ```
 
-[`bash_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
+[`bash_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
 kills a session; the next chunk or call that uses it starts a fresh one.
 
 ## Which bash
 
 macOS’s own bash is version 3.2, from 2007, which has no associative
 arrays (`declare -A`), so
-[`bash_set()`](https://dkahle.github.io/conch/reference/zsh_set.md)
-can’t make one there. To use a newer bash, such as Homebrew’s, point a
-chunk’s `engine.path` at it, or set it for every chunk with
+[`bash_set()`](https://www.kahle.io/conch/reference/zsh_set.md) can’t
+make one there. To use a newer bash, such as Homebrew’s, point a chunk’s
+`engine.path` at it, or set it for every chunk with
 `options(conch.bash = "/opt/homebrew/bin/bash")` in the setup chunk.
 Only the chunk that starts a session uses it.
 
@@ -246,7 +246,7 @@ error can’t leave the shell waiting for more input.
   conch runs its code again, discarding the output, so later chunks
   still see its effects. Quarto’s `freeze` works as usual.
 - **Don’t cache the setup chunk.** If you turn caching on for every
-  chunk, give the [`library(conch)`](https://dkahle.github.io/conch/)
-  chunk `cache: false`. knitr skips a cached R chunk that hasn’t
-  changed, so otherwise conch may not load in a later render, and `bash`
-  chunks fall back to knitr’s own engine, a new shell for each chunk.
+  chunk, give the [`library(conch)`](https://www.kahle.io/conch/) chunk
+  `cache: false`. knitr skips a cached R chunk that hasn’t changed, so
+  otherwise conch may not load in a later render, and `bash` chunks fall
+  back to knitr’s own engine, a new shell for each chunk.

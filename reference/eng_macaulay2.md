@@ -3,7 +3,7 @@
 Loading conch makes this knitr's `macaulay2` engine, and `m2` another
 name for it; both share the same sessions. Every `macaulay2` or `m2`
 chunk then runs in one long-lived M2 process (see
-[`macaulay2_run()`](https://dkahle.github.io/conch/reference/macaulay2_run.md)),
+[`macaulay2_run()`](https://www.kahle.io/conch/reference/macaulay2_run.md)),
 and each statement's output appears right after its code.
 
 ## Usage
@@ -28,10 +28,10 @@ The chunk's output, for knitr.
 
 Besides the options shell chunks take (`session`, `timeout`, `error`,
 `engine.path`, see
-[`eng_zsh()`](https://dkahle.github.io/conch/reference/eng_zsh.md)),
-these chunks understand `form`: how results print, `"standard"` (the
-default, as at M2's prompt), `"net"` (the value alone, in 2D),
-`"string"` (on one line) or `"tex"` (typeset as display math).
+[`eng_zsh()`](https://www.kahle.io/conch/reference/eng_zsh.md)), these
+chunks understand `form`: how results print, `"standard"` (the default,
+as at M2's prompt), `"net"` (the value alone, in 2D), `"string"` (on one
+line) or `"tex"` (typeset as display math).
 `options(conch.macaulay2.form = )` changes the default.
 
 Output follows the chunk's `comment` option in Macaulay2's terms: with a

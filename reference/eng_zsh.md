@@ -4,7 +4,7 @@ Loading conch makes these knitr's `zsh` and `bash` engines, in place of
 the built-in ones, which start a new shell for every chunk. Every `zsh`
 chunk then runs in one long-lived zsh process, and every `bash` chunk in
 one long-lived bash process (see
-[`zsh_run()`](https://dkahle.github.io/conch/reference/zsh_run.md)).
+[`zsh_run()`](https://www.kahle.io/conch/reference/zsh_run.md)).
 
 ## Usage
 

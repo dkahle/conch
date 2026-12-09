@@ -86,7 +86,7 @@ with elan, Lean’s installer and version manager:</p>
 <p>conch needs Lean 4.25 or later. Then load conch in an R chunk at the
 top of the document, which <code>include: false</code> can hide:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dkahle.github.io/conch/">conch</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.kahle.io/conch/">conch</a></span><span class="op">)</span></span></code></pre></div>
 <p>From there on, every <code>lean</code> chunk runs in one shared Lean.
 This vignette is built that way.</p>
 </div>
@@ -305,7 +305,7 @@ later chunks still see its effects. Quarto’s <code>freeze</code> works
 as usual.</li>
 <li>
 <strong>Don’t cache the setup chunk.</strong> If you turn caching on
-for every chunk, give the <code><a href="https://dkahle.github.io/conch/">library(conch)</a></code> chunk
+for every chunk, give the <code><a href="https://www.kahle.io/conch/">library(conch)</a></code> chunk
 <code>cache: false</code>. knitr skips a cached R chunk that hasn’t
 changed, so otherwise conch may not load in a later render, and
 <code>lean</code> chunks don’t run.</li>

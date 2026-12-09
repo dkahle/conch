@@ -271,7 +271,7 @@ take:
 
 ## From R
 
-[`matlab_run()`](https://dkahle.github.io/conch/reference/matlab_run.md)
+[`matlab_run()`](https://www.kahle.io/conch/reference/matlab_run.md)
 runs code in a session from R. It prints the output, or with
 `intern = TRUE` returns the lines. Figures stay open there, for the code
 to save itself, or for the next chunk to show.
@@ -287,7 +287,7 @@ matlab_run("total", intern = TRUE)
 #> [1] "total =" ""        "   136"
 ```
 
-[`matlab_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
+[`matlab_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
 kills a session; the next chunk or call that uses it starts a fresh
 MATLAB.
 
@@ -332,7 +332,7 @@ ends.
   conch runs its code again, discarding the output, so later chunks
   still see its effects. Quarto’s `freeze` works as usual.
 - **Don’t cache the setup chunk.** If you turn caching on for every
-  chunk, give the [`library(conch)`](https://dkahle.github.io/conch/)
-  chunk `cache: false`. knitr skips a cached R chunk that hasn’t
-  changed, so otherwise conch may not load in a later render, and
-  `matlab` chunks don’t run.
+  chunk, give the [`library(conch)`](https://www.kahle.io/conch/) chunk
+  `cache: false`. knitr skips a cached R chunk that hasn’t changed, so
+  otherwise conch may not load in a later render, and `matlab` chunks
+  don’t run.

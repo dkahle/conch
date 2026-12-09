@@ -90,7 +90,7 @@
 <span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <p>This README is built with conch, so here is the real thing:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dkahle.github.io/conch/">conch</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.kahle.io/conch/">conch</a></span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="va">name</span><span class="op">=</span><span class="st">"conch"</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">shout()</span> <span class="kw">{</span> <span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> <span class="st">"</span><span class="va">${(</span><span class="op">U</span><span class="va">)1}</span><span class="st">!"</span> <span class="kw">}</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="bu">cd</span> /tmp</span></code></pre></div>
@@ -131,13 +131,13 @@
 <td><code>zsh</code></td>
 <td>one zsh</td>
 <td>zsh, which macOS includes</td>
-<td><a href="https://dkahle.github.io/conch/articles/zsh.html">zsh</a></td>
+<td><a href="https://www.kahle.io/conch/articles/zsh.html">zsh</a></td>
 </tr>
 <tr>
 <td><code>bash</code></td>
 <td>one bash</td>
 <td>bash</td>
-<td><a href="https://dkahle.github.io/conch/articles/bash.html">bash</a></td>
+<td><a href="https://www.kahle.io/conch/articles/bash.html">bash</a></td>
 </tr>
 <tr>
 <td>
@@ -146,7 +146,7 @@
 <td>one Wolfram kernel</td>
 <td>Mathematica, or the free <a href="https://www.wolfram.com/engine/" class="external-link">Wolfram Engine</a>
 </td>
-<td><a href="https://dkahle.github.io/conch/articles/mathematica.html">Mathematica</a></td>
+<td><a href="https://www.kahle.io/conch/articles/mathematica.html">Mathematica</a></td>
 </tr>
 <tr>
 <td>
@@ -155,13 +155,13 @@
 <td>one M2</td>
 <td>
 <a href="https://macaulay2.com/Downloads/" class="external-link">Macaulay2</a>, which is free</td>
-<td><a href="https://dkahle.github.io/conch/articles/macaulay2.html">Macaulay2</a></td>
+<td><a href="https://www.kahle.io/conch/articles/macaulay2.html">Macaulay2</a></td>
 </tr>
 <tr>
 <td><code>matlab</code></td>
 <td>one MATLAB</td>
 <td>a licensed MATLAB</td>
-<td><a href="https://dkahle.github.io/conch/articles/matlab.html">MATLAB</a></td>
+<td><a href="https://www.kahle.io/conch/articles/matlab.html">MATLAB</a></td>
 </tr>
 <tr>
 <td>
@@ -170,7 +170,7 @@
 <td>one Lean 4, with a Lake project’s packages such as Mathlib</td>
 <td>
 <a href="https://lean-lang.org/install/" class="external-link">Lean</a> 4.25 or later, which is free</td>
-<td><a href="https://dkahle.github.io/conch/articles/lean.html">Lean</a></td>
+<td><a href="https://www.kahle.io/conch/articles/lean.html">Lean</a></td>
 </tr>
 </tbody>
 </table>
@@ -200,7 +200,7 @@
 <li>
 <strong>Caching saves no time.</strong> A cached chunk shows its saved output, but conch runs its code again, discarding the output, so later chunks still see its effects. Quarto’s <code>freeze</code> works as usual.</li>
 <li>
-<strong>Don’t cache the setup chunk.</strong> If you turn caching on for every chunk, give the <code><a href="https://dkahle.github.io/conch/">library(conch)</a></code> chunk <code>cache: false</code>. knitr skips a cached R chunk that hasn’t changed, so otherwise conch may not load in a later render: <code>zsh</code> and <code>bash</code> chunks then fall back to knitr’s own engines, a new shell for each chunk, and the other languages’ chunks don’t run.</li>
+<strong>Don’t cache the setup chunk.</strong> If you turn caching on for every chunk, give the <code><a href="https://www.kahle.io/conch/">library(conch)</a></code> chunk <code>cache: false</code>. knitr skips a cached R chunk that hasn’t changed, so otherwise conch may not load in a later render: <code>zsh</code> and <code>bash</code> chunks then fall back to knitr’s own engines, a new shell for each chunk, and the other languages’ chunks don’t run.</li>
 <li>
 <strong>Running chunks one at a time</strong> in RStudio or Positron hasn’t been tested; conch is built for rendering.</li>
 </ul>

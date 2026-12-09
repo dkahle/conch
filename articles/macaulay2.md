@@ -131,7 +131,7 @@ numgens I
 
 ## From R
 
-[`macaulay2_run()`](https://dkahle.github.io/conch/reference/macaulay2_run.md)
+[`macaulay2_run()`](https://www.kahle.io/conch/reference/macaulay2_run.md)
 runs code in a session from R. It prints the output, or with
 `intern = TRUE` returns the lines. It takes `form` too.
 
@@ -147,7 +147,7 @@ macaulay2_run("(x + y)^2", form = "string", intern = TRUE)
 #> [1] "x^2+2*x*y+y^2"
 ```
 
-[`macaulay2_restart()`](https://dkahle.github.io/conch/reference/zsh_restart.md)
+[`macaulay2_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
 kills a session; the next chunk or call that uses it starts a fresh M2.
 
 ## Finding M2
@@ -197,7 +197,7 @@ after its code.
   conch runs its code again, discarding the output, so later chunks
   still see its effects. Quarto’s `freeze` works as usual.
 - **Don’t cache the setup chunk.** If you turn caching on for every
-  chunk, give the [`library(conch)`](https://dkahle.github.io/conch/)
-  chunk `cache: false`. knitr skips a cached R chunk that hasn’t
-  changed, so otherwise conch may not load in a later render, and
-  `macaulay2` chunks don’t run.
+  chunk, give the [`library(conch)`](https://www.kahle.io/conch/) chunk
+  `cache: false`. knitr skips a cached R chunk that hasn’t changed, so
+  otherwise conch may not load in a later render, and `macaulay2` chunks
+  don’t run.
