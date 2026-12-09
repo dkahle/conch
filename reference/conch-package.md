@@ -1,4 +1,4 @@
-# conch: Persistent Shell and Computer Algebra Sessions for 'knitr' and 'Quarto'
+# conch: Persistent Sessions for Non-R Chunks in 'knitr' and 'Quarto'
 
 'knitr' language engines that run the 'zsh' and 'bash' chunks of an R
 Markdown or 'Quarto' document in long-lived shell processes, so
@@ -16,6 +16,8 @@ same for 'Lean' 4 code, with a 'Lake' project's packages, such as
 ## See also
 
 Useful links:
+
+- <https://www.kahle.io/conch/>
 
 - <https://github.com/dkahle/conch>
 

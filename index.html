@@ -5,6 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Persistent Sessions for Non-R Chunks in knitr and Quarto • conch</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -12,6 +17,7 @@
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Persistent Sessions for Non-R Chunks in knitr and Quarto">
 <meta name="description" content="knitr language engines that run the zsh and bash chunks of an R Markdown or Quarto document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells variables. A mathematica engine does the same for Wolfram Language code, in a long-lived Wolfram kernel, and turns its graphics into figures. A macaulay2 engine does the same for Macaulay2 code, showing each result as Macaulay2 does at its prompt. A matlab engine does the same for MATLAB code, in a long-lived MATLAB process, and turns its figures into the documents figures. A lean engine does the same for Lean 4 code, with a Lake projects packages, such as Mathlib', and can show the goals of a proof.">
 <meta property="og:description" content="knitr language engines that run the zsh and bash chunks of an R Markdown or Quarto document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells variables. A mathematica engine does the same for Wolfram Language code, in a long-lived Wolfram kernel, and turns its graphics into figures. A macaulay2 engine does the same for Macaulay2 code, showing each result as Macaulay2 does at its prompt. A matlab engine does the same for MATLAB code, in a long-lived MATLAB process, and turns its figures into the documents figures. A lean engine does the same for Lean 4 code, with a Lake projects packages, such as Mathlib', and can show the goals of a proof.">
+<meta property="og:image" content="https://www.kahle.io/conch/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -56,8 +62,10 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="conch">conch<a class="anchor" aria-label="anchor" href="#conch"></a>
-</h1></div>
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="conch-">conch <a class="anchor" aria-label="anchor" href="#conch-"></a>
+</h1>
+</div>
 <!-- badges: start -->
 
 <p>Persistent zsh, bash, Mathematica, Macaulay2, MATLAB and Lean sessions for knitr and Quarto.</p>
@@ -259,6 +267,7 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://github.com/dkahle/conch/actions/workflows/pkgdown.yaml" class="external-link"><img src="https://github.com/dkahle/conch/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a></li>
 </ul>
 </div>
 
