@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# conch
+# conch <img src="man/figures/logo.png" align="right" height="138" alt="A hand raising a green conch shell" />
 
 <!-- badges: start -->
 

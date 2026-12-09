@@ -4,13 +4,16 @@
 \name{conch-package}
 \alias{conch}
 \alias{conch-package}
-\title{conch: Persistent Shell and Computer Algebra Sessions for 'knitr' and 'Quarto'}
+\title{conch: Persistent Sessions for Non-R Chunks in 'knitr' and 'Quarto'}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
 'knitr' language engines that run the 'zsh' and 'bash' chunks of an R Markdown or 'Quarto' document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells' variables. A 'mathematica' engine does the same for Wolfram Language code, in a long-lived Wolfram kernel, and turns its graphics into figures. A 'macaulay2' engine does the same for 'Macaulay2' code, showing each result as 'Macaulay2' does at its prompt. A 'matlab' engine does the same for 'MATLAB' code, in a long-lived 'MATLAB' process, and turns its figures into the document's figures. A 'lean' engine does the same for 'Lean' 4 code, with a 'Lake' project's packages, such as 'Mathlib', and can show the goals of a proof.
 }
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://www.kahle.io/conch/}
   \item \url{https://github.com/dkahle/conch}
   \item Report bugs at \url{https://github.com/dkahle/conch/issues}
 }
