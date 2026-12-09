@@ -184,17 +184,17 @@ the other figure options work as they do for R plots. A figure is
 the graphic’s own <code>AspectRatio</code> makes it. Figures are light,
 as R’s are, even when the computer is in dark mode.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}]</span></span></code></pre></div>
-<div class="float">
-<img src="mathematica-unnamed-chunk-12-1.png" alt="A sine wave, drawn by Mathematica."><div class="figcaption">A sine wave, drawn by Mathematica.</div>
+<div class="figure">
+<img src="mathematica-unnamed-chunk-12-1.png" alt="A sine wave, drawn by Mathematica." width="360"><p class="caption">
+A sine wave, drawn by Mathematica.
+</p>
 </div>
 <p>A list of graphics makes one figure each. Any other result that holds
 graphics, such as a <code>Grid</code> of plots, makes one figure of the
 whole thing, scaled to <code>fig.width</code>; a <code>Manipulate</code>
 shows its first frame.</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode mathematica"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">Grid</span><span class="op">[{{</span><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}],</span> <span class="fu">Plot</span><span class="op">[</span><span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}]}}]</span></span></code></pre></div>
-<div class="float">
-<img src="mathematica-unnamed-chunk-13-1.png" alt="plot of chunk unnamed-chunk-13"><div class="figcaption">plot of chunk unnamed-chunk-13</div>
-</div>
+<p><img src="mathematica-unnamed-chunk-13-1.png" alt="" width="432"></p>
 <p>The format comes from <code>dev</code> (<code>fig-format</code> in
 Quarto): PNG, SVG, PDF or JPEG. The kernel exports graphics with the
 Wolfram front end, which it starts the first time, so the first figure

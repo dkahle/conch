@@ -160,9 +160,7 @@ thing, scaled to `fig.width`; a `Manipulate` shows its first frame.
 Grid[{{Plot[Sin[x], {x, 0, 2 Pi}], Plot[Cos[x], {x, 0, 2 Pi}]}}]
 ```
 
-![plot of chunk unnamed-chunk-13](mathematica-unnamed-chunk-13-1.png)
-
-plot of chunk unnamed-chunk-13
+![](mathematica-unnamed-chunk-13-1.png)
 
 The format comes from `dev` (`fig-format` in Quarto): PNG, SVG, PDF or
 JPEG. The kernel exports graphics with the Wolfram front end, which it
