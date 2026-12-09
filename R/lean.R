@@ -112,6 +112,35 @@ eng_lean <- function(options) eng_shell(options, "lean")
 #' @export
 eng_lean4 <- function(options) eng_shell(options, "lean")
 
+#' Color Lean code
+#'
+#' Pandoc, which colors the code in R Markdown and Quarto documents, has no
+#' grammar for Lean. conch comes with one, in the KDE format pandoc reads,
+#' and this gives its path. It colors `lean` and `lean4` code blocks, in HTML
+#' and PDF, and the output conch puts in them reads as comments.
+#'
+#' In R Markdown, pass it to pandoc in the output format's options:
+#'
+#' ```yaml
+#' output:
+#'   html_document:
+#'     pandoc_args: !expr c("--syntax-definition", conch::lean_syntax())
+#' ```
+#'
+#' Quarto's options can't run R, so copy the file next to the document once,
+#' with `file.copy(conch::lean_syntax(), ".")`, and name it there:
+#'
+#' ```yaml
+#' syntax-definitions:
+#'   - lean.xml
+#' ```
+#'
+#' @return The path of the grammar, a file named `lean.xml`.
+#' @export
+#' @examples
+#' lean_syntax()
+lean_syntax <- function() system.file("syntax", "lean.xml", package = "conch")
+
 cache_lean <- function(options) cache_shell(options, "lean")
 
 # Where to find lean when neither engine.path nor options(conch.lean) says.

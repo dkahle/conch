@@ -108,6 +108,10 @@ figures, errors, the chunk options they add, running code from R, and
 what to know. `inst/examples` has a complete Quarto document for each
 language.
 
+Pandoc colors zsh, bash, Mathematica and MATLAB code on its own. It has
+no grammar for Lean, so conch comes with one: `lean_syntax()` says how
+to use it.
+
 ## Chunk options
 
 Alongside knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,

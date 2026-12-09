@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  conch's grammar for Lean 4, in the KDE syntax-highlighting format that
+  pandoc and Quarto read as a syntax definition: see ?conch::lean_syntax.
+  Its name, Lean, matches `lean` code blocks, and its extensions match
+  `lean4` ones.
+
+  Lean has no fixed list of tactics: the ones below are core's and Mathlib's
+  common ones, left out where the word is as likely to be a term (rfl,
+  trivial) or an everyday name (group, set, first). A dot joins words, so the
+  `left` of `h.left` is not the tactic.
+-->
+<language name="Lean" section="Sources" extensions="*.lean;*.lean4" version="1" kateversion="5.0" license="MIT">
+  <highlighting>
+    <list name="keywords">
+      <item>abbrev</item>
+      <item>attribute</item>
+      <item>at</item>
+      <item>axiom</item>
+      <item>break</item>
+      <item>by</item>
+      <item>calc</item>
+      <item>catch</item>
+      <item>class</item>
+      <item>coinductive</item>
+      <item>continue</item>
+      <item>declare_syntax_cat</item>
+      <item>decreasing_by</item>
+      <item>def</item>
+      <item>deriving</item>
+      <item>do</item>
+      <item>elab</item>
+      <item>elab_rules</item>
+      <item>else</item>
+      <item>end</item>
+      <item>example</item>
+      <item>export</item>
+      <item>extends</item>
+      <item>finally</item>
+      <item>for</item>
+      <item>forall</item>
+      <item>from</item>
+      <item>fun</item>
+      <item>generalizing</item>
+      <item>have</item>
+      <item>haveI</item>
+      <item>hiding</item>
+      <item>if</item>
+      <item>import</item>
+      <item>in</item>
+      <item>include</item>
+      <item>inductive</item>
+      <item>infix</item>
+      <item>infixl</item>
+      <item>infixr</item>
+      <item>initialize</item>
+      <item>instance</item>
+      <item>lemma</item>
+      <item>let</item>
+      <item>letI</item>
+      <item>local</item>
+      <item>macro</item>
+      <item>macro_rules</item>
+      <item>match</item>
+      <item>meta</item>
+      <item>module</item>
+      <item>mut</item>
+      <item>mutual</item>
+      <item>namespace</item>
+      <item>nofun</item>
+      <item>nomatch</item>
+      <item>noncomputable</item>
+      <item>nonrec</item>
+      <item>notation</item>
+      <item>omit</item>
+      <item>only</item>
+      <item>opaque</item>
+      <item>open</item>
+      <item>partial</item>
+      <item>postfix</item>
+      <item>prefix</item>
+      <item>private</item>
+      <item>protected</item>
+      <item>public</item>
+      <item>renaming</item>
+      <item>repeat</item>
+      <item>return</item>
+      <item>scoped</item>
+      <item>section</item>
+      <item>set_option</item>
+      <item>show</item>
+      <item>suffices</item>
+      <item>syntax</item>
+      <item>termination_by</item>
+      <item>then</item>
+      <item>theorem</item>
+      <item>try</item>
+      <item>universe</item>
+      <item>unless</item>
+      <item>unsafe</item>
+      <item>using</item>
+      <item>variable</item>
+      <item>where</item>
+      <item>while</item>
+      <item>with</item>
+    </list>
+    <list name="types">
+      <item>Prop</item>
+      <item>Sort</item>
+      <item>Type</item>
+      <item>Array</item>
+      <item>Bool</item>
+      <item>Char</item>
+      <item>Complex</item>
+      <item>Except</item>
+      <item>Fin</item>
+      <item>Finset</item>
+      <item>Float</item>
+      <item>HashMap</item>
+      <item>IO</item>
+      <item>Int</item>
+      <item>List</item>
+      <item>Nat</item>
+      <item>Option</item>
+      <item>Prod</item>
+      <item>Rat</item>
+      <item>Real</item>
+      <item>Set</item>
+      <item>String</item>
+      <item>Sum</item>
+      <item>UInt8</item>
+      <item>UInt16</item>
+      <item>UInt32</item>
+      <item>UInt64</item>
+      <item>Unit</item>
+      <item>ℂ</item>
+      <item>ℕ</item>
+      <item>ℚ</item>
+      <item>ℝ</item>
+      <item>ℤ</item>
+    </list>
+    <list name="constants">
+      <item>False</item>
+      <item>True</item>
+      <item>false</item>
+      <item>true</item>
+      <item>none</item>
+    </list>
+    <list name="tactics">
+      <item>abel</item>
+      <item>aesop</item>
+      <item>all_goals</item>
+      <item>any_goals</item>
+      <item>apply</item>
+      <item>apply_fun</item>
+      <item>assumption</item>
+      <item>bv_decide</item>
+      <item>by_cases</item>
+      <item>by_contra</item>
+      <item>case</item>
+      <item>cases</item>
+      <item>cases'</item>
+      <item>change</item>
+      <item>clear</item>
+      <item>congr</item>
+      <item>constructor</item>
+      <item>contradiction</item>
+      <item>contrapose</item>
+      <item>conv</item>
+      <item>decide</item>
+      <item>dsimp</item>
+      <item>exact</item>
+      <item>exact_mod_cast</item>
+      <item>exacts</item>
+      <item>exfalso</item>
+      <item>exists</item>
+      <item>ext</item>
+      <item>field_simp</item>
+      <item>fin_cases</item>
+      <item>funext</item>
+      <item>gcongr</item>
+      <item>grind</item>
+      <item>induction</item>
+      <item>induction'</item>
+      <item>infer_instance</item>
+      <item>injection</item>
+      <item>interval_cases</item>
+      <item>intro</item>
+      <item>intros</item>
+      <item>left</item>
+      <item>linarith</item>
+      <item>linear_combination</item>
+      <item>native_decide</item>
+      <item>nlinarith</item>
+      <item>norm_cast</item>
+      <item>norm_num</item>
+      <item>nth_rewrite</item>
+      <item>nth_rw</item>
+      <item>obtain</item>
+      <item>omega</item>
+      <item>polyrith</item>
+      <item>positivity</item>
+      <item>push_cast</item>
+      <item>push_neg</item>
+      <item>rcases</item>
+      <item>refine</item>
+      <item>refine'</item>
+      <item>rename_i</item>
+      <item>revert</item>
+      <item>rewrite</item>
+      <item>right</item>
+      <item>ring</item>
+      <item>ring_nf</item>
+      <item>rintro</item>
+      <item>rw</item>
+      <item>rwa</item>
+      <item>simp</item>
+      <item>simp_all</item>
+      <item>simp_rw</item>
+      <item>simpa</item>
+      <item>specialize</item>
+      <item>split</item>
+      <item>subst</item>
+      <item>tauto</item>
+      <item>trace_state</item>
+      <item>unfold</item>
+      <item>use</item>
+      <item>wlog</item>
+    </list>
+    <list name="alerts">
+      <item>admit</item>
+      <item>sorry</item>
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <StringDetect attribute="Documentation" context="Doc" String="/--"/>
+        <StringDetect attribute="Documentation" context="Doc" String="/-!"/>
+        <Detect2Chars attribute="Comment" context="Comment" char="/" char1="-"/>
+        <Detect2Chars attribute="Comment" context="LineComment" char="-" char1="-"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <RegExpr attribute="Char" context="#stay" String="'(\\(x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|.)|[^\\'])'"/>
+        <Detect2Chars attribute="Attribute" context="Attribute" char="@" char1="["/>
+        <RegExpr attribute="Preprocessor" context="#stay" String="#[A-Za-z_][A-Za-z0-9_]*[!?]?"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="Data Type" context="#stay" String="types"/>
+        <keyword attribute="Constant" context="#stay" String="constants"/>
+        <keyword attribute="Tactic" context="#stay" String="tactics"/>
+        <keyword attribute="Alert" context="#stay" String="alerts"/>
+        <AnyChar attribute="Keyword" context="#stay" String="∀∃λ"/>
+        <RegExpr attribute="Base-N" context="#stay" String="0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+"/>
+        <Float attribute="Float" context="#stay"/>
+        <Int attribute="Decimal" context="#stay"/>
+        <DetectIdentifier/>
+      </context>
+      <context name="LineComment" attribute="Comment" lineEndContext="#pop"/>
+      <!-- Lean's block comments nest: each /- opens one more -/ -->
+      <context name="Comment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="Comment" char="/" char1="-"/>
+        <Detect2Chars attribute="Comment" context="#pop" char="-" char1="/"/>
+      </context>
+      <context name="Doc" attribute="Documentation" lineEndContext="#stay">
+        <Detect2Chars attribute="Documentation" context="Doc" char="/" char1="-"/>
+        <Detect2Chars attribute="Documentation" context="#pop" char="-" char1="/"/>
+      </context>
+      <context name="String" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Special Char" context="#stay" String="\\(x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|.)"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+      <context name="Attribute" attribute="Attribute" lineEndContext="#stay">
+        <DetectChar attribute="Attribute" context="Brackets" char="["/>
+        <DetectChar attribute="Attribute" context="#pop" char="]"/>
+      </context>
+      <context name="Brackets" attribute="Attribute" lineEndContext="#stay">
+        <DetectChar attribute="Attribute" context="Brackets" char="["/>
+        <DetectChar attribute="Attribute" context="#pop" char="]"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Data Type" defStyleNum="dsDataType"/>
+      <itemData name="Constant" defStyleNum="dsConstant"/>
+      <itemData name="Tactic" defStyleNum="dsFunction"/>
+      <itemData name="Alert" defStyleNum="dsAlert"/>
+      <itemData name="Preprocessor" defStyleNum="dsPreprocessor"/>
+      <itemData name="Attribute" defStyleNum="dsAttribute"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Documentation" defStyleNum="dsDocumentation"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Special Char" defStyleNum="dsSpecialChar"/>
+      <itemData name="Char" defStyleNum="dsChar"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal"/>
+      <itemData name="Base-N" defStyleNum="dsBaseN"/>
+      <itemData name="Float" defStyleNum="dsFloat"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="--"/>
+      <comment name="multiLine" start="/-" end="-/"/>
+    </comments>
+    <keywords casesensitive="1" weakDeliminator="." additionalDeliminator="→←↔⟨⟩×∧∨¬≤≥≠⊢∘·↦∣∈∉⊆∪∩∀∃λ@#$"/>
+  </general>
+</language>
