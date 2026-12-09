@@ -6,6 +6,7 @@
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/dkahle/conch/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/pkgdown.yaml)
 <!-- badges: end -->
 
 Persistent zsh, bash, Mathematica, Macaulay2, MATLAB and Lean sessions
