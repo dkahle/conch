@@ -59,8 +59,6 @@
 </nav><div class="container template-article">
 
 
-
-
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Lean</h1>
@@ -97,34 +95,34 @@ This vignette is built that way.</p>
 <div class="section level2">
 <h2 id="one-lean-for-the-whole-document">One Lean for the whole document<a class="anchor" aria-label="anchor" href="#one-lean-for-the-whole-document"></a>
 </h2>
-<pre class="lean"><code>def sq (n : Nat) : Nat := n * n
-
-#eval sq 12
--- 144
-
-#check sq
--- sq (n : Nat) : Nat</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode lean"><code class="sourceCode lean"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="kw">def</span> sq (n : <span class="dt">Nat</span>) : <span class="dt">Nat</span> := n * n</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="pp">#eval</span> sq <span class="dv">12</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">-- 144</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="pp">#check</span> sq</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">-- sq (n : Nat) : Nat</span></span></code></pre></div>
 <p>A later chunk can use what an earlier one defined:</p>
-<pre class="lean"><code>theorem sq_two : sq 2 = 4 := rfl
-
-#print axioms sq_two
--- 'sq_two' does not depend on any axioms</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode lean"><code class="sourceCode lean"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="kw">theorem</span> sq_two : sq <span class="dv">2</span> = <span class="dv">4</span> := rfl</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="pp">#print</span> axioms sq_two</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">-- 'sq_two' does not depend on any axioms</span></span></code></pre></div>
 <p>Namespaces, sections, <code>open</code>, <code>variable</code>,
 <code>set_option</code> and notation carry over too, as in one long
 <code>.lean</code> file:</p>
-<pre class="lean"><code>namespace Geometry
-
-structure Point where
-  x : Int
-  y : Int
-deriving Repr
-
-instance : Add Point := ⟨fun p q =&gt; ⟨p.x + q.x, p.y + q.y⟩⟩
-
-end Geometry</code></pre>
-<pre class="lean"><code>open Geometry in
-#eval (⟨1, 2⟩ + ⟨3, 4⟩ : Point)
--- { x := 4, y := 6 }</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode lean"><code class="sourceCode lean"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="kw">namespace</span> Geometry</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>structure Point <span class="kw">where</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  x : <span class="dt">Int</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  y : <span class="dt">Int</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="kw">deriving</span> Repr</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="kw">instance</span> : Add Point := ⟨<span class="kw">fun</span> p q =&gt; ⟨p.x + q.x, p.y + q.y⟩⟩</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="kw">end</span> Geometry</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode lean"><code class="sourceCode lean"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="kw">open</span> Geometry <span class="kw">in</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="pp">#eval</span> (⟨<span class="dv">1</span>, <span class="dv">2</span>⟩ + ⟨<span class="dv">3</span>, <span class="dv">4</span>⟩ : Point)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">-- { x := 4, y := 6 }</span></span></code></pre></div>
 <p>Where an R chunk would mark output with <code>#&gt;</code>, a
 <code>lean</code> chunk starts it with <code>--</code>, Lean’s comment,
 as above, so the code and its output stay valid Lean. With
@@ -139,27 +137,27 @@ With <code>goals: true</code>, a chunk shows them after every line where
 a tactic ends, and after every line that ends with <code>by</code>, as
 an editor’s infoview shows them with the cursor at the end of that
 line:</p>
-<pre class="lean"><code>theorem and_swap (p q : Prop) (hp : p) (hq : q) : q ∧ p := by
--- p q : Prop
--- hp : p
--- hq : q
--- ⊢ q ∧ p
-  constructor
--- case left
--- p q : Prop
--- hp : p
--- hq : q
--- ⊢ q
--- 
--- case right
--- p q : Prop
--- hp : p
--- hq : q
--- ⊢ p
-  · exact hq
--- no goals
-  · exact hp
--- no goals</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode lean"><code class="sourceCode lean"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="kw">theorem</span> and_swap (p q : <span class="dt">Prop</span>) (hp : p) (hq : q) : q ∧ p := <span class="kw">by</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">-- p q : Prop</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">-- hp : p</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">-- hq : q</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">-- ⊢ q ∧ p</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="fu">constructor</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">-- case left</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">-- p q : Prop</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">-- hp : p</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">-- hq : q</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">-- ⊢ q</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">-- </span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">-- case right</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">-- p q : Prop</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">-- hp : p</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">-- hq : q</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">-- ⊢ p</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  · <span class="fu">exact</span> hq</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">-- no goals</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>  · <span class="fu">exact</span> hp</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">-- no goals</span></span></code></pre></div>
 <p><code>options(conch.lean.goals = TRUE)</code> in the setup chunk
 makes that the default for every chunk.</p>
 </div>
@@ -172,17 +170,17 @@ with an error stops the render unless the chunk has
 <code>error: true</code>. Messages give positions as
 <code>&lt;stdin&gt;:&lt;line&gt;:&lt;column&gt;</code>, counting lines
 from the top of the chunk.</p>
-<pre class="lean"><code>example : sq 2 = 5 := by decide
--- &lt;stdin&gt;:1:25: error: Tactic `decide` proved that the proposition
---   sq 2 = 5
--- is false
-
-#eval sq 3
--- 9</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode lean"><code class="sourceCode lean"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="kw">example</span> : sq <span class="dv">2</span> = <span class="dv">5</span> := <span class="kw">by</span> <span class="fu">decide</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">-- &lt;stdin&gt;:1:25: error: Tactic `decide` proved that the proposition</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">--   sq 2 = 5</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">-- is false</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="pp">#eval</span> sq <span class="dv">3</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">-- 9</span></span></code></pre></div>
 <p>A warning, such as for a <code>sorry</code>, doesn’t stop
 anything:</p>
-<pre class="lean"><code>theorem later : sq 3 = 9 := sorry
--- &lt;stdin&gt;:1:8: warning: declaration uses `sorry`</code></pre>
+<div class="sourceCode" id="cb9"><pre class="sourceCode lean"><code class="sourceCode lean"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="kw">theorem</span> later : sq <span class="dv">3</span> = <span class="dv">9</span> := <span class="al">sorry</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">-- &lt;stdin&gt;:1:8: warning: declaration uses `sorry`</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="imports-and-mathlib">Imports and Mathlib<a class="anchor" aria-label="anchor" href="#imports-and-mathlib"></a>
@@ -195,9 +193,9 @@ is in one (a folder with a <code>lakefile.lean</code> or
 <code>lakefile.toml</code>, R’s working directory or one above it),
 conch starts Lean with the project’s version of Lean and its packages,
 as <code>lake env</code> does, so a first chunk can say</p>
-<pre class="lean"><code>import Mathlib
-
-example (a b : ℝ) : (a + b)^2 = a^2 + 2*a*b + b^2 := by ring</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode lean"><code class="sourceCode lean"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="kw">import</span> Mathlib</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="kw">example</span> (a b : <span class="dt">ℝ</span>) : (a + b)^<span class="dv">2</span> = a^<span class="dv">2</span> + <span class="dv">2</span>*a*b + b^<span class="dv">2</span> := <span class="kw">by</span> <span class="fu">ring</span></span></code></pre></div>
 <p><code>options(conch.lean.project = "~/math")</code> names a project’s
 folder instead, and <code>FALSE</code> ignores any project. The
 project’s packages have to be built: for Mathlib,
@@ -211,8 +209,8 @@ itself.</p>
 </h2>
 <p><code>lean4</code> chunks are the same as <code>lean</code> ones, and
 they share their session:</p>
-<pre class="lean4"><code><span><span class="co">#eval sq 4</span></span>
-<span><span class="op">-</span><span class="op">-</span> <span class="fl">16</span></span></code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode lean4"><code class="sourceCode lean"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="pp">#eval</span> sq <span class="dv">4</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">-- 16</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="from-r">From R<a class="anchor" aria-label="anchor" href="#from-r"></a>
@@ -267,6 +265,25 @@ above.</li>
 chunks above.</p>
 </div>
 <div class="section level2">
+<h2 id="colored-code">Colored code<a class="anchor" aria-label="anchor" href="#colored-code"></a>
+</h2>
+<p>Pandoc, which colors the code in R Markdown and Quarto documents, has
+no grammar for Lean, so <code>lean</code> chunks show without colors
+unless you give it one. conch comes with one, and
+<code><a href="../reference/lean_syntax.html">lean_syntax()</a></code> gives its path. In R Markdown, pass it to
+pandoc in the output format’s options, as this vignette does:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">output</span><span class="kw">:</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="at">  </span><span class="fu">html_document</span><span class="kw">:</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="at">    </span><span class="fu">pandoc_args</span><span class="kw">:</span><span class="at"> !expr c("--syntax-definition", conch::lean_syntax())</span></span></code></pre></div>
+<p>Quarto’s options can’t run R, so copy the file next to the document
+once, with <code>file.copy(conch::lean_syntax(), ".")</code>, and name
+it there:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">syntax-definitions</span><span class="kw">:</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> lean.xml</span></span></code></pre></div>
+<p>The output conch puts in a chunk starts with <code>--</code>, so it’s
+colored as a comment.</p>
+</div>
+<div class="section level2">
 <h2 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>
 </h2>
 <p>Each session is a Lean process that conch starts and holds open,
@@ -290,9 +307,6 @@ session that imports Mathlib waits for it again.</li>
 apply.</strong> Lake passes a lakefile’s options (such as
 <code>autoImplicit = false</code>) to the files it builds, but conch
 runs code itself; use <code>set_option</code> in a chunk instead.</li>
-<li>
-<strong>Code shows without colors</strong>, since pandoc doesn’t
-know Lean.</li>
 <li>
 <strong><code>IO.Process.exit</code> ends the session</strong>;
 conch says so, and the next chunk gets a fresh Lean.</li>

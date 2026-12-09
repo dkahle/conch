@@ -59,8 +59,6 @@
 </nav><div class="container template-article">
 
 
-
-
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Macaulay2</h1>
@@ -96,40 +94,40 @@ M2. This vignette is built that way.</p>
 <div class="section level2">
 <h2 id="one-m2-for-the-whole-document">One M2 for the whole document<a class="anchor" aria-label="anchor" href="#one-m2-for-the-whole-document"></a>
 </h2>
-<pre class="macaulay2"><code>R = QQ[x, y, z];
-
-I = ideal(x*y, y*z, x*z)
--- o2 = ideal (x*y, y*z, x*z)
--- 
--- o2 : Ideal of R
-
-primaryDecomposition I
--- o3 = {ideal (y, x), ideal (z, x), ideal (z, y)}
--- 
--- o3 : List</code></pre>
+<div class="sourceCode" id="cb2"><pre class="sourceCode macaulay2"><code class="sourceCode macaulay2"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>R = <span class="dt">QQ</span>[x, y, z];</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>I = <span class="fu">ideal</span>(x*y, y*z, x*z)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">-- o2 = ideal (x*y, y*z, x*z)</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">-- </span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">-- o2 : Ideal of R</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">primaryDecomposition</span> I</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">-- o3 = {ideal (y, x), ideal (z, x), ideal (z, y)}</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">-- </span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">-- o3 : List</span></span></code></pre></div>
 <p>As at M2’s prompt, each result is numbered, with its type on a line
 of its own, and a trailing <code>;</code> hides the value. The numbers
 go on from chunk to chunk, so a later chunk can use <code>oo</code> or
 <code>o2</code>:</p>
-<pre class="macaulay2"><code>codim o2
--- o4 = 2
-
-betti res I
---             0 1 2
--- o5 = total: 1 3 2
---          0: 1 . .
---          1: . 3 2
--- 
--- o5 : BettiTally</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode macaulay2"><code class="sourceCode macaulay2"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">codim</span> o2</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">-- o4 = 2</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">betti</span> <span class="fu">res</span> I</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">--             0 1 2</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">-- o5 = total: 1 3 2</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">--          0: 1 . .</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">--          1: . 3 2</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">-- </span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">-- o5 : BettiTally</span></span></code></pre></div>
 <p>A statement can span lines; M2 decides where each one ends:</p>
-<pre class="macaulay2"><code>mono = (n, k) -&gt;
-    ideal flatten entries basis(k, QQ[vars(0..n-1)])
--- o6 = mono
--- 
--- o6 : FunctionClosure
-
-numgens mono(3, 2)
--- o7 = 6</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode macaulay2"><code class="sourceCode macaulay2"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>mono = (n, k) -&gt;</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>    <span class="fu">ideal</span> <span class="fu">flatten</span> <span class="fu">entries</span> <span class="fu">basis</span>(k, <span class="dt">QQ</span>[<span class="fu">vars</span>(<span class="dv">0</span>..n<span class="dv">-1</span>)])</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">-- o6 = mono</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">-- </span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">-- o6 : FunctionClosure</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="fu">numgens</span> mono(<span class="dv">3</span>, <span class="dv">2</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">-- o7 = 6</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="how-results-print">How results print<a class="anchor" aria-label="anchor" href="#how-results-print"></a>
@@ -139,15 +137,15 @@ numgens mono(3, 2)
 (the value alone, in 2D), <code>string</code> (the value on one line,
 from <code>toString</code>) or <code>tex</code> (typeset as display
 math, from <code>texMath</code>).</p>
-<pre class="macaulay2"><code>(x + y)^3
---  3     2        2    3
--- x  + 3x y + 3x*y  + y</code></pre>
-<pre class="macaulay2"><code><span><span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="va">y</span><span class="op">)</span><span class="op">^</span><span class="fl">3</span></span>
-<span><span class="op">-</span><span class="op">-</span> <span class="va">x</span><span class="op">^</span><span class="fl">3</span><span class="op">+</span><span class="fl">3</span><span class="op">*</span><span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">*</span><span class="va">y</span><span class="op">+</span><span class="fl">3</span><span class="op">*</span><span class="va">x</span><span class="op">*</span><span class="va">y</span><span class="op">^</span><span class="fl">2</span><span class="op">+</span><span class="va">y</span><span class="op">^</span><span class="fl">3</span></span></code></pre>
-<pre class="macaulay2"><code>gens gb I</code></pre>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mspace width="-0.167em"></mspace><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>y</mi><mspace width="0.167em"></mspace><mi>z</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>x</mi><mspace width="0.167em"></mspace><mi>z</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>x</mi><mspace width="0.167em"></mspace><mi>y</mi></mtd></mtr></mtable><mspace width="-0.167em"></mspace><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+<div class="sourceCode" id="cb5"><pre class="sourceCode macaulay2"><code class="sourceCode macaulay2"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>(x + y)^<span class="dv">3</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">--  3     2        2    3</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">-- x  + 3x y + 3x*y  + y</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode macaulay2"><code class="sourceCode macaulay2"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>(x + y)^<span class="dv">3</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">-- x^3+3*x^2*y+3*x*y^2+y^3</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode macaulay2"><code class="sourceCode macaulay2"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">gens</span> <span class="fu">gb</span> I</span></code></pre></div>
+<p><span class="math display">\[
 \left(\!\begin{array}{ccc} y\,z&amp;x\,z&amp;x\,y \end{array}\!\right)
-</annotation></semantics></math></p>
+\]</span></p>
 <p><code>options(conch.macaulay2.form = "string")</code>, say, in the
 setup chunk changes the default for every chunk.</p>
 <p>Where an R chunk would mark output with <code>#&gt;</code>, a
@@ -165,13 +163,13 @@ failed, and the code after it shows without output, since M2 stops
 reading at an error. Messages give positions as
 <code>stdio:&lt;line&gt;:&lt;column&gt;</code>, counting lines from the
 top of the chunk.</p>
-<pre class="macaulay2"><code>f = n -&gt; 1/n;
-
-f 0
--- stdio:1:10:(3):[6]: error: division by zero
--- stdio:3:1:(3):[5]: --back trace--
-
-f 2</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode macaulay2"><code class="sourceCode macaulay2"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>f = n -&gt; <span class="dv">1</span>/n;</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>f <span class="dv">0</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">-- stdio:1:10:(3):[6]: error: division by zero</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">-- stdio:3:1:(3):[5]: --back trace--</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>f <span class="dv">2</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="m2-chunks">
@@ -179,8 +177,8 @@ f 2</code></pre>
 </h2>
 <p><code>m2</code> chunks are the same as <code>macaulay2</code> ones,
 and they share their session:</p>
-<pre class="m2"><code>numgens I
--- o13 = 3</code></pre>
+<div class="sourceCode" id="cb9"><pre class="sourceCode m2"><code class="sourceCode macaulay2"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">numgens</span> I</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">-- o13 = 3</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="from-r">From R<a class="anchor" aria-label="anchor" href="#from-r"></a>
@@ -233,6 +231,26 @@ default is <code>getOption("conch.timeout", Inf)</code>.</li>
 <li>
 <code>engine.path</code>: the M2 to start, as above.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="colored-code">Colored code<a class="anchor" aria-label="anchor" href="#colored-code"></a>
+</h2>
+<p>Pandoc, which colors the code in R Markdown and Quarto documents, has
+no grammar for Macaulay2, so <code>macaulay2</code> chunks show without
+colors unless you give it one. conch comes with one, made from M2’s own
+lists of its keywords, types, functions and constants, and
+<code><a href="../reference/macaulay2_syntax.html">macaulay2_syntax()</a></code> gives its path. In R Markdown, pass it
+to pandoc in the output format’s options, as this vignette does:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">output</span><span class="kw">:</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="at">  </span><span class="fu">html_document</span><span class="kw">:</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="at">    </span><span class="fu">pandoc_args</span><span class="kw">:</span><span class="at"> !expr c("--syntax-definition", conch::macaulay2_syntax())</span></span></code></pre></div>
+<p>Quarto’s options can’t run R, so copy the file next to the document
+once, with <code>file.copy(conch::macaulay2_syntax(), ".")</code>, and
+name it there:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">syntax-definitions</span><span class="kw">:</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> macaulay2.xml</span></span></code></pre></div>
+<p>The output conch puts in a chunk starts with <code>--</code>, so it’s
+colored as a comment.</p>
 </div>
 <div class="section level2">
 <h2 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>

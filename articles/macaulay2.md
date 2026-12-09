@@ -89,9 +89,7 @@ math, from `texMath`).
 gens gb I
 ```
 
-``` math
-\left(\!\begin{array}{ccc} y\,z&x\,z&x\,y \end{array}\!\right)
-```
+\\ \left(\\\begin{array}{ccc} y\\z&x\\z&x\\y \end{array}\\\right) \\
 
 `options(conch.macaulay2.form = "string")`, say, in the setup chunk
 changes the default for every chunk.
@@ -172,6 +170,34 @@ Along with knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
   `getOption("conch.timeout", Inf)`.
 - `error`: whether an error lets the render go on.
 - `engine.path`: the M2 to start, as above.
+
+## Colored code
+
+Pandoc, which colors the code in R Markdown and Quarto documents, has no
+grammar for Macaulay2, so `macaulay2` chunks show without colors unless
+you give it one. conch comes with one, made from M2’s own lists of its
+keywords, types, functions and constants, and
+[`macaulay2_syntax()`](https://www.kahle.io/conch/reference/macaulay2_syntax.md)
+gives its path. In R Markdown, pass it to pandoc in the output format’s
+options, as this vignette does:
+
+``` yaml
+output:
+  html_document:
+    pandoc_args: !expr c("--syntax-definition", conch::macaulay2_syntax())
+```
+
+Quarto’s options can’t run R, so copy the file next to the document
+once, with `file.copy(conch::macaulay2_syntax(), ".")`, and name it
+there:
+
+``` yaml
+syntax-definitions:
+  - macaulay2.xml
+```
+
+The output conch puts in a chunk starts with `--`, so it’s colored as a
+comment.
 
 ## How it works
 

@@ -211,6 +211,32 @@ Along with knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
 
 Chunk options go on lines that start with `#|`, as in the chunks above.
 
+## Colored code
+
+Pandoc, which colors the code in R Markdown and Quarto documents, has no
+grammar for Lean, so `lean` chunks show without colors unless you give
+it one. conch comes with one, and
+[`lean_syntax()`](https://www.kahle.io/conch/reference/lean_syntax.md)
+gives its path. In R Markdown, pass it to pandoc in the output format’s
+options, as this vignette does:
+
+``` yaml
+output:
+  html_document:
+    pandoc_args: !expr c("--syntax-definition", conch::lean_syntax())
+```
+
+Quarto’s options can’t run R, so copy the file next to the document
+once, with `file.copy(conch::lean_syntax(), ".")`, and name it there:
+
+``` yaml
+syntax-definitions:
+  - lean.xml
+```
+
+The output conch puts in a chunk starts with `--`, so it’s colored as a
+comment.
+
 ## How it works
 
 Each session is a Lean process that conch starts and holds open, running
@@ -230,7 +256,6 @@ command’s output after its code.
   lakefile’s options (such as `autoImplicit = false`) to the files it
   builds, but conch runs code itself; use `set_option` in a chunk
   instead.
-- **Code shows without colors**, since pandoc doesn’t know Lean.
 - **`IO.Process.exit` ends the session**; conch says so, and the next
   chunk gets a fresh Lean.
 - **Sessions last as long as the R process**, as R’s own variables do.

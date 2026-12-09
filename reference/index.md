@@ -30,6 +30,8 @@
   The knitr engine for Macaulay2 chunks
 - [`macaulay2_run()`](https://www.kahle.io/conch/reference/macaulay2_run.md)
   : Run code in a persistent Macaulay2 session
+- [`macaulay2_syntax()`](https://www.kahle.io/conch/reference/macaulay2_syntax.md)
+  : Color Macaulay2 code
 
 ## MATLAB
 
@@ -45,6 +47,8 @@
   The knitr engine for Lean chunks
 - [`lean_run()`](https://www.kahle.io/conch/reference/lean_run.md) : Run
   code in a persistent Lean session
+- [`lean_syntax()`](https://www.kahle.io/conch/reference/lean_syntax.md)
+  : Color Lean code
 
 ## Sessions
 

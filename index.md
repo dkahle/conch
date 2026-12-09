@@ -103,6 +103,13 @@ figures, errors, the chunk options they add, running code from R, and
 what to know. `inst/examples` has a complete Quarto document for each
 language.
 
+Pandoc colors zsh, bash, Mathematica and MATLAB code on its own. It has
+no grammar for Lean or Macaulay2, so conch comes with one for each:
+[`lean_syntax()`](https://www.kahle.io/conch/reference/lean_syntax.md)
+and
+[`macaulay2_syntax()`](https://www.kahle.io/conch/reference/macaulay2_syntax.md)
+say how to use them.
+
 ## Chunk options
 
 Alongside knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
