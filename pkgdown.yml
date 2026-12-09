@@ -1,0 +1,14 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  bash: bash.html
+  lean: lean.html
+  macaulay2: macaulay2.html
+  mathematica: mathematica.html
+  matlab: matlab.html
+  zsh: zsh.html
+last_built: 2026-12-09T03:24Z
+urls:
+  reference: https://dkahle.github.io/conch/reference
+  article: https://dkahle.github.io/conch/articles

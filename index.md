@@ -1,0 +1,174 @@
+# conch
+
+Persistent zsh, bash, Mathematica, Macaulay2, MATLAB and Lean sessions
+for knitr and Quarto.
+
+knitr’s built-in `zsh` and `bash` engines start a fresh shell for every
+chunk, so nothing carries over from one chunk to the next, and knitr has
+no engine at all for Mathematica, Macaulay2, MATLAB or Lean. conch gives
+each of these languages a long-lived session: every chunk in the
+language runs in the same process, so the variables, functions and
+definitions that one chunk sets up are there for the next. As in R
+chunks, each statement’s output follows its code, and graphics become
+the document’s figures.
+
+## Installation
+
+conch runs on macOS and Linux. Install the development version from
+GitHub with:
+
+``` r
+
+# install.packages("pak")
+pak::pak("dkahle/conch")
+```
+
+Each language needs its own program; see [Languages](#languages).
+
+## Usage
+
+Load conch in a hidden setup chunk. After that, every chunk in one of
+conch’s languages runs in that language’s long-lived session:
+
+```` markdown
+```{r}
+#| include: false
+library(conch)
+```
+
+```{zsh}
+name="conch"
+cd /tmp
+```
+
+```{zsh}
+print -r -- "hello from $name in $PWD"
+```
+````
+
+This README is built with conch, so here is the real thing:
+
+``` r
+
+library(conch)
+```
+
+``` zsh
+name="conch"
+shout() { print -r -- "${(U)1}!" }
+cd /tmp
+```
+
+``` zsh
+shout "hello from $name"
+#> HELLO FROM CONCH!
+
+pwd
+#> /tmp
+```
+
+R code can read the shells’ variables, inline as well (this shell is in
+/tmp), and set them:
+
+``` r
+
+zsh_set(n = 3, fruits = c("apple", "fig"))
+
+zsh_get("fruits")
+#> [1] "apple" "fig"
+```
+
+``` zsh
+for i in {1..$n}; do print -r -- "$i: $fruits"; done
+#> 1: apple fig
+#> 2: apple fig
+#> 3: apple fig
+```
+
+## Languages
+
+| Chunks | Run in | Need | Guide |
+|----|----|----|----|
+| `zsh` | one zsh | zsh, which macOS includes | [zsh](https://dkahle.github.io/conch/articles/zsh.html) |
+| `bash` | one bash | bash | [bash](https://dkahle.github.io/conch/articles/bash.html) |
+| `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](https://dkahle.github.io/conch/articles/mathematica.html) |
+| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](https://dkahle.github.io/conch/articles/macaulay2.html) |
+| `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://dkahle.github.io/conch/articles/matlab.html) |
+| `lean`, `lean4` | one Lean 4, with a Lake project’s packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://dkahle.github.io/conch/articles/lean.html) |
+
+Each guide, also a vignette
+([`vignette("matlab", package = "conch")`](https://dkahle.github.io/conch/articles/matlab.md)),
+goes through one language’s chunks in detail: how their output prints,
+figures, errors, the chunk options they add, running code from R, and
+what to know. `inst/examples` has a complete Quarto document for each
+language.
+
+## Chunk options
+
+Alongside knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
+`results`, …), every one of conch’s chunks takes:
+
+- `session`: the session to run in. Each name is a separate process; the
+  default is `"default"`.
+- `timeout`: seconds to wait before killing a hung session. The default
+  is `getOption("conch.timeout", Inf)`.
+- `error`: whether a failure lets the render go on. As with knitr’s
+  shell engines, it stops the render unless `error: true`.
+- `engine.path`: the program to start, such as `/opt/homebrew/bin/bash`.
+  Options such as `conch.bash` and `conch.matlab` set the default for
+  every chunk.
+
+## Sessions
+
+- **Sessions last as long as the R process**, as R’s own variables do.
+  `quarto render` and the RStudio buttons start a new R process each
+  time, so every render starts fresh. If you render repeatedly from one
+  R console, start the sessions over between renders with
+  `zsh_restart(NULL)`, `bash_restart(NULL)`,
+  `mathematica_restart(NULL)`, `macaulay2_restart(NULL)`,
+  `matlab_restart(NULL)` and `lean_restart(NULL)`.
+- **Caching saves no time.** A cached chunk shows its saved output, but
+  conch runs its code again, discarding the output, so later chunks
+  still see its effects. Quarto’s `freeze` works as usual.
+- **Don’t cache the setup chunk.** If you turn caching on for every
+  chunk, give the [`library(conch)`](https://dkahle.github.io/conch/)
+  chunk `cache: false`. knitr skips a cached R chunk that hasn’t
+  changed, so otherwise conch may not load in a later render: `zsh` and
+  `bash` chunks then fall back to knitr’s own engines, a new shell for
+  each chunk, and the other languages’ chunks don’t run.
+- **Running chunks one at a time** in RStudio or Positron hasn’t been
+  tested; conch is built for rendering.
+
+## Sweave (`.Rnw`) documents
+
+conch’s chunks work in LaTeX documents too, as long as knitr weaves
+them; R’s own Sweave runs only R code. (In RStudio, set “Weave Rnw files
+using” to knitr; a vignette needs `%\VignetteEngine{knitr::knitr}`.) A
+chunk names its language with the `engine` option, and takes the others
+as usual:
+
+``` latex
+<<engine='zsh'>>=
+cd /tmp
+@
+
+<<engine='macaulay2', form='tex'>>=
+gens gb I
+@
+```
+
+knitr colors code other than R with the
+[highlight](https://gitlab.com/saalen/highlight) program
+(`brew install highlight`), and shows code in a language it doesn’t know
+plain. Without highlight, knitr prints an error for each piece of code
+and shows it plain; `highlight = FALSE` on those chunks quiets that.
+`inst/examples/demo.Rnw` is a complete example document.
+
+## How it works
+
+Each session is a process that conch starts and holds open. For each
+chunk, conch writes the code to a temporary file and has the session run
+it, with a marker printed after each statement, and splits the output at
+the markers. The language’s own parser decides where each statement
+starts and ends, so code that spans several lines stays together. The
+guides have the details for each language.
