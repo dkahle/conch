@@ -57,12 +57,12 @@ eng_shell <- function(options, shell) {
   pieces <- interleave(res$lines, res$starts, outs, options, convert)
   if (shell == "matlab") pieces <- matlab_pieces(pieces)
   # With a comment prefix set, output reads as comments in the chunk's own
-  # language: Macaulay2's start with --, and MATLAB's with %.
+  # language: Macaulay2's and Lean's start with --, and MATLAB's with %.
   if (shell == "mathematica" && output_commented(options)) {
     pieces <- lapply(pieces, function(p) if (is_text(p)) wl_comment(p) else p)
     options$comment <- ""
   }
-  if (shell == "macaulay2" && output_commented(options)) options$comment <- "--"
+  if (shell %in% c("macaulay2", "lean") && output_commented(options)) options$comment <- "--"
   if (shell == "matlab" && output_commented(options)) options$comment <- "%"
   knitr::engine_output(options, out = pieces)
 }
@@ -90,6 +90,9 @@ run_chunk <- function(options, shell) {
   }
   if (shell == "matlab") {
     return(run_matlab(lines, session, timeout, path, matlab_opts(options), hold = hold))
+  }
+  if (shell == "lean") {
+    return(run_lean(lines, session, timeout, path, list(goals = lean_goals(options$goals)), hold = hold))
   }
   cmds <- command_starts(lines, shell, path)
   if (hold) cmds$starts <- 1L

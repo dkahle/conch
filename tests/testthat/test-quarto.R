@@ -64,6 +64,18 @@ test_that("the Macaulay2 example renders with Quarto", {
   expect_match(md, "stdio:3:1:[^\n]*--back trace--")
 })
 
+test_that("the Lean example renders with Quarto", {
+  skip_if_no_lean()
+  skip_if_no_quarto()
+  md <- render_example("lean")
+  # (output is an indented block)
+  expect_match(md, "\n    144\n", fixed = TRUE)
+  expect_match(md, "{ x := 4, y := 6 }", fixed = TRUE)
+  expect_match(md, "    case left\n    p q : Prop\n    hp : p\n    hq : q\n    ⊢ q", fixed = TRUE)
+  expect_match(md, "<stdin>:1:25: error: Tactic `decide` proved that the proposition", fixed = TRUE)
+  expect_match(md, "\n    9$")
+})
+
 test_that("the MATLAB example renders with Quarto", {
   skip_if_no_matlab()
   skip_if_no_quarto()

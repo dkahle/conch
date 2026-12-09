@@ -70,11 +70,28 @@ skip_if_no_matlab <- function() {
   skip_if(nzchar(the_tests$matlab), paste("no working MATLAB:", substr(the_tests$matlab, 1, 1000)))
 }
 
+# Likewise for Lean, outside any Lake project. Once per test run.
+skip_if_no_lean <- function() {
+  if (is.null(the_tests$lean)) {
+    the_tests$lean <- tryCatch(
+      {
+        withr::local_options(conch.lean.project = FALSE)
+        out <- lean_run("#eval 1 + 1", session = "conch-check", intern = TRUE, timeout = 300)
+        identical(as.vector(out), "2")
+      },
+      error = function(e) FALSE
+    )
+    lean_restart("conch-check")
+  }
+  skip_if(!the_tests$lean, "no working Lean")
+}
+
 # Start the test with no live sessions, and leave none behind.
 local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
   switch(shell,
     mathematica = skip_if_no_wolfram(),
     macaulay2 = skip_if_no_m2(),
+    lean = skip_if_no_lean(),
     skip_if_no_shell(shell)
   )
   restart_all <- function() {
@@ -83,6 +100,7 @@ local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
     mathematica_restart(NULL)
     macaulay2_restart(NULL)
     matlab_restart(NULL)
+    lean_restart(NULL)
   }
   restart_all()
   withr::defer(restart_all(), envir = env)

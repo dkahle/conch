@@ -1,0 +1,62 @@
+---
+title: "conch: Lean"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `lean` chunk runs in the same Lean, so what one chunk defines, the
+next can use. Lean elaborates each chunk's commands in turn, as it does a
+`.lean` file, and what each command shows follows its code.
+
+```{lean}
+def sq (n : Nat) : Nat := n * n
+
+#eval sq 12
+
+#check sq
+```
+
+Namespaces, `open` and the rest carry over from chunk to chunk:
+
+```{lean}
+namespace Geometry
+
+structure Point where
+  x : Int
+  y : Int
+deriving Repr
+
+instance : Add Point := ⟨fun p q => ⟨p.x + q.x, p.y + q.y⟩⟩
+
+end Geometry
+```
+
+```{lean}
+open Geometry in
+#eval (⟨1, 2⟩ + ⟨3, 4⟩ : Point)
+```
+
+With `goals: true`, a proof shows its goals after each line, as an
+editor's infoview does:
+
+```{lean}
+#| goals: true
+theorem and_swap (p q : Prop) (hp : p) (hq : q) : q ∧ p := by
+  constructor
+  · exact hq
+  · exact hp
+```
+
+Every command runs, as in a `.lean` file. An error stops the render unless
+the chunk has `error: true`:
+
+```{lean}
+#| error: true
+example : sq 2 = 5 := by decide
+
+#eval sq 3
+```

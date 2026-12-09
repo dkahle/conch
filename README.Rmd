@@ -22,16 +22,16 @@ knitr::opts_chunk$set(
 [![R-CMD-check](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-Persistent zsh, bash, Mathematica, Macaulay2 and MATLAB sessions for knitr
-and Quarto.
+Persistent zsh, bash, Mathematica, Macaulay2, MATLAB and Lean sessions for
+knitr and Quarto.
 
 knitr's built-in `zsh` and `bash` engines start a fresh shell for every
 chunk, so nothing carries over from one chunk to the next, and knitr has no
-engine at all for Mathematica, Macaulay2 or MATLAB. conch gives each of these
-languages a long-lived session: every chunk in the language runs in the same
-process, so the variables, functions and definitions that one chunk sets up
-are there for the next. As in R chunks, each statement's output follows its
-code, and graphics become the document's figures.
+engine at all for Mathematica, Macaulay2, MATLAB or Lean. conch gives each
+of these languages a long-lived session: every chunk in the language runs in
+the same process, so the variables, functions and definitions that one chunk
+sets up are there for the next. As in R chunks, each statement's output
+follows its code, and graphics become the document's figures.
 
 ## Installation
 
@@ -106,6 +106,7 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 | `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](vignettes/mathematica.Rmd) |
 | `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](vignettes/macaulay2.Rmd) |
 | `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](vignettes/matlab.Rmd) |
+| `lean`, `lean4` | one Lean 4, with a Lake project's packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](vignettes/lean.Rmd) |
 
 Each guide, also a vignette (`vignette("matlab", package = "conch")`), goes
 through one language's chunks in detail: how their output prints, figures,
@@ -134,7 +135,7 @@ Alongside knitr's usual ones (`eval`, `echo`, `include`, `collapse`,
   so every render starts fresh. If you render repeatedly from one R
   console, start the sessions over between renders with `zsh_restart(NULL)`,
   `bash_restart(NULL)`, `mathematica_restart(NULL)`,
-  `macaulay2_restart(NULL)` and `matlab_restart(NULL)`.
+  `macaulay2_restart(NULL)`, `matlab_restart(NULL)` and `lean_restart(NULL)`.
 - **Caching saves no time.** A cached chunk shows its saved output, but
   conch runs its code again, discarding the output, so later chunks still
   see its effects. Quarto's `freeze` works as usual.

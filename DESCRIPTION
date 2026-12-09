@@ -12,7 +12,9 @@ Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
     figures. A 'macaulay2' engine does the same for 'Macaulay2' code,
     showing each result as 'Macaulay2' does at its prompt. A 'matlab'
     engine does the same for 'MATLAB' code, in a long-lived 'MATLAB'
-    process, and turns its figures into the document's figures.
+    process, and turns its figures into the document's figures. A 'lean'
+    engine does the same for 'Lean' 4 code, with a 'Lake' project's
+    packages, such as 'Mathlib', and can show the goals of a proof.
 License: MIT + file LICENSE
 URL: https://github.com/dkahle/conch
 BugReports: https://github.com/dkahle/conch/issues
@@ -31,6 +33,6 @@ Config/testthat/edition: 3
 VignetteBuilder: knitr
 SystemRequirements: zsh and/or bash; optionally, a licensed Wolfram
     kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
-    Macaulay2 for 'macaulay2' chunks, and a licensed MATLAB for 'matlab'
-    chunks
+    Macaulay2 for 'macaulay2' chunks, a licensed MATLAB for 'matlab'
+    chunks, and Lean 4 (4.25 or later) for 'lean' chunks
 OS_type: unix
