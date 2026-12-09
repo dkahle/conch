@@ -16,7 +16,7 @@ Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
     engine does the same for 'Lean' 4 code, with a 'Lake' project's
     packages, such as 'Mathlib', and can show the goals of a proof.
 License: MIT + file LICENSE
-URL: https://dkahle.github.io/conch/, https://github.com/dkahle/conch
+URL: https://www.kahle.io/conch/, https://github.com/dkahle/conch
 BugReports: https://github.com/dkahle/conch/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
