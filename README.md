@@ -183,3 +183,25 @@ it, with a marker printed after each statement, and splits the output at
 the markers. The language’s own parser decides where each statement
 starts and ends, so code that spans several lines stays together. The
 guides have the details for each language.
+
+## Similar projects
+
+knitr already keeps Python and Julia chunks in one long-lived session,
+through [reticulate](https://rstudio.github.io/reticulate/) and
+[JuliaCall](https://github.com/JuliaInterop/JuliaCall); conch does the
+same for its languages. Other ways to run them in a document:
+
+| Project | Runs through | Languages | Sessions | With R chunks | Output |
+|----|----|----|----|----|----|
+| conch | knitr | zsh, bash, Mathematica, Macaulay2, MATLAB, Lean | one per language, or as many as you name | yes, and R can read and set shell variables | each statement’s output after its code; figures |
+| knitr’s own engines | knitr | bash, zsh, sh and others | a new process for each chunk | yes | the chunk’s output after all its code |
+| [quarto-term](https://github.com/jeroenjanssens/quarto-term) | a Quarto extension | any shell or REPL: zsh, bash, fish, Python, R, Node, DuckDB, … | one per document | yes, as `{.term}` cells | a terminal’s screen, with its colors and full-screen programs; recordings |
+| [knitractive](https://github.com/jeroenjanssens/knitractive) | knitr, through tmux | any shell or REPL you set up | long-lived | yes | a terminal’s screen; experimental |
+| [runr](https://github.com/yihui/runr) | knitr, through sockets | bash, Julia, Python, Ruby | long-lived | yes | text; experimental |
+| Jupyter kernels: [bash](https://github.com/takluyver/bash_kernel), [zsh](https://github.com/dan-oak/zsh-jupyter-kernel), [Wolfram](https://github.com/WolframResearch/WolframLanguageForJupyter), [Macaulay2](https://github.com/rz137/Macaulay2-Jupyter-Kernel), [MATLAB](https://github.com/allefeld/mkernel), [Lean](https://pypi.org/project/lean4-jupyter/) | Quarto’s Jupyter engine | one per kernel | one per document | no: a document runs either knitr or one kernel | depends on the kernel; not all of them work with Quarto yet |
+| [Verso](https://github.com/leanprover/verso) | its own Lean build | Lean |  | no | proof states, plus hovers and links on every name |
+
+Each does something conch doesn’t: quarto-term runs on Windows, drives
+any shell or REPL and shows a real terminal; a Jupyter kernel also works
+in notebooks; and Verso’s Lean documents link every name, as Lean’s own
+manuals do.
