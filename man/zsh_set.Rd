@@ -29,7 +29,7 @@ zsh_set(n = 3, fruits = c("apple", "fig"))
 zsh_run('for i in {1..$n}; do print -r -- "$i: $fruits"; done')
 zsh_restart()
 \dontshow{\}) # examplesIf}
-\dontshow{if (nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
+\dontshow{if (.Platform$OS.type == "unix" && nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
 bash_set(n = 3, fruits = c("apple", "fig"))
 bash_run('for ((i = 1; i <= n; i++)); do echo "$i: ${fruits[*]}"; done')
 bash_restart()

@@ -5,6 +5,7 @@ local_matlab <- function() skip_if_no_matlab()
 
 # A stand-in for matlab: a shell script, used for session "fake".
 local_fake_matlab <- function(script, env = parent.frame()) {
+  skip_on_os("windows") # which can't run a shell script as a program
   dir <- withr::local_tempdir(.local_envir = env)
   path <- file.path(dir, "matlab")
   writeLines(script, path)

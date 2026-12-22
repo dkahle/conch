@@ -1,5 +1,11 @@
 skip_if_no_shell <- function(shell) {
-  skip_if(!nzchar(Sys.which(shell)), paste(shell, "is not installed"))
+  # (on Windows, the bash on the PATH may be WSL's, which conch can't use)
+  found <- if (shell == "bash" && is_windows()) {
+    tryCatch(nzchar(windows_bash()), error = function(e) FALSE)
+  } else {
+    nzchar(Sys.which(shell))
+  }
+  skip_if(!found, paste(shell, "is not installed"))
 }
 
 skip_if_no_zsh <- function() skip_if_no_shell("zsh")

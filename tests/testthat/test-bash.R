@@ -73,6 +73,21 @@ test_that("a timeout kills the bash session", {
   expect_equal(bash_run("echo ${marker:-fresh}", intern = TRUE), "fresh")
 })
 
+test_that("a timeout also kills what the bash session started", {
+  local_fresh_sessions("bash")
+  bash_run("sleep 60 & bgpid=$!", intern = TRUE)
+  bg <- bash_get("bgpid")
+  # (asked of another bash, as on Windows only bash knows its process ids)
+  running <- function() {
+    is.null(attr(bash_run(paste("kill -0", bg), session = "other", intern = TRUE), "status"))
+  }
+  expect_true(running())
+  expect_error(bash_run("sleep 30", timeout = 1), "within 1 seconds")
+  # (allow a moment for it to be reaped)
+  for (i in 1:20) if (!running()) break else Sys.sleep(0.1)
+  expect_false(running())
+})
+
 test_that("bash `set -x` traces look as they do under `bash -c`", {
   local_fresh_sessions("bash")
   bash_run("set -x")

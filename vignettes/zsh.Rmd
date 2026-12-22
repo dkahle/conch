@@ -20,8 +20,9 @@ the chunks after it.
 ## Setting up
 
 zsh comes with macOS; on Linux, install it with your package manager (`sudo
-apt install zsh`). Then load conch in an R chunk at the top of the document,
-which `include: false` can hide:
+apt install zsh`). (On Windows, use `bash` chunks: there's no zsh made for
+Windows.) Then load conch in an R chunk at the top of the document, which
+`include: false` can hide:
 
 ```r
 library(conch)

@@ -31,8 +31,8 @@ Suggests:
     withr
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-SystemRequirements: zsh and/or bash; optionally, a licensed Wolfram
+SystemRequirements: zsh and/or bash (on Windows, the bash from Git for
+    Windows or Rtools); optionally, a licensed Wolfram
     kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
     Macaulay2 for 'macaulay2' chunks, a licensed MATLAB for 'matlab'
     chunks, and Lean 4 (4.25 or later) for 'lean' chunks
-OS_type: unix

@@ -18,12 +18,16 @@ get_session <- function(shell, session = "default", path = NULL, timeout = Inf) 
   if (!is.null(p) && p$is_alive()) return(p)
   if (shell == "matlab") return(start_matlab(session, path, timeout))
   if (shell == "lean") return(start_lean(session, path, timeout))
+  program <- shell_path(shell, path)
+  if (shell == "bash" && is_windows()) {
+    the$bash_groups[[session]] <- list(bash = program, file = temp_path("conch-group"))
+  }
   p <- processx::process$new(
-    shell_path(shell, path), shell_args(shell), env = shell_env(shell),
+    program, shell_args(shell), env = shell_env(shell),
     stdin = "|", stdout = "|", stderr = "2>&1",
     wd = getwd(), cleanup = TRUE, cleanup_tree = TRUE
   )
-  p$write_input(paste0(shell_init(shell), "\n"))
+  p$write_input(paste0(shell_init(shell, session), "\n"))
   assign(session, p, envir = sessions[[shell]])
   p
 }
@@ -32,6 +36,7 @@ forget_session <- function(shell, session) {
   p <- sessions[[shell]][[session]]
   if (is.null(p)) return(invisible())
   # the whole tree, so a hung command or a background job goes too
+  if (shell == "bash") kill_bash_group(session)
   try(p$kill_tree(), silent = TRUE)
   p$kill()
   rm(list = session, envir = sessions[[shell]])

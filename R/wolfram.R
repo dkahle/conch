@@ -250,7 +250,7 @@ run_wolfram <- function(lines, session = "default", timeout = Inf, path = NULL,
   file <- tempfile("conch", fileext = ".wl")
   on.exit(unlink(file), add = TRUE)
   tok <- sub("[.]wl$", "", basename(file))
-  writeLines(enc2utf8(lines), file, useBytes = TRUE)
+  write_code(lines, file)
   opts$width <- opts$width %||% getOption("width", 80L)
   cmd <- sprintf("Conch`Private`run[%s, %s, %s];", wl_quote(file), wl_quote(tok), wl_assoc(opts))
   p$write_input(paste0(cmd, "\n"))

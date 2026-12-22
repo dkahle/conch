@@ -1,5 +1,6 @@
 the <- new.env(parent = emptyenv())
 the$line_maps <- new.env(parent = emptyenv())
+the$bash_groups <- list()
 
 .onLoad <- function(libname, pkgname) {
   # knitr's own zsh and bash engines start a new shell for every chunk; take
@@ -17,6 +18,9 @@ the$line_maps <- new.env(parent = emptyenv())
     macaulay2 = cache_macaulay2, m2 = cache_macaulay2, matlab = cache_matlab, lean = cache_lean,
     lean4 = cache_lean
   )
+  # As R exits, processx kills the sessions' processes, and on Unix whatever
+  # they started. On Windows, conch has to see to that.
+  if (is_windows()) reg.finalizer(the, function(e) bash_restart(NULL), onexit = TRUE)
 }
 
 .onUnload <- function(libpath) {

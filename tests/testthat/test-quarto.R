@@ -3,12 +3,16 @@ skip_if_no_quarto <- function() {
   skip_on_cran()
   skip_if(!nzchar(Sys.which("quarto")), "Quarto is not installed")
   skip_if_not_installed("rmarkdown") # Quarto's knitr engine needs it
+  skip_if_no_installed_conch()
+}
+
+skip_if_no_installed_conch <- function() {
   found <- suppressWarnings(system2(
     file.path(R.home("bin"), "Rscript"),
     c("-e", shQuote("cat(requireNamespace('conch', quietly = TRUE))")),
     stdout = TRUE, stderr = FALSE
   ))
-  skip_if(!identical(found, "TRUE"), "conch isn't installed where Quarto's R can find it")
+  skip_if(!identical(found, "TRUE"), "conch isn't installed where a new R can find it")
 }
 
 # Render one of the example documents to GitHub markdown; return the markdown.
@@ -35,6 +39,36 @@ test_that("the demo renders with Quarto, with state carried across chunks", {
   expect_match(md, "3: apple fig", fixed = TRUE)
   expect_match(md, "tick 2", fixed = TRUE)
   expect_match(md, "the count is 2.", fixed = TRUE)
+})
+
+test_that("the bash example renders with Quarto", {
+  skip_if_no_shell("bash")
+  skip_if_no_quarto()
+  md <- render_example("bash")
+  expect_match(md, "HELLO FROM CONCH!", fixed = TRUE)
+  expect_match(md, "this shell is in /tmp.", fixed = TRUE)
+  expect_match(md, "3: apple fig", fixed = TRUE)
+  expect_match(md, "bash: line 2: no_such_command: command not found", fixed = TRUE)
+  expect_match(md, "still here: conch", fixed = TRUE)
+})
+
+test_that("when R exits, a bash session's background jobs end too", {
+  skip_if_no_shell("bash")
+  skip_on_cran()
+  skip_if_no_installed_conch()
+  script <- withr::local_tempfile(fileext = ".R")
+  writeLines(c(
+    "library(conch)",
+    'bash_run("sleep 300 & bgpid=$!", intern = TRUE)',
+    'cat("pid", bash_get("bgpid"))'
+  ), script)
+  out <- system2(file.path(R.home("bin"), "Rscript"), shQuote(script), stdout = TRUE)
+  bg <- sub(".*pid ", "", out[length(out)])
+  expect_match(bg, "^[0-9]+$")
+  local_fresh_sessions("bash")
+  running <- function() is.null(attr(bash_run(paste("kill -0", bg), intern = TRUE), "status"))
+  for (i in 1:20) if (!running()) break else Sys.sleep(0.1)
+  expect_false(running())
 })
 
 test_that("the Mathematica example renders with Quarto", {

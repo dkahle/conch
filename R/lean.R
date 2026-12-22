@@ -197,7 +197,7 @@ lean_project <- function(dir = getwd()) {
   opt <- getOption("conch.lean.project")
   if (isFALSE(opt)) return(NULL)
   if (!is.null(opt)) {
-    project <- normalizePath(path.expand(opt), mustWork = FALSE)
+    project <- normalizePath(path.expand(opt), winslash = "/", mustWork = FALSE)
     if (!is_lake_project(project)) {
       stop(
         "`options(conch.lean.project)` names ", opt,
@@ -207,7 +207,7 @@ lean_project <- function(dir = getwd()) {
     }
     return(project)
   }
-  dir <- normalizePath(dir, mustWork = FALSE)
+  dir <- normalizePath(dir, winslash = "/", mustWork = FALSE)
   repeat {
     if (is_lake_project(dir)) return(dir)
     up <- dirname(dir)
@@ -291,7 +291,7 @@ run_lean <- function(lines, session = "default", timeout = Inf, path = NULL,
   file <- tempfile("conch", fileext = ".lean")
   on.exit(unlink(file), add = TRUE)
   tok <- sub("[.]lean$", "", basename(file))
-  writeLines(enc2utf8(lines), file, useBytes = TRUE)
+  write_code(lines, file)
   width <- as.integer(opts$width %||% getOption("width", 80L))
   goals <- as.integer(isTRUE(opts$goals))
   p$write_input(paste0(paste(tok, width, goals, file, sep = "\t"), "\n"))

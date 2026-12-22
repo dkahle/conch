@@ -177,7 +177,7 @@ run_m2 <- function(lines, session = "default", timeout = Inf, path = NULL,
   file <- tempfile("conch", fileext = ".m2")
   on.exit(unlink(file), add = TRUE)
   tok <- sub("[.]m2$", "", basename(file))
-  writeLines(enc2utf8(lines), file, useBytes = TRUE)
+  write_code(lines, file)
   width <- as.integer(opts$width %||% getOption("width", 80L))
   # (in parentheses, so it's one statement, which an error stops)
   run <- sprintf(

@@ -19,6 +19,24 @@ sh_quote <- function(x) {
   paste0("'", gsub("'", "'\\''", x, fixed = TRUE), "'")
 }
 
+forward_slashes <- function(path) chartr("\\", "/", path)
+
+# tempfile(), as a path that shell code can use too: on Windows, tempfile()
+# puts backslashes in it.
+temp_path <- function(pattern, fileext = "") {
+  path <- tempfile(pattern, fileext = fileext)
+  if (is_windows()) forward_slashes(path) else path
+}
+
+# Write code to a file for a session to read. (Given a file's name,
+# writeLines() ends the lines with \r\n on Windows, and bash takes the \r as
+# part of the code.)
+write_code <- function(lines, path) {
+  con <- file(path, "wb")
+  on.exit(close(con), add = TRUE)
+  writeLines(enc2utf8(lines), con, useBytes = TRUE)
+}
+
 # Code as a vector of lines, whether it came as lines or as one string.
 as_lines <- function(code) {
   code <- paste(as.character(code), collapse = "\n")

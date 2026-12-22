@@ -7,6 +7,7 @@ local_lean <- function(env = parent.frame()) {
 # A stand-in for lean: a shell script, used for session "fake". It answers
 # `--version` as a Lean too old for conch would, and logs where it started.
 local_fake_lean <- function(script, env = parent.frame()) {
+  skip_on_os("windows") # which can't run a shell script as a program
   dir <- withr::local_tempdir(.local_envir = env)
   path <- file.path(dir, "lean")
   writeLines(c(
@@ -49,7 +50,7 @@ test_that("lean_in() finds bin/lean in a folder such as ~/.elan", {
 })
 
 test_that("the Lake project is the nearest folder up with a lakefile, unless the option says", {
-  dir <- normalizePath(withr::local_tempdir())
+  dir <- normalizePath(withr::local_tempdir(), winslash = "/")
   project <- file.path(dir, "proj")
   inner <- file.path(project, "docs", "deep")
   dir.create(inner, recursive = TRUE)

@@ -4,8 +4,8 @@
 # as one command. If the parser doesn't answer, the code runs as one piece.
 command_starts <- function(lines, shell = "zsh", path = NULL) {
   lines <- as_lines(lines)
-  file <- tempfile("conch-split")
-  writeLines(enc2utf8(lines), file, useBytes = TRUE)
+  file <- temp_path("conch-split")
+  write_code(lines, file)
   on.exit(unlink(file), add = TRUE)
   switch(shell,
     zsh = zsh_starts(length(lines), file, path),
@@ -35,14 +35,14 @@ zsh_starts <- function(n, file, path) {
 }
 
 # bash ignores -n when it's interactive, so the zsh trick won't do. Instead,
-# split.bash asks a non-interactive `bash -n` whether the code up to each line
-# forms whole commands.
+# split.bash has a non-interactive bash parse the code up to each line, to see
+# whether it forms whole commands.
 bash_starts <- function(n, file, path) {
   res <- tryCatch(
     processx::run(
       shell_path("bash", path),
       c(shell_args("bash"), system.file("split.bash", package = "conch"), file),
-      env = shell_env("bash"), error_on_status = FALSE, timeout = 10
+      env = shell_env("bash"), error_on_status = FALSE, timeout = 60
     ),
     error = function(e) NULL
   )

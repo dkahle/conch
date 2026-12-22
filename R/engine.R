@@ -23,6 +23,12 @@
 #'   only matters for the chunk that starts a session. The options
 #'   `conch.zsh` and `conch.bash` set the default.
 #'
+#' On Windows, `bash` chunks run in the bash that comes with Git for Windows,
+#' or else in one on the `PATH` (but not WSL's, which conch can't use) or in
+#' Rtools's. Give `engine.path` or `conch.bash` the path of another `bash.exe`,
+#' or of the folder it's installed in. `zsh` chunks need a zsh on the `PATH`,
+#' and haven't been tested there.
+#'
 #' A cached chunk (`cache: true`) shows its saved output, but conch runs its
 #' code again (discarding the output) so later chunks still see its effects.
 #'
