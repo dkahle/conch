@@ -125,7 +125,9 @@ exe <- function(name) if (is_windows()) paste0(name, ".exe") else name
 # programs that a shell starts don't pass on where it can see it. But they're
 # all in the shell's process group, which another shell can kill. windows.sh
 # writes the group's number to a file, which get_session() notes here with
-# the shell.
+# the shell. A program that's only just starting can miss the signal, and the
+# group can look empty meanwhile, so the other shell repeats it until it has
+# found nothing five times in a row, for a few seconds at most.
 kill_group <- function(shell, session) {
   group <- the$groups[[shell]][[session]]
   if (is.null(group)) return(invisible())
@@ -133,9 +135,15 @@ kill_group <- function(shell, session) {
   id <- if (file.exists(group$file)) readLines(group$file, warn = FALSE)
   unlink(group$file)
   if (length(id) != 1 || !grepl("^[0-9]+$", id)) return(invisible())
+  code <- sprintf(paste(
+    "i=0 none=0; while (( none < 5 && i++ < 30 )); do",
+    "if kill -KILL -- -%s 2>/dev/null; then none=0; else (( ++none )); fi;",
+    "/bin/sleep 0.1; done"
+  ), id)
+  # (a busy Windows can take a while to start the shell)
   try(silent = TRUE, processx::run(
-    group$program, c(shell_args(shell), "-c", paste0("kill -KILL -- -", id)),
-    env = shell_env(shell), error_on_status = FALSE, timeout = 10
+    group$program, c(shell_args(shell), "-c", code),
+    env = shell_env(shell), error_on_status = FALSE, timeout = 60
   ))
   invisible()
 }

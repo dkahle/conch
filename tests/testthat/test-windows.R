@@ -121,6 +121,14 @@ for (shell in names(shells)) local({
     expect_false(file.exists(group$file))
     sh$restart()
     expect_equal(sh$run("echo again", intern = TRUE), "again")
+
+    # and jobs that are only just starting
+    sh$run("pids=; for i in {1..8}; do sleep 60 & pids=\"$pids $!\"; done", intern = TRUE)
+    check <- paste0("for p in", sh$get("pids"), "; do kill -0 $p 2>/dev/null && echo $p; done; true")
+    kill_group(shell, "default")
+    left <- function() sh$run(check, session = "other", intern = TRUE)
+    for (i in 1:20) if (!length(left())) break else Sys.sleep(0.1)
+    expect_length(left(), 0)
   })
 
   test_that(paste("on Windows,", shell, "finds its own programs and the user's folder"), {
