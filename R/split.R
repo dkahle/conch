@@ -24,7 +24,7 @@ zsh_starts <- function(n, file, path) {
       "-f", "-i", "-n", "-o", "interactive_comments",
       "+o", "bang_hist", "+o", "prompt_percent", "+o", "prompt_sp",
       "+o", "prompt_cr", "+o", "monitor", "+o", "zle"
-    ), stdin = file, error_on_status = FALSE, timeout = 10),
+    ), stdin = file, env = shell_env("zsh"), error_on_status = FALSE, timeout = 60),
     error = function(e) NULL
   )
   if (is.null(res)) return()

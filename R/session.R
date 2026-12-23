@@ -19,11 +19,20 @@ get_session <- function(shell, session = "default", path = NULL, timeout = Inf) 
   if (shell == "matlab") return(start_matlab(session, path, timeout))
   if (shell == "lean") return(start_lean(session, path, timeout))
   program <- shell_path(shell, path)
-  if (shell == "bash" && is_windows()) {
-    the$bash_groups[[session]] <- list(bash = program, file = temp_path("conch-group"))
+  if (shell %in% c("zsh", "bash") && is_windows()) {
+    the$groups[[shell]][[session]] <- list(program = program, file = temp_path("conch-group"))
+  }
+  command <- c(program, shell_args(shell))
+  env <- shell_env(shell)
+  if (shell == "macaulay2") {
+    the$m2_programs[[session]] <- program
+    if (in_wsl(program)) {
+      command <- wsl_command(program, shell_args(shell))
+      env <- wsl_env()
+    }
   }
   p <- processx::process$new(
-    program, shell_args(shell), env = shell_env(shell),
+    command[1], command[-1], env = env,
     stdin = "|", stdout = "|", stderr = "2>&1",
     wd = getwd(), cleanup = TRUE, cleanup_tree = TRUE
   )
@@ -36,7 +45,7 @@ forget_session <- function(shell, session) {
   p <- sessions[[shell]][[session]]
   if (is.null(p)) return(invisible())
   # the whole tree, so a hung command or a background job goes too
-  if (shell == "bash") kill_bash_group(session)
+  if (shell %in% c("zsh", "bash")) kill_group(shell, session)
   try(p$kill_tree(), silent = TRUE)
   p$kill()
   rm(list = session, envir = sessions[[shell]])

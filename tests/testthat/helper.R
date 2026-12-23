@@ -1,7 +1,8 @@
 skip_if_no_shell <- function(shell) {
-  # (on Windows, the bash on the PATH may be WSL's, which conch can't use)
-  found <- if (shell == "bash" && is_windows()) {
-    tryCatch(nzchar(windows_bash()), error = function(e) FALSE)
+  # (on Windows, conch looks beyond the PATH, whose bash may be WSL's, which it
+  # can't use)
+  found <- if (is_windows()) {
+    tryCatch(nzchar(shell_path(shell)), error = function(e) FALSE)
   } else {
     nzchar(Sys.which(shell))
   }

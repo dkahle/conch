@@ -25,7 +25,8 @@ follows its code, the way M2 shows it.
 
 [Macaulay2](https://macaulay2.com/Downloads/) is free. On a Mac, install it
 with Homebrew (`brew install macaulay2/tap/M2`); on Debian or Ubuntu, `sudo
-apt install macaulay2`. Then load conch in an R chunk at the top of the
+apt install macaulay2`. There's no Windows version: see [On
+Windows](#on-windows). Then load conch in an R chunk at the top of the
 document, which `include: false` can hide:
 
 ```r
@@ -178,6 +179,21 @@ or the folder it's installed in). Otherwise it looks for `M2` on the `PATH`,
 then where Homebrew puts it, then in `/usr/bin`, then in Macaulay2's own Mac
 installs (`/Applications/Macaulay2-1.21`, say), newest first. A chunk's
 `engine.path` does the same for the chunk that starts a session.
+
+## On Windows
+
+Macaulay2 runs on Windows in WSL, the Windows Subsystem for Linux. [Install
+WSL](https://learn.microsoft.com/windows/wsl/install) with a Linux such as
+Ubuntu, and Macaulay2 [in that](https://github.com/Macaulay2/M2/wiki). conch,
+R and Quarto stay on Windows: conch finds the `M2` in your default Linux and
+runs it there. For another one, name it as Windows does:
+
+```r
+options(conch.macaulay2 = "//wsl.localhost/Ubuntu/usr/bin/M2")
+```
+
+The code runs in the document's folder, so relative paths work as usual, but
+Linux has its own names for full ones: `C:/Users/you` is `/mnt/c/Users/you`.
 
 ## Chunk options
 

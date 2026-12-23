@@ -48,9 +48,16 @@ value. An error stops the code there.
 M2 is found from \code{options(conch.macaulay2 = )} (the M2 program, or the
 directory it's installed in), then \code{M2} on the \code{PATH}, then the usual
 install locations: Homebrew's, \verb{/usr/bin}, and Macaulay2's own Mac
-installs (\verb{/Applications/Macaulay2-1.21}), newest first. It starts with
-\code{-q}, so it skips your \code{init.m2} and the packages installed in your home
-directory, and a document renders the same on any machine.
+installs (\verb{/Applications/Macaulay2-1.21}), newest first.
+It starts with \code{-q}, so it skips your \code{init.m2} and the packages installed
+in your home directory, and a document renders the same on any machine.
+
+Macaulay2 has no Windows version, so on Windows, conch runs the \code{M2} that's
+installed in WSL, the Windows Subsystem for Linux, in your default
+distribution. To use another, name it as Windows does, as in
+\code{options(conch.macaulay2 = "//wsl.localhost/Ubuntu/usr/bin/M2")}. The
+code still runs in R's working directory, but Linux has its own names for
+full paths: \verb{C:/Users/you} is \verb{/mnt/c/Users/you}.
 }
 \examples{
 \dontrun{
