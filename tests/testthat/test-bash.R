@@ -111,6 +111,15 @@ test_that("bash code that redirects stdout can't hang the session", {
   expect_equal(bash_run(c("exec >&5", "echo back"), intern = TRUE), "back")
 })
 
+test_that("UTF-8 survives the round trip through bash", {
+  local_fresh_sessions("bash")
+  expect_equal(bash_run("echo 'héllo ✓'", intern = TRUE), "héllo ✓")
+  bash_set(x = "naïve ✓")
+  expect_equal(bash_get("x"), "naïve ✓")
+  out <- knit_text("```{bash}\necho \"$x\" 'α ≤ β'\n```")
+  expect_match(out, "## naïve ✓ α ≤ β", fixed = TRUE)
+})
+
 test_that("command_starts() splits bash code with bash's own parser", {
   skip_if_no_shell("bash")
   code <- c(

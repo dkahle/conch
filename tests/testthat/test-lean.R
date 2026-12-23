@@ -37,7 +37,7 @@ test_that("lean4 is another name for the lean engine", {
 })
 
 test_that("lean_in() finds bin/lean in a folder such as ~/.elan", {
-  dir <- withr::local_tempdir()
+  dir <- normalizePath(withr::local_tempdir(), winslash = "/")
   dir.create(file.path(dir, "bin"))
   file.create(file.path(dir, "bin", "lean"))
   expect_equal(lean_in(dir), file.path(dir, "bin", "lean"))
