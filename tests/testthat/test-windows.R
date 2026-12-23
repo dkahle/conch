@@ -99,3 +99,26 @@ test_that("on Windows, bash finds its own programs and the user's folder", {
   bash_run(paste("echo hello >", sh_quote(file)))
   expect_equal(readLines(file), "hello")
 })
+
+test_that("on Windows, Git's bash finds the git it comes with, as Git Bash does", {
+  skip_on_os(c("mac", "linux", "solaris"))
+  local_fresh_sessions("bash")
+  root <- dirname(dirname(dirname(shell_path("bash"))))
+  skip_if(!file.exists(file.path(root, "cmd", "git.exe")), "this isn't Git's bash")
+  withr::local_envvar(MSYSTEM = NA)
+  # (in mingw64 or ucrt64, say, not the wrapper in cmd that's on Windows's PATH)
+  git <- bash_run("type -P git", intern = TRUE)
+  expect_match(git, "^/[a-z0-9]+/bin/git$")
+  expect_equal(bash_run("echo $MSYSTEM", intern = TRUE), toupper(strsplit(git, "/")[[1]][2]))
+})
+
+test_that("on Windows, bash works in characters, not bytes, unless a locale is set", {
+  skip_on_os(c("mac", "linux", "solaris"))
+  local_fresh_sessions("bash")
+  withr::local_envvar(LC_ALL = NA, LC_CTYPE = NA, LANG = NA)
+  expect_equal(bash_run("x='héllo ✓'; echo ${#x} ${x:1:1}", intern = TRUE), "7 é")
+  expect_equal(bash_run("echo 'héllo' | grep -c '^h.llo$'", intern = TRUE), "1")
+  withr::local_envvar(LANG = "en_US.UTF-8")
+  bash_restart()
+  expect_equal(bash_run("echo $LANG", intern = TRUE), "en_US.UTF-8")
+})

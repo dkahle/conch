@@ -5,12 +5,16 @@
 
 # On Windows, put bash's own programs first on the PATH, as Git Bash does. R's
 # PATH may not have them, or have Windows's own `find` and `sort` before them.
-# Git for Windows keeps git and curl in another folder, and MSYSTEM says which
-# to the programs that ask.
+# Git for Windows keeps git and curl in another folder (ucrt64, or mingw64 in
+# older versions), and MSYSTEM says which to the programs that ask.
+#
+# Windows doesn't set a locale either, and without one bash and its programs
+# take each byte of UTF-8 text as a character. Git Bash uses the user's
+# language; C.UTF-8 makes a document sort and print the same on any machine.
 case $OSTYPE in
   msys* | cygwin*)
     PATH=/usr/bin:$PATH
-    for __conch_d in mingw64 clangarm64 mingw32; do
+    for __conch_d in ucrt64 mingw64 clangarm64 mingw32; do
       if [[ -x /$__conch_d/bin/git.exe ]]; then
         PATH=/$__conch_d/bin:$PATH
         export MSYSTEM="${MSYSTEM:-${__conch_d^^}}"
@@ -18,6 +22,7 @@ case $OSTYPE in
       fi
     done
     unset __conch_d
+    if [[ -z ${LC_ALL:-${LC_CTYPE:-$LANG}} ]]; then export LANG=C.UTF-8; fi
     ;;
 esac
 
