@@ -65,6 +65,13 @@ installs (`/Applications/Macaulay2-1.21`), newest first. It starts with
 `-q`, so it skips your `init.m2` and the packages installed in your home
 directory, and a document renders the same on any machine.
 
+Macaulay2 has no Windows version, so on Windows, conch runs the `M2`
+that's installed in WSL, the Windows Subsystem for Linux, in your
+default distribution. To use another, name it as Windows does, as in
+`options(conch.macaulay2 = "//wsl.localhost/Ubuntu/usr/bin/M2")`. The
+code still runs in R's working directory, but Linux has its own names
+for full paths: `C:/Users/you` is `/mnt/c/Users/you`.
+
 ## Examples
 
 ``` r

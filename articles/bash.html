@@ -83,8 +83,10 @@ own; see <code><a href="../articles/zsh.html">vignette("zsh", package = "conch")
 <div class="section level2">
 <h2 id="setting-up">Setting up<a class="anchor" aria-label="anchor" href="#setting-up"></a>
 </h2>
-<p>bash comes with macOS and Linux. Load conch in an R chunk at the top
-of the document, which <code>include: false</code> can hide:</p>
+<p>bash comes with macOS and Linux; on Windows, conch uses the one that
+comes with Git for Windows (see <a href="#on-windows">On Windows</a>).
+Load conch in an R chunk at the top of the document, which
+<code>include: false</code> can hide:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.kahle.io/conch/">conch</a></span><span class="op">)</span></span></code></pre></div>
 <p>From there on, every <code>bash</code> chunk runs in one shared
@@ -225,6 +227,31 @@ one there. To use a newer bash, such as Homebrew’s, point a chunk’s
 chunk. Only the chunk that starts a session uses it.</p>
 </div>
 <div class="section level2">
+<h2 id="on-windows">On Windows<a class="anchor" aria-label="anchor" href="#on-windows"></a>
+</h2>
+<p>Windows has no bash of its own, but <a href="https://gitforwindows.org" class="external-link">Git for Windows</a> comes with one, and
+so does Rtools. conch looks for Git’s first, then for a bash on the
+<code>PATH</code>, then for Rtools’s. If yours is somewhere else, name
+it, or its install folder, with <code>engine.path</code> or
+<code>options(conch.bash = "D:/Git")</code>. The bash of WSL, the
+Windows Subsystem for Linux, won’t do: it runs in a virtual machine,
+where Windows’s files have other names.</p>
+<p>As in Git Bash, bash’s own programs come first on the
+<code>PATH</code>, so <code>find</code> and <code>sort</code> are the
+Unix ones, and <code>~</code> is your user folder,
+<code>C:\Users\you</code>. (R’s own <code>~</code> is your Documents
+folder.) Paths work both ways, as <code>/c/Users/you</code> or
+<code>C:/Users/you</code>; use forward slashes, since a backslash quotes
+the character after it. A path that a bash chunk hands to R has to be of
+the second kind, which <code>cygpath -m</code> gives:
+<code>cygpath -m "$PWD"</code>.</p>
+<p>Windows sets no <code>LANG</code>, so conch sets it to
+<code>C.UTF-8</code> in the bash it starts, unless you’ve set one.
+<code>${#x}</code> then counts characters, not bytes, and
+<code>sort</code> puts capitals before small letters, on any
+machine.</p>
+</div>
+<div class="section level2">
 <h2 id="chunk-options">Chunk options<a class="anchor" aria-label="anchor" href="#chunk-options"></a>
 </h2>
 <p>Along with knitr’s usual ones (<code>eval</code>, <code>echo</code>,
@@ -250,15 +277,16 @@ status stops the render unless <code>error: true</code>.</li>
 </h2>
 <p>Each session is a bash process that conch holds open. For each chunk,
 conch first asks bash’s own parser where each command starts, without
-running anything. bash ignores <code>-n</code> when it’s interactive, so
-conch asks <code>bash -n</code> whether the code up to each line forms
-whole commands. conch writes the code to a temporary file with a marker
-line between commands, has the session <code>source</code> that file
-with stdin from <code>/dev/null</code>, and splits the output at the
-markers. The markers pass <code>$?</code> and <code>$_</code> through
-untouched. Because the code is sourced rather than piped into the shell,
-a command that reads stdin can’t swallow the code after it, and a syntax
-error can’t leave the shell waiting for more input.</p>
+running anything. An interactive bash can’t be told only to parse, so
+conch has one that isn’t interactive parse the code up to each line, to
+see whether it forms whole commands. conch writes the code to a
+temporary file with a marker line between commands, has the session
+<code>source</code> that file with stdin from <code>/dev/null</code>,
+and splits the output at the markers. The markers pass <code>$?</code>
+and <code>$_</code> through untouched. Because the code is sourced
+rather than piped into the shell, a command that reads stdin can’t
+swallow the code after it, and a syntax error can’t leave the shell
+waiting for more input.</p>
 </div>
 <div class="section level2">
 <h2 id="things-to-know">Things to know<a class="anchor" aria-label="anchor" href="#things-to-know"></a>

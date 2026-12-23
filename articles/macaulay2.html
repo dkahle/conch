@@ -83,9 +83,9 @@ it.</p>
 <p><a href="https://macaulay2.com/Downloads/" class="external-link">Macaulay2</a> is free. On
 a Mac, install it with Homebrew
 (<code>brew install macaulay2/tap/M2</code>); on Debian or Ubuntu,
-<code>sudo apt install macaulay2</code>. Then load conch in an R chunk
-at the top of the document, which <code>include: false</code> can
-hide:</p>
+<code>sudo apt install macaulay2</code>. There’s no Windows version: see
+<a href="#on-windows">On Windows</a>. Then load conch in an R chunk at
+the top of the document, which <code>include: false</code> can hide:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.kahle.io/conch/">conch</a></span><span class="op">)</span></span></code></pre></div>
 <p>From there on, every <code>macaulay2</code> chunk runs in one shared
@@ -210,6 +210,19 @@ chunk’s <code>engine.path</code> does the same for the chunk that starts
 a session.</p>
 </div>
 <div class="section level2">
+<h2 id="on-windows">On Windows<a class="anchor" aria-label="anchor" href="#on-windows"></a>
+</h2>
+<p>Macaulay2 runs on Windows in WSL, the Windows Subsystem for Linux. <a href="https://learn.microsoft.com/windows/wsl/install" class="external-link">Install WSL</a>
+with a Linux such as Ubuntu, and Macaulay2 <a href="https://github.com/Macaulay2/M2/wiki" class="external-link">in that</a>. conch, R and
+Quarto stay on Windows: conch finds the <code>M2</code> in your default
+Linux and runs it there. For another one, name it as Windows does:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>conch.macaulay2 <span class="op">=</span> <span class="st">"//wsl.localhost/Ubuntu/usr/bin/M2"</span><span class="op">)</span></span></code></pre></div>
+<p>The code runs in the document’s folder, so relative paths work as
+usual, but Linux has its own names for full ones:
+<code>C:/Users/you</code> is <code>/mnt/c/Users/you</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="chunk-options">Chunk options<a class="anchor" aria-label="anchor" href="#chunk-options"></a>
 </h2>
 <p>Along with knitr’s usual ones (<code>eval</code>, <code>echo</code>,
@@ -241,14 +254,14 @@ colors unless you give it one. conch comes with one, made from M2’s own
 lists of its keywords, types, functions and constants, and
 <code><a href="../reference/macaulay2_syntax.html">macaulay2_syntax()</a></code> gives its path. In R Markdown, pass it
 to pandoc in the output format’s options, as this vignette does:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">output</span><span class="kw">:</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="at">  </span><span class="fu">html_document</span><span class="kw">:</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="at">    </span><span class="fu">pandoc_args</span><span class="kw">:</span><span class="at"> !expr c("--syntax-definition", conch::macaulay2_syntax())</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">output</span><span class="kw">:</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="at">  </span><span class="fu">html_document</span><span class="kw">:</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="at">    </span><span class="fu">pandoc_args</span><span class="kw">:</span><span class="at"> !expr c("--syntax-definition", conch::macaulay2_syntax())</span></span></code></pre></div>
 <p>Quarto’s options can’t run R, so copy the file next to the document
 once, with <code>file.copy(conch::macaulay2_syntax(), ".")</code>, and
 name it there:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">syntax-definitions</span><span class="kw">:</span></span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> macaulay2.xml</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">syntax-definitions</span><span class="kw">:</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> macaulay2.xml</span></span></code></pre></div>
 <p>The output conch puts in a chunk starts with <code>--</code>, so it’s
 colored as a comment.</p>
 </div>

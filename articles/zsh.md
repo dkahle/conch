@@ -9,8 +9,17 @@ are there for the chunks after it.
 ## Setting up
 
 zsh comes with macOS; on Linux, install it with your package manager
-(`sudo apt install zsh`). Then load conch in an R chunk at the top of
-the document, which `include: false` can hide:
+(`sudo apt install zsh`). On Windows, install
+[MSYS2](https://www.msys2.org) and run `pacman -S zsh` in its terminal.
+conch looks for zsh on the `PATH` and then in `C:\msys64`; if yours is
+somewhere else, name it, or its install folder, with `engine.path` or
+`options(conch.zsh = "D:/msys64")`. The `PATH`, `~`, paths and `LANG`
+there are as
+[`vignette("bash", package = "conch")`](https://www.kahle.io/conch/articles/bash.md)
+says for bash.
+
+Then load conch in an R chunk at the top of the document, which
+`include: false` can hide:
 
 ``` r
 

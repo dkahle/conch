@@ -82,8 +82,16 @@ directory that one chunk sets up are there for the chunks after it.</p>
 <h2 id="setting-up">Setting up<a class="anchor" aria-label="anchor" href="#setting-up"></a>
 </h2>
 <p>zsh comes with macOS; on Linux, install it with your package manager
-(<code>sudo apt install zsh</code>). Then load conch in an R chunk at
-the top of the document, which <code>include: false</code> can hide:</p>
+(<code>sudo apt install zsh</code>). On Windows, install <a href="https://www.msys2.org" class="external-link">MSYS2</a> and run
+<code>pacman -S zsh</code> in its terminal. conch looks for zsh on the
+<code>PATH</code> and then in <code>C:\msys64</code>; if yours is
+somewhere else, name it, or its install folder, with
+<code>engine.path</code> or
+<code>options(conch.zsh = "D:/msys64")</code>. The <code>PATH</code>,
+<code>~</code>, paths and <code>LANG</code> there are as
+<code><a href="../articles/bash.html">vignette("bash", package = "conch")</a></code> says for bash.</p>
+<p>Then load conch in an R chunk at the top of the document, which
+<code>include: false</code> can hide:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.kahle.io/conch/">conch</a></span><span class="op">)</span></span></code></pre></div>
 <p>From there on, every <code>zsh</code> chunk runs in one shared shell.

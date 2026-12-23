@@ -115,9 +115,15 @@ status isn't 0.</p>
     <p>M2 is found from <code>options(conch.macaulay2 = )</code> (the M2 program, or the
 directory it's installed in), then <code>M2</code> on the <code>PATH</code>, then the usual
 install locations: Homebrew's, <code>/usr/bin</code>, and Macaulay2's own Mac
-installs (<code>/Applications/Macaulay2-1.21</code>), newest first. It starts with
-<code>-q</code>, so it skips your <code>init.m2</code> and the packages installed in your home
-directory, and a document renders the same on any machine.</p>
+installs (<code>/Applications/Macaulay2-1.21</code>), newest first.
+It starts with <code>-q</code>, so it skips your <code>init.m2</code> and the packages installed
+in your home directory, and a document renders the same on any machine.</p>
+<p>Macaulay2 has no Windows version, so on Windows, conch runs the <code>M2</code> that's
+installed in WSL, the Windows Subsystem for Linux, in your default
+distribution. To use another, name it as Windows does, as in
+<code>options(conch.macaulay2 = "//wsl.localhost/Ubuntu/usr/bin/M2")</code>. The
+code still runs in R's working directory, but Linux has its own names for
+full paths: <code>C:/Users/you</code> is <code>/mnt/c/Users/you</code>.</p>
     </div>
 
     <div class="section level2">

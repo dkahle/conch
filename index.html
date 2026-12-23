@@ -73,7 +73,7 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>conch runs on macOS and Linux. Install the development version from GitHub with:</p>
+<p>conch runs on macOS and Linux, and on Windows for <code>zsh</code>, <code>bash</code>, <code>macaulay2</code> and <code>lean</code> chunks so far. Install the development version from GitHub with:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"dkahle/conch"</span><span class="op">)</span></span></code></pre></div>
@@ -138,13 +138,14 @@
 <tr>
 <td><code>zsh</code></td>
 <td>one zsh</td>
-<td>zsh, which macOS includes</td>
+<td>zsh, which macOS includes; on Windows, the one from <a href="https://www.msys2.org" class="external-link">MSYS2</a>
+</td>
 <td><a href="https://www.kahle.io/conch/articles/zsh.html">zsh</a></td>
 </tr>
 <tr>
 <td><code>bash</code></td>
 <td>one bash</td>
-<td>bash</td>
+<td>bash; on Windows, the one that <a href="https://gitforwindows.org" class="external-link">Git for Windows</a> or Rtools comes with</td>
 <td><a href="https://www.kahle.io/conch/articles/bash.html">bash</a></td>
 </tr>
 <tr>
@@ -162,7 +163,7 @@
 </td>
 <td>one M2</td>
 <td>
-<a href="https://macaulay2.com/Downloads/" class="external-link">Macaulay2</a>, which is free</td>
+<a href="https://macaulay2.com/Downloads/" class="external-link">Macaulay2</a>, which is free; on Windows, in WSL</td>
 <td><a href="https://www.kahle.io/conch/articles/macaulay2.html">Macaulay2</a></td>
 </tr>
 <tr>
@@ -313,7 +314,7 @@
 </tr>
 </tbody>
 </table>
-<p>Each does something conch doesn’t: quarto-term runs on Windows, drives any shell or REPL and shows a real terminal; a Jupyter kernel also works in notebooks; and Verso’s Lean documents link every name, as Lean’s own manuals do.</p>
+<p>Each does something conch doesn’t: quarto-term drives any shell or REPL, on Windows too, and shows a real terminal; a Jupyter kernel also works in notebooks; and Verso’s Lean documents link every name, as Lean’s own manuals do.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

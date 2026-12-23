@@ -88,7 +88,13 @@ stops the render unless <code>error</code> is <code>TRUE</code>.</p></li>
 <li><p><code>engine.path</code>: the shell to start, e.g. <code>/opt/homebrew/bin/bash</code>. It
 only matters for the chunk that starts a session. The options
 <code>conch.zsh</code> and <code>conch.bash</code> set the default.</p></li>
-</ul><p>A cached chunk (<code>cache: true</code>) shows its saved output, but conch runs its
+</ul><p>On Windows, <code>bash</code> chunks run in the bash that comes with Git for Windows,
+or else in one on the <code>PATH</code> (but not WSL's, which conch can't use) or in
+Rtools's. Give <code>engine.path</code> or <code>conch.bash</code> the path of another <code>bash.exe</code>,
+or of the folder it's installed in. <code>zsh</code> chunks run in the zsh on the
+<code>PATH</code>, or else in MSYS2's (<code>pacman -S zsh</code> installs it), and <code>conch.zsh</code>
+names another in the same way.</p>
+<p>A cached chunk (<code>cache: true</code>) shows its saved output, but conch runs its
 code again (discarding the output) so later chunks still see its effects.</p>
     </div>
 
