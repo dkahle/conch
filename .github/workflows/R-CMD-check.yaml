@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # (on Windows only bash runs, the one from Git for Windows)
+        # (Macaulay2 runs only on Linux; on Windows, it would need WSL)
         config:
           - {os: macos-latest,   r: 'release'}
           - {os: windows-latest, r: 'release'}
@@ -39,12 +39,21 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh macaulay2
 
+      # (the image has MSYS2, in C:\msys64, where conch looks for zsh)
+      - name: Install zsh in MSYS2
+        if: runner.os == 'Windows'
+        run: C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --noconfirm --needed zsh && zsh --version"
+
       - name: Install Lean
-        if: runner.os != 'Windows'
+        # (on Windows, this is Git's bash, and conch finds Lean in ~/.elan)
+        shell: bash
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
             sh -s -- -y --default-toolchain stable
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          if [[ $RUNNER_OS != Windows ]]; then
+            echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          fi
 
       - uses: r-lib/actions/setup-pandoc@v2
 
