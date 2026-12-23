@@ -20,8 +20,9 @@ own; see `vignette("zsh", package = "conch")`.)
 
 ## Setting up
 
-bash comes with macOS and Linux. Load conch in an R chunk at the top of the
-document, which `include: false` can hide:
+bash comes with macOS and Linux; on Windows, conch uses the one that comes
+with Git for Windows (see [On Windows](#on-windows)). Load conch in an R
+chunk at the top of the document, which `include: false` can hide:
 
 ```r
 library(conch)
@@ -206,6 +207,27 @@ such as Homebrew's, point a chunk's `engine.path` at it, or set it for every
 chunk with `options(conch.bash = "/opt/homebrew/bin/bash")` in the setup
 chunk. Only the chunk that starts a session uses it.
 
+## On Windows
+
+Windows has no bash of its own, but [Git for
+Windows](https://gitforwindows.org) comes with one, and so does Rtools.
+conch looks for Git's first, then for a bash on the `PATH`, then for
+Rtools's. If yours is somewhere else, name it, or its install folder, with
+`engine.path` or `options(conch.bash = "D:/Git")`. The bash of WSL, the
+Windows Subsystem for Linux, won't do: it runs in a virtual machine, where
+Windows's files have other names.
+
+As in Git Bash, bash's own programs come first on the `PATH`, so `find` and
+`sort` are the Unix ones, and `~` is your user folder, `C:\Users\you`. (R's
+own `~` is your Documents folder.) Paths work both ways, as `/c/Users/you`
+or `C:/Users/you`; use forward slashes, since a backslash quotes the
+character after it. A path that a bash chunk hands to R has to be of the
+second kind, which `cygpath -m` gives: `cygpath -m "$PWD"`.
+
+Windows sets no `LANG`, so conch sets it to `C.UTF-8` in the bash it starts,
+unless you've set one. `${#x}` then counts characters, not bytes, and `sort`
+puts capitals before small letters, on any machine.
+
 ## Chunk options
 
 Along with knitr's usual ones (`eval`, `echo`, `include`, `collapse`,
@@ -224,9 +246,9 @@ Along with knitr's usual ones (`eval`, `echo`, `include`, `collapse`,
 
 Each session is a bash process that conch holds open. For each chunk, conch
 first asks bash's own parser where each command starts, without running
-anything. bash ignores `-n` when it's interactive, so conch asks
-`bash -n` whether the code up to each line forms whole commands. conch
-writes the code to a temporary file with a marker line between commands, has
+anything. An interactive bash can't be told only to parse, so conch has one
+that isn't interactive parse the code up to each line, to see whether it
+forms whole commands. conch writes the code to a temporary file with a marker line between commands, has
 the session `source` that file with stdin from `/dev/null`, and splits the
 output at the markers. The markers pass `$?` and `$_` through untouched.
 Because the code is sourced rather than piped into the shell, a command that

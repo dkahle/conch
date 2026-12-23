@@ -18,9 +18,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # conch is Unix-only (OS_type: unix), so there's no Windows job
+        # (on Windows only bash runs, the one from Git for Windows)
         config:
           - {os: macos-latest,   r: 'release'}
+          - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,   r: 'release'}
           - {os: ubuntu-latest,   r: 'oldrel-1'}
@@ -39,6 +40,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh macaulay2
 
       - name: Install Lean
+        if: runner.os != 'Windows'
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
             sh -s -- -y --default-toolchain stable

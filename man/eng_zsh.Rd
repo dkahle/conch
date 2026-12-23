@@ -41,6 +41,13 @@ only matters for the chunk that starts a session. The options
 \code{conch.zsh} and \code{conch.bash} set the default.
 }
 
+On Windows, \code{bash} chunks run in the bash that comes with Git for Windows,
+or else in one on the \code{PATH} (but not WSL's, which conch can't use) or in
+Rtools's. Give \code{engine.path} or \code{conch.bash} the path of another \code{bash.exe},
+or of the folder it's installed in. \code{zsh} chunks run in the zsh on the
+\code{PATH}, or else in MSYS2's (\verb{pacman -S zsh} installs it), and \code{conch.zsh}
+names another in the same way.
+
 A cached chunk (\code{cache: true}) shows its saved output, but conch runs its
 code again (discarding the output) so later chunks still see its effects.
 }

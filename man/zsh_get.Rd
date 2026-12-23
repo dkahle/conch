@@ -30,7 +30,7 @@ zsh_get("fruits")
 zsh_get("n")
 zsh_restart()
 \dontshow{\}) # examplesIf}
-\dontshow{if (nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
+\dontshow{if (.Platform$OS.type == "unix" && nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
 bash_run("fruits=(apple fig); declare -i n=3")
 bash_get("fruits")
 bash_get("n")

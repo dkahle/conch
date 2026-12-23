@@ -19,9 +19,16 @@
 #' M2 is found from `options(conch.macaulay2 = )` (the M2 program, or the
 #' directory it's installed in), then `M2` on the `PATH`, then the usual
 #' install locations: Homebrew's, `/usr/bin`, and Macaulay2's own Mac
-#' installs (`/Applications/Macaulay2-1.21`), newest first. It starts with
-#' `-q`, so it skips your `init.m2` and the packages installed in your home
-#' directory, and a document renders the same on any machine.
+#' installs (`/Applications/Macaulay2-1.21`), newest first.
+#' It starts with `-q`, so it skips your `init.m2` and the packages installed
+#' in your home directory, and a document renders the same on any machine.
+#'
+#' Macaulay2 has no Windows version, so on Windows, conch runs the `M2` that's
+#' installed in WSL, the Windows Subsystem for Linux, in your default
+#' distribution. To use another, name it as Windows does, as in
+#' `options(conch.macaulay2 = "//wsl.localhost/Ubuntu/usr/bin/M2")`. The
+#' code still runs in R's working directory, but Linux has its own names for
+#' full paths: `C:/Users/you` is `/mnt/c/Users/you`.
 #'
 #' @param code Macaulay2 code, as a string or a character vector of lines.
 #' @param form How results print: `"standard"` (as at M2's prompt), `"net"`
@@ -127,13 +134,22 @@ m2_path <- function() {
     mac_m2s()
   )
   found <- Filter(nzchar, vapply(candidates, m2_in, "", USE.NAMES = FALSE))
+  if (!length(found) && is_windows()) found <- Filter(nzchar, wsl_which("M2"))
   if (!length(found)) {
     stop(
-      "can't find Macaulay2; set `options(conch.macaulay2 = )` to the path of M2",
+      "can't find Macaulay2; ",
+      if (is_windows()) "install it in WSL, the Windows Subsystem for Linux, or ",
+      "set `options(conch.macaulay2 = )` to the path of M2",
       call. = FALSE
     )
   }
   found[1]
+}
+
+# What a session's M2 calls a file: its path, or in WSL, Linux's name for it.
+m2_sees <- function(path, session) {
+  program <- the$m2_programs[[session]]
+  if (!is.null(program) && in_wsl(program)) wsl_path(path, program) else path
 }
 
 # The M2 a path names: the path itself, or bin/M2 in an install directory.
@@ -177,12 +193,12 @@ run_m2 <- function(lines, session = "default", timeout = Inf, path = NULL,
   file <- tempfile("conch", fileext = ".m2")
   on.exit(unlink(file), add = TRUE)
   tok <- sub("[.]m2$", "", basename(file))
-  writeLines(enc2utf8(lines), file, useBytes = TRUE)
+  write_code(lines, file)
   width <- as.integer(opts$width %||% getOption("width", 80L))
   # (in parentheses, so it's one statement, which an error stops)
   run <- sprintf(
     "(conch'start(%s, %s, %d); input %s; conch'done());",
-    m2_quote(tok), m2_quote(opts$form), width, m2_quote(file)
+    m2_quote(tok), m2_quote(opts$form), width, m2_quote(m2_sees(file, session))
   )
   # (if init.m2 didn't load, the end line still ends the run, with status 4)
   end <- sprintf(

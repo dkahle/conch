@@ -73,6 +73,21 @@ test_that("a timeout kills the bash session", {
   expect_equal(bash_run("echo ${marker:-fresh}", intern = TRUE), "fresh")
 })
 
+test_that("a timeout also kills what the bash session started", {
+  local_fresh_sessions("bash")
+  bash_run("sleep 60 & bgpid=$!", intern = TRUE)
+  bg <- bash_get("bgpid")
+  # (asked of another bash, as on Windows only bash knows its process ids)
+  running <- function() {
+    is.null(attr(bash_run(paste("kill -0", bg), session = "other", intern = TRUE), "status"))
+  }
+  expect_true(running())
+  expect_error(bash_run("sleep 30", timeout = 1), "within 1 seconds")
+  # (allow a moment for it to be reaped)
+  for (i in 1:20) if (!running()) break else Sys.sleep(0.1)
+  expect_false(running())
+})
+
 test_that("bash `set -x` traces look as they do under `bash -c`", {
   local_fresh_sessions("bash")
   bash_run("set -x")
@@ -94,6 +109,15 @@ test_that("bash code that redirects stdout can't hang the session", {
   local_fresh_sessions("bash")
   expect_equal(bash_run(c("exec 5>&1 >/dev/null", "echo hidden"), intern = TRUE), character())
   expect_equal(bash_run(c("exec >&5", "echo back"), intern = TRUE), "back")
+})
+
+test_that("UTF-8 survives the round trip through bash", {
+  local_fresh_sessions("bash")
+  expect_equal(bash_run("echo 'héllo ✓'", intern = TRUE), "héllo ✓")
+  bash_set(x = "naïve ✓")
+  expect_equal(bash_get("x"), "naïve ✓")
+  out <- knit_text("```{bash}\necho \"$x\" 'α ≤ β'\n```")
+  expect_match(out, "## naïve ✓ α ≤ β", fixed = TRUE)
 })
 
 test_that("command_starts() splits bash code with bash's own parser", {

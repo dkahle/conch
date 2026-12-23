@@ -19,7 +19,7 @@
 #' zsh_run('print -r -- "$greeting from zsh $ZSH_VERSION"')
 #' zsh_run("print -l a b c", intern = TRUE)
 #' zsh_restart()
-#' @examplesIf nzchar(Sys.which("bash"))
+#' @examplesIf .Platform$OS.type == "unix" && nzchar(Sys.which("bash"))
 #' bash_run("greeting=hello")
 #' bash_run('echo "$greeting from bash $BASH_VERSION"')
 #' bash_restart()
@@ -65,13 +65,13 @@ run_code <- function(code, shell = "zsh", session = "default", timeout = Inf,
   # Otherwise a command that reads stdin (cat, read, ssh) would swallow the
   # code after it, and an unterminated quote would leave the shell waiting
   # forever.
-  file <- tempfile("conch", fileext = switch(shell, zsh = ".zsh", bash = ".sh"))
+  file <- temp_path("conch", fileext = switch(shell, zsh = ".zsh", bash = ".sh"))
   on.exit(unlink(file), add = TRUE)
   # The file's random name doubles as the token in conch's markers. (tempfile()
   # leaves R's random number stream alone; sample() would not.)
   tok <- sub("[.][a-z]+$", "", basename(file))
   script <- build_script(shell, lines, starts, complete, tok)
-  writeLines(enc2utf8(script$text), file, useBytes = TRUE)
+  write_code(script$text, file)
   # bash names this file in messages from functions it defines, even in later
   # chunks, so keep its line map around
   if (shell == "bash") assign(basename(file), script$orig, envir = the$line_maps)
@@ -134,14 +134,19 @@ build_script <- function(shell, lines, starts, complete, tok) {
 
 # Collect output until the line "\n<tok>:end:<source's status>\n" shows up.
 read_result <- function(p, tok, timeout) {
-  marker <- paste0("\n", tok, ":end:(-?[0-9]+)\n")
+  marker <- paste0("\n", tok, ":end:(-?[0-9]+)", if (is_windows()) "\r?", "\n")
   parts <- character()
+  # (Windows programs end lines with \r\n)
+  output <- function() {
+    all <- paste(parts, collapse = "")
+    if (is_windows()) gsub("\r\n", "\n", all, fixed = TRUE) else all
+  }
   recent <- ""
   start <- Sys.time()
   repeat {
     left <- timeout - as.numeric(difftime(Sys.time(), start, units = "secs"))
     if (left <= 0) {
-      return(list(state = "timeout", output = paste(parts, collapse = "")))
+      return(list(state = "timeout", output = output()))
     }
     p$poll_io(as.integer(1000 * min(left, 0.2)))
     new <- p$read_output()
@@ -154,11 +159,11 @@ read_result <- function(p, tok, timeout) {
     } else if (!p$is_alive()) {
       return(list(
         state = "died", status = p$get_exit_status(),
-        output = paste(parts, collapse = "")
+        output = output()
       ))
     }
   }
-  all <- paste(parts, collapse = "")
+  all <- output()
   m <- regexec(marker, all)[[1]]
   list(
     state = "done",

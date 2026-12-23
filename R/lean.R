@@ -150,8 +150,8 @@ lean_path <- function() {
   elan <- Sys.getenv("ELAN_HOME")
   candidates <- c(
     unname(Sys.which("lean")),
-    if (nzchar(elan)) file.path(elan, "bin", "lean"),
-    "~/.elan/bin/lean"
+    if (nzchar(elan)) file.path(elan, "bin", exe("lean")),
+    file.path("~/.elan/bin", exe("lean"))
   )
   found <- Filter(nzchar, vapply(candidates, lean_in, "", USE.NAMES = FALSE))
   if (!length(found)) {
@@ -167,17 +167,17 @@ lean_path <- function() {
 # The lean a path names: the path itself, or bin/lean in a folder such as
 # ~/.elan or a toolchain's. "" if there's none.
 lean_in <- function(path) {
-  path <- path.expand(path)
+  path <- expand_home(path)
   if (!nzchar(path) || !file.exists(path)) return("")
   if (!dir.exists(path)) return(path)
-  inside <- file.path(path, "bin", "lean")
+  inside <- file.path(path, "bin", exe("lean"))
   if (file.exists(inside) && !dir.exists(inside)) inside else ""
 }
 
 # The lake that goes with a lean: the one next to it (elan puts both in
 # ~/.elan/bin), or else lake on the PATH.
 lake_for <- function(lean) {
-  lake <- file.path(dirname(lean), "lake")
+  lake <- file.path(dirname(lean), exe("lake"))
   if (file.exists(lake)) return(lake)
   found <- unname(Sys.which("lake"))
   if (!nzchar(found)) stop("can't find lake, to run Lean in the Lake project", call. = FALSE)
@@ -197,7 +197,7 @@ lean_project <- function(dir = getwd()) {
   opt <- getOption("conch.lean.project")
   if (isFALSE(opt)) return(NULL)
   if (!is.null(opt)) {
-    project <- normalizePath(path.expand(opt), mustWork = FALSE)
+    project <- normalizePath(expand_home(opt), winslash = "/", mustWork = FALSE)
     if (!is_lake_project(project)) {
       stop(
         "`options(conch.lean.project)` names ", opt,
@@ -207,7 +207,7 @@ lean_project <- function(dir = getwd()) {
     }
     return(project)
   }
-  dir <- normalizePath(dir, mustWork = FALSE)
+  dir <- normalizePath(dir, winslash = "/", mustWork = FALSE)
   repeat {
     if (is_lake_project(dir)) return(dir)
     up <- dirname(dir)
@@ -291,7 +291,7 @@ run_lean <- function(lines, session = "default", timeout = Inf, path = NULL,
   file <- tempfile("conch", fileext = ".lean")
   on.exit(unlink(file), add = TRUE)
   tok <- sub("[.]lean$", "", basename(file))
-  writeLines(enc2utf8(lines), file, useBytes = TRUE)
+  write_code(lines, file)
   width <- as.integer(opts$width %||% getOption("width", 80L))
   goals <- as.integer(isTRUE(opts$goals))
   p$write_input(paste0(paste(tok, width, goals, file, sep = "\t"), "\n"))

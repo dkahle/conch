@@ -23,8 +23,9 @@ the document’s figures.
 
 ## Installation
 
-conch runs on macOS and Linux. Install the development version from
-GitHub with:
+conch runs on macOS and Linux, and on Windows for `zsh`, `bash`,
+`macaulay2` and `lean` chunks so far.
+Install the development version from GitHub with:
 
 ``` r
 # install.packages("pak")
@@ -95,10 +96,10 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 
 | Chunks | Run in | Need | Guide |
 |----|----|----|----|
-| `zsh` | one zsh | zsh, which macOS includes | [zsh](https://www.kahle.io/conch/articles/zsh.html) |
-| `bash` | one bash | bash | [bash](https://www.kahle.io/conch/articles/bash.html) |
+| `zsh` | one zsh | zsh, which macOS includes; on Windows, the one from [MSYS2](https://www.msys2.org) | [zsh](https://www.kahle.io/conch/articles/zsh.html) |
+| `bash` | one bash | bash; on Windows, the one that [Git for Windows](https://gitforwindows.org) or Rtools comes with | [bash](https://www.kahle.io/conch/articles/bash.html) |
 | `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](https://www.kahle.io/conch/articles/mathematica.html) |
-| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free | [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.html) |
+| `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free; on Windows, in WSL | [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.html) |
 | `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://www.kahle.io/conch/articles/matlab.html) |
 | `lean`, `lean4` | one Lean 4, with a Lake project’s packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://www.kahle.io/conch/articles/lean.html) |
 
@@ -201,7 +202,7 @@ same for its languages. Other ways to run them in a document:
 | Jupyter kernels: [bash](https://github.com/takluyver/bash_kernel), [zsh](https://github.com/dan-oak/zsh-jupyter-kernel), [Wolfram](https://github.com/WolframResearch/WolframLanguageForJupyter), [Macaulay2](https://github.com/rz137/Macaulay2-Jupyter-Kernel), [MATLAB](https://github.com/allefeld/mkernel), [Lean](https://pypi.org/project/lean4-jupyter/) | Quarto’s Jupyter engine | one per kernel | one per document | no: a document runs either knitr or one kernel | depends on the kernel; not all of them work with Quarto yet |
 | [Verso](https://github.com/leanprover/verso) | its own Lean build | Lean |  | no | proof states, plus hovers and links on every name |
 
-Each does something conch doesn’t: quarto-term runs on Windows, drives
-any shell or REPL and shows a real terminal; a Jupyter kernel also works
+Each does something conch doesn’t: quarto-term drives any shell or REPL,
+on Windows too, and shows a real terminal; a Jupyter kernel also works
 in notebooks; and Verso’s Lean documents link every name, as Lean’s own
 manuals do.

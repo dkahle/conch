@@ -1,0 +1,48 @@
+---
+title: "bash chunks that share one shell"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `bash` chunk in this document runs in the same bash process, so what
+one chunk sets up is there for the next.
+
+```{bash}
+name="conch"
+shout() { printf '%s!\n' "$1" | tr '[:lower:]' '[:upper:]'; }
+cd /tmp
+```
+
+```{bash}
+shout "hello from $name"
+```
+
+R can read the shell's variables, inline too: this shell is in
+`r bash_get("PWD")`. It can also set them:
+
+```{r}
+bash_set(n = 3, fruits = c("apple", "fig"))
+```
+
+```{bash}
+for ((i = 1; i <= n; i++)); do
+  echo "$i: ${fruits[*]}"
+done
+```
+
+An error stops the render, unless the chunk says `error: true`. Either way,
+the message names the chunk's own line, and the shell carries on:
+
+```{bash}
+#| error: true
+echo "before"
+no_such_command
+```
+
+```{bash}
+echo "still here: $name"
+```

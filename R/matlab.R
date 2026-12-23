@@ -196,7 +196,7 @@ run_matlab <- function(lines, session = "default", timeout = Inf, path = NULL,
   file <- tempfile("conch", fileext = ".m")
   on.exit(unlink(file), add = TRUE)
   tok <- sub("[.]m$", "", basename(file))
-  writeLines(enc2utf8(lines), file, useBytes = TRUE)
+  write_code(lines, file)
   args <- c(
     ml_quote(c(file, tok, opts$figures %||% "", opts$dev %||% "png")),
     sprintf("%.10g", c(opts$fig.width %||% 7, opts$fig.height %||% 7, opts$dpi %||% 72))

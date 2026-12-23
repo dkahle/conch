@@ -12,3 +12,4 @@
 ^tools$
 ^docs$
 ^pkgdown$
+^\.gitattributes$

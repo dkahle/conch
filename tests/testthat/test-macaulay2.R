@@ -108,6 +108,9 @@ test_that("sessions are independent", {
 test_that("clearAll, and files the code loads itself, leave conch working", {
   local_m2()
   f <- withr::local_tempfile(fileext = ".m2", lines = c("t = 3", "t + 1"))
+  # (on Windows, M2 runs in WSL, which has its own name for the file)
+  m2 <- shell_path("macaulay2")
+  if (in_wsl(m2)) f <- wsl_path(f, m2)
   out <- macaulay2_run(c("clearAll", sprintf('load "%s"', f), "t"), intern = TRUE)
   expect_equal(out, "o3 = 3")
   # a file the code inputs shows as M2 shows it, with i and o prompts

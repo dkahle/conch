@@ -1,0 +1,3 @@
+# bash reads the files in inst/, and takes a \r as part of the code, so
+# Windows checkouts keep \n too
+* text=auto eol=lf

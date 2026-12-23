@@ -23,6 +23,7 @@ shell_path <- function(shell, path = NULL) {
     if (is.null(path)) return(lean_path())
     return(if (nzchar(lean_in(path))) lean_in(path) else path)
   }
+  if (is_windows()) return(switch(shell, zsh = windows_zsh(path), bash = windows_bash(path)))
   path %||% shell
 }
 
@@ -50,22 +51,33 @@ shell_args <- function(shell) {
 
 # A non-interactive bash runs the file named in BASH_ENV when it starts.
 shell_env <- function(shell) {
-  if (shell == "bash") c("current", BASH_ENV = "")
+  home <- if (is_windows()) windows_home()
+  if (shell == "bash") return(c("current", BASH_ENV = "", home))
+  if (shell == "zsh" && !is.null(home)) c("current", home)
 }
 
 # The first line a new session runs. It opens a private copy of stdout for
 # conch's markers, so a chunk that runs `exec >file` can't swallow them and
-# hang the render. bash sessions then run init.bash; kernels load init.wl,
-# and M2 init.m2.
-shell_init <- function(shell) {
+# hang the render. bash sessions then run init.bash, and on Windows both shells
+# run windows.sh; kernels load init.wl, and M2 init.m2.
+shell_init <- function(shell, session = "default") {
   switch(shell,
-    zsh = "exec {__conch_fd}>&1; typeset -r __conch_fd",
-    bash = paste(
-      "exec 77>&1; \\builtin source",
-      sh_quote(system.file("init.bash", package = "conch")), "</dev/null"
+    zsh = paste0("exec {__conch_fd}>&1; typeset -r __conch_fd", windows_init(shell, session)),
+    bash = paste0(
+      "exec 77>&1; \\builtin source ",
+      sh_quote(system.file("init.bash", package = "conch")), " </dev/null",
+      windows_init(shell, session)
     ),
     mathematica = sprintf("Get[%s];", wl_quote(system.file("init.wl", package = "conch"))),
-    macaulay2 = sprintf("load %s;", m2_quote(system.file("init.m2", package = "conch")))
+    macaulay2 = sprintf("load %s;", m2_quote(m2_sees(system.file("init.m2", package = "conch"), session)))
+  )
+}
+
+windows_init <- function(shell, session) {
+  if (!is_windows()) return("")
+  paste0(
+    "; \\builtin source ", sh_quote(system.file("windows.sh", package = "conch")), " ",
+    sh_quote(the$groups[[shell]][[session]]$file), " </dev/null"
   )
 }
 

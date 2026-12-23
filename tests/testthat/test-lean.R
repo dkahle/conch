@@ -7,6 +7,7 @@ local_lean <- function(env = parent.frame()) {
 # A stand-in for lean: a shell script, used for session "fake". It answers
 # `--version` as a Lean too old for conch would, and logs where it started.
 local_fake_lean <- function(script, env = parent.frame()) {
+  skip_on_os("windows") # which can't run a shell script as a program
   dir <- withr::local_tempdir(.local_envir = env)
   path <- file.path(dir, "lean")
   writeLines(c(
@@ -36,20 +37,21 @@ test_that("lean4 is another name for the lean engine", {
 })
 
 test_that("lean_in() finds bin/lean in a folder such as ~/.elan", {
-  dir <- withr::local_tempdir()
+  dir <- normalizePath(withr::local_tempdir(), winslash = "/")
   dir.create(file.path(dir, "bin"))
-  file.create(file.path(dir, "bin", "lean"))
-  expect_equal(lean_in(dir), file.path(dir, "bin", "lean"))
-  expect_equal(lean_in(file.path(dir, "bin", "lean")), file.path(dir, "bin", "lean"))
+  lean <- file.path(dir, "bin", exe("lean"))
+  file.create(lean)
+  expect_equal(lean_in(dir), lean)
+  expect_equal(lean_in(lean), lean)
   expect_equal(lean_in(file.path(dir, "bin")), "")
   expect_equal(lean_in(file.path(dir, "nothing")), "")
   # lake comes from next to lean
-  file.create(file.path(dir, "bin", "lake"))
-  expect_equal(lake_for(file.path(dir, "bin", "lean")), file.path(dir, "bin", "lake"))
+  file.create(file.path(dir, "bin", exe("lake")))
+  expect_equal(lake_for(lean), file.path(dir, "bin", exe("lake")))
 })
 
 test_that("the Lake project is the nearest folder up with a lakefile, unless the option says", {
-  dir <- normalizePath(withr::local_tempdir())
+  dir <- normalizePath(withr::local_tempdir(), winslash = "/")
   project <- file.path(dir, "proj")
   inner <- file.path(project, "docs", "deep")
   dir.create(inner, recursive = TRUE)

@@ -47,7 +47,7 @@ zsh_run('print -r -- "$greeting from zsh $ZSH_VERSION"')
 zsh_run("print -l a b c", intern = TRUE)
 zsh_restart()
 \dontshow{\}) # examplesIf}
-\dontshow{if (nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
+\dontshow{if (.Platform$OS.type == "unix" && nzchar(Sys.which("bash"))) withAutoprint(\{ # examplesIf}
 bash_run("greeting=hello")
 bash_run('echo "$greeting from bash $BASH_VERSION"')
 bash_restart()

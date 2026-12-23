@@ -2,19 +2,25 @@
 #
 # Prints the numbers of the lines in FILE where top-level commands start,
 # then "complete" unless the code ends inside an unfinished command. It never
-# runs the code: `bash -n` only parses it. A line starts a command when the
-# lines before it form whole commands; each of those checks is independent,
-# so they run in parallel.
+# runs the code: after `set -n`, bash only parses. A line starts a command when
+# the lines before it form whole commands; each of those checks is independent,
+# so they run in parallel, each in a subshell, which nothing leaves once it has
+# run `set -n`. (A new `bash -n` for each would do too, but starting one takes
+# several times as long, above all on Windows.)
 
-# Do these lines (ending in a newline) form whole commands?
+shopt -s extglob
+
+# Do these lines (ending in a newline) form whole commands? (To be called in a
+# subshell.)
 whole() {
-  "$BASH" -n -O extglob -c "$1" 2>/dev/null || return 1
-  # bash -n accepts code that ends inside a heredoc or after a backslash at
-  # the end of a line, so in those cases check that the code can't take in
-  # one more line: a lone ";" after it has to be a syntax error.
+  # bash accepts code that ends inside a heredoc or after a backslash at the
+  # end of a line, so in those cases check that the code can't take in one
+  # more line: a lone ";" after it has to be a syntax error.
   case $1 in
-    *'<<'* | *'\'$'\n') ! "$BASH" -n -O extglob -c "$1;"$'\n' 2>/dev/null ;;
+    *'<<'* | *'\'$'\n')
+      if (eval "set -n"$'\n'"$1;"$'\n') 2>/dev/null; then return 1; fi ;;
   esac
+  eval "set -n"$'\n'"$1" 2>/dev/null
 }
 
 n=0
