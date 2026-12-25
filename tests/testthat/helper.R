@@ -27,6 +27,23 @@ skip_if_no_netcat <- function() {
   skip_if(status != 0, "netcat can't listen on a Unix socket here")
 }
 
+# Quarto starts its own R, which has to find an installed copy of conch.
+skip_if_no_quarto <- function() {
+  skip_on_cran()
+  skip_if(!nzchar(Sys.which("quarto")), "Quarto is not installed")
+  skip_if_not_installed("rmarkdown") # Quarto's knitr engine needs it
+  skip_if_no_installed_conch()
+}
+
+skip_if_no_installed_conch <- function() {
+  found <- suppressWarnings(system2(
+    file.path(R.home("bin"), "Rscript"),
+    c("-e", shQuote("cat(requireNamespace('conch', quietly = TRUE))")),
+    stdout = TRUE, stderr = FALSE
+  ))
+  skip_if(!identical(found, "TRUE"), "conch isn't installed where a new R can find it")
+}
+
 # A kernel can be installed but unlicensed (or its license server out of
 # reach), so check that it really evaluates something. Once per test run.
 skip_if_no_wolfram <- function() {

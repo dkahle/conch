@@ -151,8 +151,11 @@ start_matlab <- function(session, path, timeout) {
     CONCH_WD = getwd(),
     CONCH_TOKEN = tok
   )
+  program <- shell_path("matlab", path)
+  # (for a vhs chunk that records a copy of the session)
+  the$matlab_programs[[session]] <- program
   p <- processx::process$new(
-    shell_path("matlab", path), shell_args("matlab"), env = env,
+    program, shell_args("matlab"), env = env,
     stdin = "|", stdout = "|", stderr = "2>&1",
     wd = getwd(), cleanup = TRUE, cleanup_tree = TRUE
   )

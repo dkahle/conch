@@ -136,6 +136,48 @@ first command that fails, as a script would; so does an `exec` of a command
 that doesn't exist. conch says so, and the next chunk gets a fresh shell.
 `exit` ends the session the same way.
 
+## Colors
+
+Colors that a program prints, as a terminal's escape codes, show in web
+pages, slides and PDFs. (Word, GitHub's markdown and other formats get the
+text without the codes.)
+
+
+``` bash
+printf '\033[32mpassed\033[0m, \033[1;31mfailed\033[0m, \033[7minverse\033[0m\n'
+```
+
+
+
+~~~{=html}
+<pre><code>#&gt; <span style="color:#068755;color:color-mix(in oklab,#068755 75%,currentColor)">passed</span>, <span style="font-weight:bold;color:#cf4646;color:color-mix(in oklab,#cf4646 75%,currentColor)">failed</span>, <span style="color:#ffffff;background-color:#555555">inverse</span></code></pre>
+~~~
+
+Most programs only print colors to a terminal, though, and a chunk isn't
+one. `colors: true` asks for them anyway:
+
+
+``` bash
+printf 'apple\nfig\nkiwi\n' | grep i
+```
+
+
+
+~~~{=html}
+<pre><code>#&gt; f<span style="font-weight:bold;color:#cf4646;color:color-mix(in oklab,#cf4646 75%,currentColor)">i</span>g
+#&gt; k<span style="font-weight:bold;color:#cf4646;color:color-mix(in oklab,#cf4646 75%,currentColor)">i</span>w<span style="font-weight:bold;color:#cf4646;color:color-mix(in oklab,#cf4646 75%,currentColor)">i</span></code></pre>
+~~~
+
+It sets `FORCE_COLOR` and `CLICOLOR_FORCE`, which many programs look for,
+while the chunk runs, and gives `ls`, `grep`, `diff` and `git` the option
+they need. What another command reads, as in `ls | wc -l`, stays plain.
+`options(conch.colors = TRUE)` in the setup chunk does this for every zsh and
+bash chunk, and `colors: false` leaves it out of one. If a program still
+prints no color, look for an option such as `--color=always` in its help.
+
+The colors are a little different from your terminal's: conch makes each one
+dark or light enough to read on a light or a dark page.
+
 ## Sessions
 
 The `session` chunk option names the shell a chunk runs in; the default is
@@ -241,6 +283,8 @@ Along with knitr's usual ones (`eval`, `echo`, `include`, `collapse`,
   render unless `error: true`.
 - `engine.path`: the bash to start, as above. `options(conch.bash = )` sets
   the default.
+- `colors`: whether to ask programs for color, as above.
+  `options(conch.colors = )` sets the default, which is `FALSE`.
 
 ## How it works
 
@@ -266,10 +310,11 @@ the shell waiting for more input.
 - **`$LINENO` counts conch's marker lines**, so it runs ahead of the chunk's
   own line numbers when a chunk has several commands. Messages use the
   chunk's line numbers.
-- **Output goes through pipes, not a terminal.** That means no colors, `ls`
-  prints one name per line, and a program's stdout and stderr can
-  interleave differently than they would in a terminal. knitr's built-in
-  engine behaves the same way.
+- **Output goes through pipes, not a terminal.** That means programs print
+  colors only when asked to (see [Colors](#colors)), `ls` prints one name
+  per line, and a program's stdout and stderr can interleave differently
+  than they would in a terminal. knitr's built-in engine behaves the same
+  way.
 - **Background jobs** (`cmd &`) can print into a later chunk's output.
 - **Sessions last as long as the R process**, as R's own variables do.
   `quarto render` and the RStudio buttons start a new R process each time,

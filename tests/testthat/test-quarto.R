@@ -1,20 +1,3 @@
-# Quarto starts its own R, which has to find an installed copy of conch.
-skip_if_no_quarto <- function() {
-  skip_on_cran()
-  skip_if(!nzchar(Sys.which("quarto")), "Quarto is not installed")
-  skip_if_not_installed("rmarkdown") # Quarto's knitr engine needs it
-  skip_if_no_installed_conch()
-}
-
-skip_if_no_installed_conch <- function() {
-  found <- suppressWarnings(system2(
-    file.path(R.home("bin"), "Rscript"),
-    c("-e", shQuote("cat(requireNamespace('conch', quietly = TRUE))")),
-    stdout = TRUE, stderr = FALSE
-  ))
-  skip_if(!identical(found, "TRUE"), "conch isn't installed where a new R can find it")
-}
-
 # Render one of the example documents to GitHub markdown; return the markdown.
 render_example <- function(name, env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = env)

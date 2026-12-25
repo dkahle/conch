@@ -14,7 +14,10 @@ Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
     engine does the same for 'MATLAB' code, in a long-lived 'MATLAB'
     process, and turns its figures into the document's figures. A 'lean'
     engine does the same for 'Lean' 4 code, with a 'Lake' project's
-    packages, such as 'Mathlib', and can show the goals of a proof.
+    packages, such as 'Mathlib', and can show the goals of a proof. A 'vhs'
+    engine records a terminal that starts as a copy of a shell session, or of
+    the document's R, 'Python', 'MATLAB', 'Mathematica' or 'Macaulay2', as a
+    video or 'GIF', with 'VHS'.
 License: MIT + file LICENSE
 URL: https://www.kahle.io/conch/, https://github.com/dkahle/conch
 BugReports: https://github.com/dkahle/conch/issues
@@ -26,6 +29,7 @@ Imports:
     processx
 Suggests:
     png,
+    reticulate,
     rmarkdown,
     testthat (>= 3.0.0),
     withr
@@ -35,5 +39,5 @@ SystemRequirements: zsh and/or bash (on Windows, the zsh from MSYS2, and
     the bash from Git for Windows or Rtools); optionally, a licensed Wolfram
     kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
     Macaulay2 for 'macaulay2' chunks (on Windows, in the Windows Subsystem
-    for Linux), a licensed MATLAB for 'matlab' chunks, and Lean 4 (4.25 or
-    later) for 'lean' chunks
+    for Linux), a licensed MATLAB for 'matlab' chunks, Lean 4 (4.25 or
+    later) for 'lean' chunks, and VHS and ffmpeg for 'vhs' chunks

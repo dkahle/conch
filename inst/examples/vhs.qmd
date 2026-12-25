@@ -1,0 +1,86 @@
+---
+title: "conch: terminal recordings"
+format: revealjs
+execute:
+  echo: false
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+## A terminal on a slide
+
+A `vhs` chunk is a script of what to type. [VHS](https://github.com/charmbracelet/vhs)
+records it, and the video plays when its slide comes up.
+
+```{vhs}
+#| label: hello
+#| cache: true
+Type "echo 'hello from a terminal'"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+
+## It starts where the document is
+
+The document's shell has a function and a variable:
+
+```{bash}
+#| echo: true
+name=conch
+rainbow() {
+  for i in 31 33 32 36 34 35; do printf '\033[%sm%s ' "$i" "$1"; done
+  printf '\033[0m\n'
+}
+```
+
+---
+
+The terminal in the recording knows them, though the tape doesn't say so:
+
+```{vhs}
+#| label: fig-rainbow
+#| fig-cap: "The document's own function, in a terminal."
+#| out-width: 80%
+#| cache: true
+Set Theme "Dracula"
+Type "rainbow $name"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+
+@fig-rainbow is a figure like any other.
+
+## R, too
+
+```{r}
+#| echo: true
+fit <- lm(mpg ~ wt, data = mtcars)
+```
+
+```{vhs}
+#| label: console
+#| shell: R
+#| cache: true
+Type "coef(fit)"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+
+## A still
+
+`format: png` gives the last screen as a picture:
+
+```{vhs}
+#| label: still
+#| format: png
+#| cache: true
+Type "rainbow still"
+Enter
+Sleep 1s
+```

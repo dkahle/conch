@@ -4,6 +4,9 @@
 #' functions, aliases, options and working directory it sets are still there
 #' for the next call. This is what `zsh` and `bash` chunks use.
 #'
+#' The output is what the program printed, along with any escape codes for
+#' colors, which a console that knows them shows as colors.
+#'
 #' @param code Shell code, as a string or a character vector of lines.
 #' @param session Session name. Each name is a separate shell process, and
 #'   zsh and bash sessions are separate even when they share a name.
@@ -56,9 +59,9 @@ finish_run <- function(res, intern) {
 # Run `code` in a session. `starts` are the lines where its top-level commands
 # start (see command_starts()); each command's output comes back separately,
 # in `units`. `complete` is FALSE when the code ends inside an unfinished
-# command, such as an unterminated heredoc.
+# command, such as an unterminated heredoc. `color` asks programs for color.
 run_code <- function(code, shell = "zsh", session = "default", timeout = Inf,
-                     path = NULL, starts = 1L, complete = TRUE) {
+                     path = NULL, starts = 1L, complete = TRUE, color = FALSE) {
   lines <- as_lines(code)
   p <- get_session(shell, session, path)
   # The code goes in a file for the shell to source, never through its stdin.
@@ -75,7 +78,7 @@ run_code <- function(code, shell = "zsh", session = "default", timeout = Inf,
   # bash names this file in messages from functions it defines, even in later
   # chunks, so keep its line map around
   if (shell == "bash") assign(basename(file), script$orig, envir = the$line_maps)
-  cmd <- driver_line(shell, file, tok)
+  cmd <- driver_line(shell, file, tok, color)
   p$write_input(paste0(cmd, "\n"))  # write_input() doesn't add the newline
   res <- read_result(p, tok, timeout)
   if (res$state != "done") forget_session(shell, session)
