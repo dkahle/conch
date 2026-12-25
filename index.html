@@ -46,6 +46,8 @@
     <li><a class="dropdown-item" href="articles/macaulay2.html">Macaulay2</a></li>
     <li><a class="dropdown-item" href="articles/matlab.html">MATLAB</a></li>
     <li><a class="dropdown-item" href="articles/lean.html">Lean</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Recordings</h6></li>
     <li><a class="dropdown-item" href="articles/vhs.html">Terminal recordings</a></li>
   </ul>
 </li>
@@ -70,7 +72,7 @@
 <!-- badges: start -->
 
 <p>Persistent zsh, bash, Mathematica, Macaulay2, MATLAB and Lean sessions for knitr and Quarto.</p>
-<p>knitr’s built-in <code>zsh</code> and <code>bash</code> engines start a fresh shell for every chunk, so nothing carries over from one chunk to the next, and knitr has no engine at all for Mathematica, Macaulay2, MATLAB or Lean. conch gives each of these languages a long-lived session: every chunk in the language runs in the same process, so the variables, functions and definitions that one chunk sets up are there for the next. As in R chunks, each statement’s output follows its code, and graphics become the document’s figures.</p>
+<p>knitr’s built-in <code>zsh</code> and <code>bash</code> engines start a fresh shell for every chunk, so nothing carries over from one chunk to the next, and knitr has no engine at all for Mathematica, Macaulay2, MATLAB or Lean. conch gives each of these languages a long-lived session: every chunk in the language runs in the same process, so the variables, functions and definitions that one chunk sets up are there for the next. As in R chunks, each statement’s output follows its code, and graphics become the document’s figures. conch can also <a href="#terminal-recordings">record a terminal</a>, for a slide deck or a web page.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -118,6 +120,26 @@
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; 1: apple fig</span></span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; 2: apple fig</span></span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; 3: apple fig</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="terminal-recordings">Terminal recordings<a class="anchor" aria-label="anchor" href="#terminal-recordings"></a>
+</h2>
+<p>Some things are best shown as they happen in a terminal. A <code>vhs</code> chunk is a script of what to type, and <a href="https://github.com/charmbracelet/vhs" class="external-link">VHS</a> records it:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="in">```{vhs}</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="in">Set FontSize 36</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="in">Set Height 420</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="in">Type `shout "hello from $name"`</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="in">Sleep 500ms</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="in">Enter</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="in">Sleep 1s</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="in">Type "for f in $fruits; do shout $f; sleep 1; done"</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="in">Sleep 500ms</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="in">Enter</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="in">Sleep 4s</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<p><img src="reference/figures/README-recording-1.gif" alt="A terminal, where someone runs the document's shout function on a greeting, and then on each fruit in a loop."></p>
+<p>The terminal starts as a copy of the document’s own shell. That’s how it knows <code>shout</code> and <code>$name</code>, from the zsh chunks above, and <code>$fruits</code>, which R set. With the chunk option <code>shell: R</code>, or <code>python</code>, <code>matlab</code>, <code>mathematica</code> or <code>macaulay2</code>, it’s a copy of that language’s console instead.</p>
+<p>A recording is a GIF on GitHub, as here, a video in a web page, and a picture in a PDF. In a revealjs deck, it’s a video that plays when its slide comes up; <code>inst/examples/vhs.qmd</code> is an example. The <a href="https://www.kahle.io/conch/articles/vhs.html">guide to recordings</a> has the details.</p>
 </div>
 <div class="section level2">
 <h2 id="languages">Languages<a class="anchor" aria-label="anchor" href="#languages"></a>
@@ -192,7 +214,6 @@
 </tbody>
 </table>
 <p>Each guide, also a vignette (<code><a href="articles/matlab.html">vignette("matlab", package = "conch")</a></code>), goes through one language’s chunks in detail: how their output prints, figures, errors, the chunk options they add, running code from R, and what to know. <code>inst/examples</code> has a complete Quarto document for each language.</p>
-<p>A <code>vhs</code> chunk is the odd one out: a script of what to type in a terminal, which conch records as a video for a slide deck or a web page, or a GIF for GitHub.</p>
 <p>Pandoc colors zsh, bash and MATLAB code on its own. It has no grammar for Lean or Macaulay2, and its Mathematica one colors most of your symbols as built-in functions, so conch comes with a grammar for each: <code><a href="reference/lean_syntax.html">lean_syntax()</a></code>, <code><a href="reference/macaulay2_syntax.html">macaulay2_syntax()</a></code> and <code><a href="reference/mathematica_syntax.html">mathematica_syntax()</a></code> say how to use them.</p>
 <p>Colors that programs print in <code>zsh</code> and <code>bash</code> chunks show in HTML pages, slides and PDFs. Most programs only print them to a terminal; the chunk option <code>colors: true</code> asks for them anyway. The <a href="https://www.kahle.io/conch/articles/bash.html#colors">bash guide</a> has the details.</p>
 </div>
@@ -229,13 +250,13 @@
 <h2 id="sweave-rnw-documents">Sweave (<code>.Rnw</code>) documents<a class="anchor" aria-label="anchor" href="#sweave-rnw-documents"></a>
 </h2>
 <p>conch’s chunks work in LaTeX documents too, as long as knitr weaves them; R’s own Sweave runs only R code. (In RStudio, set “Weave Rnw files using” to knitr; a vignette needs <code>%\VignetteEngine{knitr::knitr}</code>.) A chunk names its language with the <code>engine</code> option, and takes the others as usual:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>&lt;&lt;engine='zsh'&gt;&gt;=</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>cd /tmp</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>@</span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>&lt;&lt;engine='macaulay2', form='tex'&gt;&gt;=</span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>gens gb I</span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>@</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>&lt;&lt;engine='zsh'&gt;&gt;=</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>cd /tmp</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>@</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>&lt;&lt;engine='macaulay2', form='tex'&gt;&gt;=</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>gens gb I</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>@</span></code></pre></div>
 <p>knitr colors code other than R with the <a href="https://gitlab.com/saalen/highlight" class="external-link">highlight</a> program (<code>brew install highlight</code>), and shows code in a language it doesn’t know plain. Without highlight, knitr prints an error for each piece of code and shows it plain; <code>highlight = FALSE</code> on those chunks quiets that. <code>inst/examples/demo.Rnw</code> is a complete example document.</p>
 </div>
 <div class="section level2">
@@ -271,7 +292,7 @@
 <td>zsh, bash, Mathematica, Macaulay2, MATLAB, Lean</td>
 <td>one per language, or as many as you name</td>
 <td>yes, and R can read and set shell variables</td>
-<td>each statement’s output after its code; figures</td>
+<td>each statement’s output after its code; figures; recordings of a terminal</td>
 </tr>
 <tr>
 <td>knitr’s own engines</td>
@@ -324,7 +345,7 @@
 </tr>
 </tbody>
 </table>
-<p>Each does something conch doesn’t: quarto-term drives any shell or REPL, on Windows too, and shows a real terminal; a Jupyter kernel also works in notebooks; and Verso’s Lean documents link every name, as Lean’s own manuals do.</p>
+<p>Each does something conch doesn’t: quarto-term drives any shell or REPL, on Windows too, and runs every cell in a real terminal; a Jupyter kernel also works in notebooks; and Verso’s Lean documents link every name, as Lean’s own manuals do.</p>
 </div>
 <div class="section level2">
 <h2 id="acknowledgments">Acknowledgments<a class="anchor" aria-label="anchor" href="#acknowledgments"></a>

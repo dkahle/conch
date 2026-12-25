@@ -8,4 +8,7 @@
 - [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.md):
 - [MATLAB](https://www.kahle.io/conch/articles/matlab.md):
 - [Lean](https://www.kahle.io/conch/articles/lean.md):
+
+### Recordings
+
 - [Terminal recordings](https://www.kahle.io/conch/articles/vhs.md):

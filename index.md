@@ -10,7 +10,8 @@ each of these languages a long-lived session: every chunk in the
 language runs in the same process, so the variables, functions and
 definitions that one chunk sets up are there for the next. As in R
 chunks, each statement’s output follows its code, and graphics become
-the document’s figures.
+the document’s figures. conch can also [record a
+terminal](#terminal-recordings), for a slide deck or a web page.
 
 ## Installation
 
@@ -86,6 +87,43 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 #> 3: apple fig
 ```
 
+## Terminal recordings
+
+Some things are best shown as they happen in a terminal. A `vhs` chunk
+is a script of what to type, and
+[VHS](https://github.com/charmbracelet/vhs) records it:
+
+```` markdown
+```{vhs}
+Set FontSize 36
+Set Height 420
+Type `shout "hello from $name"`
+Sleep 500ms
+Enter
+Sleep 1s
+Type "for f in $fruits; do shout $f; sleep 1; done"
+Sleep 500ms
+Enter
+Sleep 4s
+```
+````
+
+![A terminal, where someone runs the document's shout function on a
+greeting, and then on each fruit in a
+loop.](reference/figures/README-recording-1.gif)
+
+The terminal starts as a copy of the document’s own shell. That’s how it
+knows `shout` and `$name`, from the zsh chunks above, and `$fruits`,
+which R set. With the chunk option `shell: R`, or `python`, `matlab`,
+`mathematica` or `macaulay2`, it’s a copy of that language’s console
+instead.
+
+A recording is a GIF on GitHub, as here, a video in a web page, and a
+picture in a PDF. In a revealjs deck, it’s a video that plays when its
+slide comes up; `inst/examples/vhs.qmd` is an example. The [guide to
+recordings](https://www.kahle.io/conch/articles/vhs.html) has the
+details.
+
 ## Languages
 
 | Chunks | Run in | Need | Guide |
@@ -104,10 +142,6 @@ goes through one language’s chunks in detail: how their output prints,
 figures, errors, the chunk options they add, running code from R, and
 what to know. `inst/examples` has a complete Quarto document for each
 language.
-
-A `vhs` chunk is the odd one out: a script of what to type in a
-terminal, which conch records as a video for a slide deck or a web page,
-or a GIF for GitHub.
 
 Pandoc colors zsh, bash and MATLAB code on its own. It has no grammar
 for Lean or Macaulay2, and its Mathematica one colors most of your
@@ -204,7 +238,7 @@ same for its languages. Other ways to run them in a document:
 
 | Project | Runs through | Languages | Sessions | With R chunks | Output |
 |----|----|----|----|----|----|
-| conch | knitr | zsh, bash, Mathematica, Macaulay2, MATLAB, Lean | one per language, or as many as you name | yes, and R can read and set shell variables | each statement’s output after its code; figures |
+| conch | knitr | zsh, bash, Mathematica, Macaulay2, MATLAB, Lean | one per language, or as many as you name | yes, and R can read and set shell variables | each statement’s output after its code; figures; recordings of a terminal |
 | knitr’s own engines | knitr | bash, zsh, sh and others | a new process for each chunk | yes | the chunk’s output after all its code |
 | [quarto-term](https://github.com/jeroenjanssens/quarto-term) | a Quarto extension | any shell or REPL: zsh, bash, fish, Python, R, Node, DuckDB, … | one per document | yes, as `{.term}` cells | a terminal’s screen, with its colors and full-screen programs; recordings |
 | [knitractive](https://github.com/jeroenjanssens/knitractive) | knitr, through tmux | any shell or REPL you set up | long-lived | yes | a terminal’s screen; experimental |
@@ -213,9 +247,9 @@ same for its languages. Other ways to run them in a document:
 | [Verso](https://github.com/leanprover/verso) | its own Lean build | Lean |  | no | proof states, plus hovers and links on every name |
 
 Each does something conch doesn’t: quarto-term drives any shell or REPL,
-on Windows too, and shows a real terminal; a Jupyter kernel also works
-in notebooks; and Verso’s Lean documents link every name, as Lean’s own
-manuals do.
+on Windows too, and runs every cell in a real terminal; a Jupyter kernel
+also works in notebooks; and Verso’s Lean documents link every name, as
+Lean’s own manuals do.
 
 ## Acknowledgments
 
