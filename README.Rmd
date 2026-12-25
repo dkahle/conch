@@ -126,6 +126,12 @@ built-in functions, so conch comes with a grammar for each:
 `lean_syntax()`, `macaulay2_syntax()` and `mathematica_syntax()` say how to
 use them.
 
+Colors that programs print in `zsh` and `bash` chunks show in HTML pages,
+slides and PDFs. Most programs only print them to a terminal; the chunk
+option `colors: true` asks for them anyway. The
+[bash guide](https://www.kahle.io/conch/articles/bash.html#colors) has the
+details.
+
 ## Chunk options
 
 Alongside knitr's usual ones (`eval`, `echo`, `include`, `collapse`,

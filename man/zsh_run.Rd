@@ -40,6 +40,10 @@ Sends \code{code} to a long-lived zsh or bash process, so the variables,
 functions, aliases, options and working directory it sets are still there
 for the next call. This is what \code{zsh} and \code{bash} chunks use.
 }
+\details{
+The output is what the program printed, along with any escape codes for
+colors, which a console that knows them shows as colors.
+}
 \examples{
 \dontshow{if (nzchar(Sys.which("zsh"))) withAutoprint(\{ # examplesIf}
 zsh_run("greeting=hello")
