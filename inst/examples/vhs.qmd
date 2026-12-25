@@ -55,6 +55,23 @@ Sleep 2s
 
 @fig-rainbow is a figure like any other.
 
+## R, too
+
+```{r}
+#| echo: true
+fit <- lm(mpg ~ wt, data = mtcars)
+```
+
+```{vhs}
+#| label: console
+#| shell: R
+#| cache: true
+Type "coef(fit)"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+
 ## A still
 
 `format: png` gives the last screen as a picture:

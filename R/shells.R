@@ -69,7 +69,10 @@ shell_init <- function(shell, session = "default") {
       windows_init(shell, session)
     ),
     mathematica = sprintf("Get[%s];", wl_quote(system.file("init.wl", package = "conch"))),
-    macaulay2 = sprintf("load %s;", m2_quote(m2_sees(system.file("init.m2", package = "conch"), session)))
+    macaulay2 = sprintf(
+      "load %s; setRandomSeed %s;",
+      m2_quote(m2_sees(system.file("init.m2", package = "conch"), session)), the$m2_logs[[session]]$seed
+    )
   )
 }
 

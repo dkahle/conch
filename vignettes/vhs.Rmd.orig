@@ -26,7 +26,8 @@ loaded, a `vhs` chunk records one. The chunk is a script of what to type, for
 [VHS](https://github.com/charmbracelet/vhs), and the recording becomes the
 chunk's figure: a video in a web page or a revealjs deck, a GIF on GitHub, a
 picture in a PDF. The terminal starts as a copy of the document's own `zsh` or
-`bash` session, so it knows what the chunks before it set up.
+`bash` session, or of its R, Python, MATLAB, Mathematica or Macaulay2, so it
+knows what the chunks before it set up.
 
 ## Setting up
 
@@ -52,7 +53,7 @@ library(conch)
 A script for VHS is called a tape. Each line is one command: `Type` some text,
 press `Enter`, `Sleep` while the viewer reads.
 
-```{vhs}
+```{vhs first}
 #| fig-alt: "Someone types an echo command, and the terminal prints hello."
 Type "echo 'hello from a terminal'"
 Sleep 500ms
@@ -108,7 +109,7 @@ rainbow() {
 
 The terminal knows both, though nothing in the tape says so:
 
-```{vhs}
+```{vhs rainbow}
 #| fig-alt: "The rainbow function prints the word conch in six colors."
 Type "rainbow $name"
 Sleep 500ms
@@ -128,6 +129,220 @@ in the tape, or the chunk option `shell: zsh`, says otherwise, and `session`
 names a session other than the default one. For what VHS can run but conch
 has no session of, such as `Set Shell fish`, the terminal starts fresh.
 
+## Recording R
+
+`shell: R` records an R console instead. It too starts where the document is.
+Here an R chunk fits a model:
+
+```{r}
+fit <- lm(mpg ~ wt, data = mtcars)
+```
+
+and the console in the recording has it:
+
+```{vhs r, shell = "R", fig.alt = "An R console, where someone prints the coefficients of the document's model and then a prediction from it."}
+Set Height 400
+Type "coef(fit)"
+Sleep 500ms
+Enter
+Sleep 1s
+Type "predict(fit, data.frame(wt = 3))"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+
+It's a copy of the document's R: its folder, its objects, its random seed, the
+packages it has attached (but conch itself), and the options that change
+results or how they print, such as `digits`. Lines are as wide as the
+recording, not the document. Nothing that the tape does changes the document's
+own objects.
+
+A few things can't be copied. An object that only works in the R that made it,
+such as a database connection, has to be made again in the tape, perhaps
+between `Hide` and `Show`. A plot doesn't show, as a terminal has nowhere to
+draw it; that's a job for an R chunk.
+
+## Recording Python
+
+`shell: python` records a Python console. If the document has Python chunks,
+which knitr runs with [reticulate](https://rstudio.github.io/reticulate/), the
+console is the same Python, virtual environment and all, and starts as a copy
+of it:
+
+`````{asis}
+````{verbatim, lang = "markdown"}
+```{python}
+import numpy as np
+def area(r):
+    return np.pi * r**2
+```
+
+```{vhs}
+#| shell: python
+Type "area(np.array([1, 2, 3]))"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+````
+`````
+
+It has the variables, functions, classes and imported modules of the chunks
+before it, their folder, `sys.path` and environment variables, the state of
+`random` and `numpy.random`, and how numpy and pandas print, but for the
+width, which is the recording's. The document's functions see what the tape
+changes, and nothing it does changes the document's Python.
+
+Generators, locks, open files and connections can't be copied, nor can an
+object that holds one; conch warns about each, and the tape can make them
+again, perhaps between `Hide` and `Show`. A cache from `functools.lru_cache`
+starts out empty. `r`, reticulate's way to the document's R, isn't there. A
+plot doesn't show.
+
+Without Python chunks, or without reticulate, the console is a new
+`python3`, or the Python that the environment variable `RETICULATE_PYTHON`
+names. From Python 3.13 on, the console has Python's own colors. Before that, its
+prompt has the color of the shells' one, unless Python edits lines with libedit,
+as Apple's Python and python.org's for macOS do: then the prompt is plain. A
+recording neither shows nor adds to your Python history, and doesn't run your
+`PYTHONSTARTUP` file.
+
+## Recording MATLAB
+
+`shell: matlab` records MATLAB in a terminal, as a copy of the document's
+MATLAB session (or of the one that `session` names):
+
+`````{asis}
+````{verbatim, lang = "markdown"}
+```{matlab}
+A = magic(4);
+```
+
+```{vhs}
+#| shell: matlab
+#| cache: true
+Type "A(2, :)"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+````
+`````
+
+The copy has the session's variables, global ones too, the functions and
+classes that chunks define, its folder and path, its random state, its
+`format`, the warnings it has turned off, and the Symbolic Math Toolbox's
+`digits` and assumptions. The session itself doesn't change. A warning names
+what couldn't be copied, such as a Java object. An open file or a database
+connection has to be opened again in the tape, and a function's `persistent`
+variables start over. Without a session, MATLAB starts fresh in the document's
+folder.
+
+MATLAB takes about half a minute to start, off camera, for every recording, so
+`cache: true` helps here. No figure windows open. This doesn't work on
+Windows, where MATLAB doesn't run in a terminal.
+
+## Recording Mathematica
+
+`shell: mathematica` (or `wolfram`) records the kernel's text console, with its
+`In[1]:=` prompts, starting where the document's session is:
+
+`````{asis}
+````{verbatim, lang = "markdown"}
+```{vhs}
+#| shell: mathematica
+Type "Integrate[f[x], x]"
+Sleep 500ms
+Enter
+Wait+Screen /Out/
+Sleep 2s
+```
+````
+`````
+
+It has the session's folder, definitions, attributes, loaded packages and
+random state, changed options such as `SetOptions[Plot, ...]`, and settings such
+as `$Assumptions`. The prompt starts from 1, but `%` is the document's last
+result. The earlier `In[n]` and `Out[n]` aren't there. Without a session, it's a
+new console, and like the document's own it doesn't read your `init.m`.
+
+- **It needs a kernel of its own**, while the document's still runs. A license
+  often allows two at a time, and an open notebook counts as one. If there's no
+  room, the chunk says so rather than recording an empty terminal;
+  `mathematica_restart("name")` ends a session that's done.
+- **Some things can't be copied**: an open file, link or process, changes to
+  built-in functions after `Unprotect`, and the state of a random generator like
+  `"MersenneTwister"` (the default one's is fine). A warning names them. A package
+  is loaded again, so what the document changed inside one is lost.
+- **Graphics print as `-Graphics-`**, as in any text console. A plot is a job for
+  a `mathematica` chunk.
+- **The console has no colors and no line editing**, so arrow keys show as codes:
+  type what you want to be seen.
+
+## Recording Macaulay2
+
+`shell: macaulay2`, or `shell: m2`, records a Macaulay2 console, starting where
+the document's `macaulay2` session is. Here a chunk makes an ideal:
+
+```{macaulay2}
+R = QQ[x, y, z]
+I = ideal(x^2 - y*z, x*y - z^2)
+```
+
+and the console has it. The prompts go on from the document's numbers too, so
+`o2` means there what it means here:
+
+```{vhs macaulay2, shell = "macaulay2", fig.alt = "A Macaulay2 console, where someone prints the document's ideal, by its output number, and then its Groebner basis."}
+Set Height 700
+Type "o2"
+Sleep 500ms
+Enter
+Sleep 1s
+Type "gens gb I"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+
+Macaulay2 can't save what it has in memory, so the recording gets its copy by
+running the session's code again, off camera: every chunk so far, and what
+`macaulay2_run()` ran. That gives the same rings, ideals, functions, packages,
+folder and random numbers. It also means that:
+
+- **Slow chunks take their time again.** To leave them out, give the recording
+  a session of its own: a chunk with `session: demo` and `include: false` that
+  sets up only what the tape needs, and `session: demo` in the `vhs` chunk.
+  Code that takes far longer than it did the first time (a minute, plus three
+  times as long) is stopped, with a warning.
+- **What code does outside Macaulay2, it does again**, such as writing a file
+  or running a program. If a chunk then stops at an error that wasn't there
+  before, or no longer stops at one that was, you get a warning.
+- **An error in a function from a chunk** names the temporary file that conch
+  ran the chunk from.
+
+As in the document, an error doesn't start Macaulay2's debugger.
+
+## Other consoles
+
+For any other program, start it in the tape, off camera:
+
+`````{asis}
+````{verbatim, lang = "markdown"}
+```{vhs}
+Hide
+Type "sqlite3 penguins.db"
+Enter
+Wait+Screen /sqlite>/
+Ctrl+L
+Show
+Type "SELECT count(*) FROM penguins;"
+Enter
+Sleep 2s
+```
+````
+`````
+
 ## Formats
 
 The default is an MP4 video in web pages and revealjs, a picture of the last
@@ -135,7 +350,7 @@ screen in PDF, and a GIF everywhere else, such as GitHub's markdown, Word and
 PowerPoint. `format` picks another: `mp4`, `webm`, `gif` or `png`. As a
 picture, a recording is a way to show a screen just as it looks:
 
-```{vhs}
+```{vhs still}
 #| format: png
 #| fig-alt: "A terminal where rainbow has printed the word still in six colors."
 Set Height 300
@@ -150,7 +365,7 @@ Sleep 500ms
 [VHS lists them](https://github.com/charmbracelet/vhs#settings). `vhs themes`
 prints the names of its themes.
 
-```{vhs}
+```{vhs look}
 #| fig-alt: "The same function in a window with a title bar and a dark purple theme."
 Set Theme "Dracula"
 Set FontSize 30
@@ -160,6 +375,11 @@ Type "rainbow Dracula"
 Enter
 Sleep 2s
 ```
+
+Programs show their colors, as in any terminal, even if `NO_COLOR` is set where
+you render. `ls`, `grep` and `diff` only do so when asked, so a `zsh` or `bash`
+recording asks them, unless your session has its own alias or function by that
+name. `colors: false` turns all of this off.
 
 To give every recording the same look, put the `Set` lines in an option, in
 the document's setup chunk. A tape's own settings win over these.
@@ -194,7 +414,7 @@ Sleep 2s
 VHS checks a tape before it runs. An error stops the render, and gives the
 line within the chunk; with `error: true`, it shows in the document instead:
 
-```{vhs}
+```{vhs mistake}
 #| error: true
 Set FontSize 30
 Enter
@@ -237,7 +457,8 @@ one's `dependson` option.
 - **VHS ignores a setting after the first command**, but for `TypingSpeed`, so
   the `Set` lines go first. conch warns about a late one.
 - **Aliases and functions** are there, but not the shell's startup files, such
-  as `~/.zshrc`: VHS leaves those out, as conch's sessions do.
+  as `~/.zshrc`: VHS leaves those out, as conch's sessions do. An R in a
+  recording doesn't read your `.Rprofile` either.
 - **On Windows**, `vhs` chunks haven't been tested.
 - **conch never publishes a recording**, even if you have set VHS's own
   `VHS_PUBLISH`.
