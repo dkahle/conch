@@ -83,13 +83,20 @@ windows_init <- function(shell, session) {
 
 # The line conch sends a session for each run: source the code (with stdin
 # from /dev/null, so it can't read what conch sends next) and then print the
-# end marker "\n<tok>:end:<status>\n".
-driver_line <- function(shell, file, tok) {
+# end marker "\n<tok>:end:<status>\n". With `color`, color.sh sets the session
+# up to ask programs for color before that, and puts it back after.
+driver_line <- function(shell, file, tok, color = FALSE) {
   fd <- switch(shell, zsh = "$__conch_fd", bash = "77")
-  sprintf(
+  line <- sprintf(
     "\\builtin source %s </dev/null; \\builtin printf '\\n%%s:end:%%d\\n' %s \"$?\" >&%s",
     sh_quote(file), tok, fd
   )
+  if (!color) return(line)
+  ask <- sprintf(
+    "{ \\builtin source %s %s; } </dev/null 2>/dev/null",
+    sh_quote(system.file("color.sh", package = "conch")), c("on", "off")
+  )
+  paste(ask[1], line, ask[2], sep = "; ")
 }
 
 # A line that prints the marker "\n<tok>:<j>:<status>\n" after command j, on
