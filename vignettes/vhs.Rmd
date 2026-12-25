@@ -1,0 +1,265 @@
+---
+title: "Terminal recordings"
+output: rmarkdown::html_vignette
+pkgdown:
+  as_is: true
+vignette: >
+  %\VignetteIndexEntry{Terminal recordings}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- vhs.Rmd is generated from vhs.Rmd.orig by vignettes/precompile.R. Please edit that file. -->
+
+
+
+Some things are best shown as they happen in a terminal: a progress bar, a
+program that fills the screen, a command as someone types it. With conch
+loaded, a `vhs` chunk records one. The chunk is a script of what to type, for
+[VHS](https://github.com/charmbracelet/vhs), and the recording becomes the
+chunk's figure: a video in a web page or a revealjs deck, a GIF on GitHub, a
+picture in a PDF. The terminal starts as a copy of the document's own `zsh` or
+`bash` session, so it knows what the chunks before it set up.
+
+## Setting up
+
+VHS is free. On a Mac, Homebrew installs it, and the
+[ffmpeg](https://ffmpeg.org) it needs to make videos:
+
+```sh
+brew install vhs
+```
+
+Elsewhere, get it from [its releases
+page](https://github.com/charmbracelet/vhs/releases), and ffmpeg from your
+system's packages. (Before version 2, VHS also needs
+[ttyd](https://github.com/tsl0922/ttyd).) Then load conch in an R chunk at the
+top of the document, which `include: false` can hide:
+
+```r
+library(conch)
+```
+
+## A first recording
+
+A script for VHS is called a tape. Each line is one command: `Type` some text,
+press `Enter`, `Sleep` while the viewer reads.
+
+
+``` vhs
+Type "echo 'hello from a terminal'"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+
+
+
+```{=html}
+<video src="vhs-unnamed-chunk-2-1.mp4" autoplay loop controls muted playsinline aria-label="Someone types an echo command, and the terminal prints hello." style="max-width: 100%;"></video>
+```
+
+
+
+There are commands for the other keys (`Tab`, `Up`, `Ctrl+C`), for waiting
+until something shows on the screen (`Wait+Screen /done/`), and for doing
+things off camera (`Hide` and `Show`); [VHS's own
+guide](https://github.com/charmbracelet/vhs#vhs-command-reference) lists them
+all. A tape for conch needs no `Output` line, as conch picks the file.
+
+A reader seldom needs to see the tape; `echo: false` leaves it out.
+
+## In a slide deck
+
+In a revealjs deck, the video starts when its slide comes up, plays once and
+stops on its last screen, with no controls in the way:
+
+````{verbatim, lang = "markdown"}
+## The demo
+
+```{vhs}
+#| echo: false
+Type "make"
+Enter
+Wait+Screen /done/
+Sleep 2s
+```
+````
+
+The recording is 1600 by 800 pixels with large text, to read well from the
+back of a room and stay sharp on a projector. In any other web page it starts
+by itself, repeats, and has controls. The chunk options `autoplay`, `loop` and
+`controls`, each `true` or `false`, change that. Videos have no sound.
+
+`inst/examples/vhs.qmd` is a complete deck.
+
+## It starts where the document is
+
+Here the document's shell gets a function and a variable:
+
+
+``` bash
+name=conch
+rainbow() {
+  for i in 31 33 32 36 34 35; do printf '\033[%sm%s ' "$i" "$1"; done
+  printf '\033[0m\n'
+}
+```
+
+The terminal knows both, though nothing in the tape says so:
+
+
+``` vhs
+Type "rainbow $name"
+Sleep 500ms
+Enter
+Sleep 2s
+```
+
+
+
+```{=html}
+<video src="vhs-unnamed-chunk-5-1.mp4" autoplay loop controls muted playsinline aria-label="The rainbow function prints the word conch in six colors." style="max-width: 100%;"></video>
+```
+
+
+
+It has the session's folder, variables, functions, aliases, and the options
+that change what code means, such as `nullglob`. It leaves out the prompt,
+which is VHS's, and options such as `set -e`, which would end the recording at
+the first command that fails. It's a copy, so nothing that the tape does
+changes the session.
+
+If the document has a session of only one of the two shells, that's the one
+that a recording copies; with both, or neither, it's bash. A `Set Shell zsh`
+in the tape, or the chunk option `shell: zsh`, says otherwise, and `session`
+names a session other than the default one. For what VHS can run but conch
+has no session of, such as `Set Shell fish`, the terminal starts fresh.
+
+## Formats
+
+The default is an MP4 video in web pages and revealjs, a picture of the last
+screen in PDF, and a GIF everywhere else, such as GitHub's markdown, Word and
+PowerPoint. `format` picks another: `mp4`, `webm`, `gif` or `png`. As a
+picture, a recording is a way to show a screen just as it looks:
+
+
+``` vhs
+Set Height 300
+Type "rainbow still"
+Enter
+Sleep 500ms
+```
+
+<img src="vhs-unnamed-chunk-6-1.png" alt="A terminal where rainbow has printed the word still in six colors."  />
+
+## The look
+
+`Set` lines at the top of a tape choose the theme, the size and the rest;
+[VHS lists them](https://github.com/charmbracelet/vhs#settings). `vhs themes`
+prints the names of its themes.
+
+
+``` vhs
+Set Theme "Dracula"
+Set FontSize 30
+Set Height 300
+Set WindowBar Colorful
+Type "rainbow Dracula"
+Enter
+Sleep 2s
+```
+
+
+
+```{=html}
+<video src="vhs-unnamed-chunk-7-1.mp4" autoplay loop controls muted playsinline aria-label="The same function in a window with a title bar and a dark purple theme." style="max-width: 100%;"></video>
+```
+
+
+
+To give every recording the same look, put the `Set` lines in an option, in
+the document's setup chunk. A tape's own settings win over these.
+
+```r
+options(conch.vhs.settings = c('Set Theme "Dracula"', "Set FontSize 30"))
+```
+
+## Captions and cross-references
+
+A recording is a figure. `fig-cap`, `fig-alt`, `fig-align` and `out-width`
+work as they do for a plot, and in Quarto a chunk with a label that starts
+with `fig-` gets a number, to refer to in the text:
+
+````{verbatim, lang = "markdown"}
+```{vhs}
+#| label: fig-demo
+#| fig-cap: "The demo, in a terminal."
+#| out-width: 80%
+Type "make"
+Enter
+Sleep 2s
+```
+
+@fig-demo shows how it goes.
+````
+
+## Mistakes in a tape
+
+VHS checks a tape before it runs. An error stops the render, and gives the
+line within the chunk; with `error: true`, it shows in the document instead:
+
+
+``` vhs
+Set FontSize 30
+Enter
+Slep 2s
+#> Error: vhs can't read the tape:
+#>   3 │ Slep 2s
+#>       ^^^^ Invalid command: Slep
+#> 
+#>   3 │ Slep 2s
+#>            ^ Invalid command: 2
+#> 
+#>   3 │ Slep 2s
+#>             ^ Invalid command: s
+```
+
+A command that fails in the terminal is no mistake as far as VHS knows, so
+look at a recording before you show it.
+
+## Caching
+
+A tape plays in real time, so a minute of video takes a minute to record, at
+every render. `cache: true` keeps the recording until the tape or the chunk's
+options change:
+
+````{verbatim, lang = "markdown"}
+```{vhs}
+#| label: demo
+#| cache: true
+Type "make"
+Enter
+Sleep 2s
+```
+````
+
+knitr can't see everything that a recording depends on: a new version of the
+program it runs, say, or what an earlier chunk set up in the session. For the
+first, delete the cache, the folder that ends in `_cache` next to the
+document. For the second, cache that earlier chunk too, and name it in this
+one's `dependson` option.
+
+## What to know
+
+- **Give slow commands time.** `Wait+Screen /pattern/` waits until the screen
+  matches, 15 seconds at most unless you say, as in
+  `Wait+Screen@60s /pattern/`. The chunk option `timeout` limits the whole
+  recording, in seconds.
+- **VHS ignores a setting after the first command**, but for `TypingSpeed`, so
+  the `Set` lines go first. conch warns about a late one.
+- **Aliases and functions** are there, but not the shell's startup files, such
+  as `~/.zshrc`: VHS leaves those out, as conch's sessions do.
+- **On Windows**, `vhs` chunks haven't been tested.
+- **conch never publishes a recording**, even if you have set VHS's own
+  `VHS_PUBLISH`.

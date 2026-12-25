@@ -39,6 +39,16 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh macaulay2
 
+      # (VHS draws the terminal with the system's fonts)
+      - name: Install VHS and ffmpeg
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download --repo charmbracelet/vhs --pattern '*_amd64.deb' --dir "$RUNNER_TEMP"
+          sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP"/vhs*.deb ffmpeg fonts-dejavu-core
+          vhs --version
+
       # (the image has MSYS2, in C:\msys64, where conch looks for zsh)
       - name: Install zsh in MSYS2
         if: runner.os == 'Windows'

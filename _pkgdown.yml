@@ -29,6 +29,9 @@ reference:
   - eng_lean
   - lean_run
   - lean_syntax
+- title: Terminal recordings
+  contents:
+  - eng_vhs
 - title: Sessions
   contents:
   - zsh_restart
@@ -43,3 +46,4 @@ articles:
   - macaulay2
   - matlab
   - lean
+  - vhs
