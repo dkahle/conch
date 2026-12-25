@@ -46,4 +46,7 @@ articles:
   - macaulay2
   - matlab
   - lean
+- title: Recordings
+  navbar: Recordings
+  contents:
   - vhs
