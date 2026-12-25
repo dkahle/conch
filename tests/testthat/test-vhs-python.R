@@ -190,6 +190,7 @@ test_that("the prompt has a color where Python's line editor can take one", {
 test_that("VHS records a Python console, with a clean start", {
   skip_if_no_vhs()
   skip_if(!nzchar(Sys.which("python3")), "no python3")
+  local_format("html")
   local_mocked_bindings(live_python = function() NULL)
   dir <- withr::local_tempdir()
   home <- withr::local_tempdir()

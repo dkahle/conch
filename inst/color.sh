@@ -7,7 +7,8 @@
 # document asks for color, so it wins over a NO_COLOR in the environment. git,
 # grep, diff and GNU's ls only listen to an option, so functions add that, but
 # not in a pipe or a $(...), where another program reads what they print, which
-# is what they would do in a terminal.
+# is what they would do in a terminal. (-ef tells whether two files are the
+# same one. For pipes it never says so on Windows, where /proc has their names.)
 
 if [[ $1 == on ]]; then
   for __conch_v in FORCE_COLOR CLICOLOR_FORCE NO_COLOR TERM; do
@@ -21,7 +22,12 @@ if [[ $1 == on ]]; then
   # (each function runs with `set -x` off, so a trace shows what it always does)
   __conch_f='function NAME {
     { \builtin local __conch_x=$- __conch_s=0 __conch_a __conch_e=; \builtin set +x; } 2>/dev/null
-    if ! [[ /dev/fd/1 -ef /dev/fd/${__conch_fd:-77} ]]; then
+    if ! { [[ /dev/fd/1 -ef /dev/fd/${__conch_fd:-77} ]] || case $OSTYPE in
+      msys* | cygwin*)
+        { __conch_a=$(\command readlink /proc/self/fd/9); } 9>&1 2>/dev/null
+        [[ -n $__conch_a && $__conch_a == "$(\command readlink /proc/self/fd/${__conch_fd:-77} 2>/dev/null)" ]] ;;
+      *) \builtin false ;;
+    esac; }; then
       ( \builtin unset FORCE_COLOR CLICOLOR_FORCE; \command NAME "$@" ) || __conch_s=$?
     elif { TEST; } >/dev/null 2>&1 </dev/null; then
       # an alias may have added --color=auto, which means no color here

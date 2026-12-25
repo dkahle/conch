@@ -107,7 +107,7 @@ test_that("running a session's code again says what came out differently", {
   # nothing from after the error, but all of the code after that
   expect_warning(
     record("(a, b, c)"),
-    paste0("isn't a full copy:\nrunning the session's code again stopped at an error.*, in the code that starts: a = 1;$")
+    "isn't a full copy:\nrunning the session's code again stopped at an error.* in the code that starts: a = 1;$"
   )
   expect_equal(m2_said(vhs$ran(), "(a, b, c)")[1], "o5 = (1, b, 3)")
   # an error that's gone
@@ -162,7 +162,11 @@ test_that("an M2 without `except` copies a session too, but can't quote an error
     list(lines = c("a = 1", "error \"why\""), ok = TRUE, seconds = 0),
     list(lines = "b = 2", ok = TRUE, seconds = 0)
   )
-  expect_match(start_m2(runs, "a")$problems, "wasn't there before, \"why\", in the code that starts: a = 1$")
+  # (older ones, such as 1.25.11, don't have it)
+  has_except <- grepl("= 7\n", start_m2(list(), "try error \"x\" except e do 7")$out, fixed = TRUE)
+  expect_match(start_m2(runs, "a")$problems, paste0(
+    "wasn't there before", if (has_except) ", \"why\",", " in the code that starts: a = 1$"
+  ))
   res <- start_m2(runs, "(a, b)", edit = function(x) sub("except err", "exept err", x))
   expect_equal(m2_said(res$out, "(a, b)")[1], "o4 = (1, 2)")
   expect_match(res$problems, "wasn't there before in the code that starts: a = 1$")
@@ -187,7 +191,7 @@ test_that("on Windows, the recording starts M2 in WSL, with Linux's names for co
   # (names only)
   local_mocked_bindings(
     is_windows = function() TRUE, shell_path = function(shell, ...) if (shell == "bash") "bash" else "/usr/bin/M2",
-    wsl_path = function(path, program) paste0("/mnt", path), find_program = function(path) path
+    wsl_path = function(path, program) paste0("/mnt/", path), find_program = function(path) path
   )
   dir <- withr::local_tempdir()
   start <- macaulay2_start("none", dir)
