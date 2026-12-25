@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Persistent Sessions for Non-R Chunks in knitr and Quarto">
-<meta name="description" content="knitr language engines that run the zsh and bash chunks of an R Markdown or Quarto document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells variables. A mathematica engine does the same for Wolfram Language code, in a long-lived Wolfram kernel, and turns its graphics into figures. A macaulay2 engine does the same for Macaulay2 code, showing each result as Macaulay2 does at its prompt. A matlab engine does the same for MATLAB code, in a long-lived MATLAB process, and turns its figures into the documents figures. A lean engine does the same for Lean 4 code, with a Lake projects packages, such as Mathlib', and can show the goals of a proof.">
-<meta property="og:description" content="knitr language engines that run the zsh and bash chunks of an R Markdown or Quarto document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells variables. A mathematica engine does the same for Wolfram Language code, in a long-lived Wolfram kernel, and turns its graphics into figures. A macaulay2 engine does the same for Macaulay2 code, showing each result as Macaulay2 does at its prompt. A matlab engine does the same for MATLAB code, in a long-lived MATLAB process, and turns its figures into the documents figures. A lean engine does the same for Lean 4 code, with a Lake projects packages, such as Mathlib', and can show the goals of a proof.">
+<meta name="description" content="knitr language engines that run the zsh and bash chunks of an R Markdown or Quarto document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells variables. A mathematica engine does the same for Wolfram Language code, in a long-lived Wolfram kernel, and turns its graphics into figures. A macaulay2 engine does the same for Macaulay2 code, showing each result as Macaulay2 does at its prompt. A matlab engine does the same for MATLAB code, in a long-lived MATLAB process, and turns its figures into the documents figures. A lean engine does the same for Lean 4 code, with a Lake projects packages, such as Mathlib, and can show the goals of a proof. A vhs engine records a terminal that starts as a copy of a shell session, or of the documents R, Python, MATLAB, Mathematica or Macaulay2, as a video or GIF, with VHS.">
+<meta property="og:description" content="knitr language engines that run the zsh and bash chunks of an R Markdown or Quarto document in long-lived shell processes, so variables, functions, aliases, options and the working directory carry over from chunk to chunk. R code can also read and set the shells variables. A mathematica engine does the same for Wolfram Language code, in a long-lived Wolfram kernel, and turns its graphics into figures. A macaulay2 engine does the same for Macaulay2 code, showing each result as Macaulay2 does at its prompt. A matlab engine does the same for MATLAB code, in a long-lived MATLAB process, and turns its figures into the documents figures. A lean engine does the same for Lean 4 code, with a Lake projects packages, such as Mathlib, and can show the goals of a proof. A vhs engine records a terminal that starts as a copy of a shell session, or of the documents R, Python, MATLAB, Mathematica or Macaulay2, as a video or GIF, with VHS.">
 <meta property="og:image" content="https://www.kahle.io/conch/logo.png">
 </head>
 <body>
@@ -46,6 +46,7 @@
     <li><a class="dropdown-item" href="articles/macaulay2.html">Macaulay2</a></li>
     <li><a class="dropdown-item" href="articles/matlab.html">MATLAB</a></li>
     <li><a class="dropdown-item" href="articles/lean.html">Lean</a></li>
+    <li><a class="dropdown-item" href="articles/vhs.html">Terminal recordings</a></li>
   </ul>
 </li>
       </ul>
@@ -181,10 +182,19 @@
 <a href="https://lean-lang.org/install/" class="external-link">Lean</a> 4.25 or later, which is free</td>
 <td><a href="https://www.kahle.io/conch/articles/lean.html">Lean</a></td>
 </tr>
+<tr>
+<td><code>vhs</code></td>
+<td>a recorded copy of the zsh or bash session, or of R, Python, MATLAB, Mathematica or Macaulay2</td>
+<td>
+<a href="https://github.com/charmbracelet/vhs" class="external-link">VHS</a> and ffmpeg, which are free; not tested on Windows</td>
+<td><a href="https://www.kahle.io/conch/articles/vhs.html">Terminal recordings</a></td>
+</tr>
 </tbody>
 </table>
 <p>Each guide, also a vignette (<code><a href="articles/matlab.html">vignette("matlab", package = "conch")</a></code>), goes through one language’s chunks in detail: how their output prints, figures, errors, the chunk options they add, running code from R, and what to know. <code>inst/examples</code> has a complete Quarto document for each language.</p>
+<p>A <code>vhs</code> chunk is the odd one out: a script of what to type in a terminal, which conch records as a video for a slide deck or a web page, or a GIF for GitHub.</p>
 <p>Pandoc colors zsh, bash and MATLAB code on its own. It has no grammar for Lean or Macaulay2, and its Mathematica one colors most of your symbols as built-in functions, so conch comes with a grammar for each: <code><a href="reference/lean_syntax.html">lean_syntax()</a></code>, <code><a href="reference/macaulay2_syntax.html">macaulay2_syntax()</a></code> and <code><a href="reference/mathematica_syntax.html">mathematica_syntax()</a></code> say how to use them.</p>
+<p>Colors that programs print in <code>zsh</code> and <code>bash</code> chunks show in HTML pages, slides and PDFs. Most programs only print them to a terminal; the chunk option <code>colors: true</code> asks for them anyway. The <a href="https://www.kahle.io/conch/articles/bash.html#colors">bash guide</a> has the details.</p>
 </div>
 <div class="section level2">
 <h2 id="chunk-options">Chunk options<a class="anchor" aria-label="anchor" href="#chunk-options"></a>
@@ -208,7 +218,7 @@
 <li>
 <strong>Sessions last as long as the R process</strong>, as R’s own variables do. <code>quarto render</code> and the RStudio buttons start a new R process each time, so every render starts fresh. If you render repeatedly from one R console, start the sessions over between renders with <code>zsh_restart(NULL)</code>, <code>bash_restart(NULL)</code>, <code>mathematica_restart(NULL)</code>, <code>macaulay2_restart(NULL)</code>, <code>matlab_restart(NULL)</code> and <code>lean_restart(NULL)</code>.</li>
 <li>
-<strong>Caching saves no time.</strong> A cached chunk shows its saved output, but conch runs its code again, discarding the output, so later chunks still see its effects. Quarto’s <code>freeze</code> works as usual.</li>
+<strong>Caching saves no time.</strong> A cached chunk shows its saved output, but conch runs its code again, discarding the output, so later chunks still see its effects. (A <code>vhs</code> chunk is the exception: <code>cache: true</code> keeps its recording.) Quarto’s <code>freeze</code> works as usual.</li>
 <li>
 <strong>Don’t cache the setup chunk.</strong> If you turn caching on for every chunk, give the <code><a href="https://www.kahle.io/conch/">library(conch)</a></code> chunk <code>cache: false</code>. knitr skips a cached R chunk that hasn’t changed, so otherwise conch may not load in a later render: <code>zsh</code> and <code>bash</code> chunks then fall back to knitr’s own engines, a new shell for each chunk, and the other languages’ chunks don’t run.</li>
 <li>
@@ -315,6 +325,11 @@
 </tbody>
 </table>
 <p>Each does something conch doesn’t: quarto-term drives any shell or REPL, on Windows too, and shows a real terminal; a Jupyter kernel also works in notebooks; and Verso’s Lean documents link every name, as Lean’s own manuals do.</p>
+</div>
+<div class="section level2">
+<h2 id="acknowledgments">Acknowledgments<a class="anchor" aria-label="anchor" href="#acknowledgments"></a>
+</h2>
+<p>This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

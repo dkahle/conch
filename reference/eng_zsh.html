@@ -30,6 +30,7 @@ long-lived bash process (see zsh_run())."><meta property="og:image" content="htt
     <li><a class="dropdown-item" href="../articles/macaulay2.html">Macaulay2</a></li>
     <li><a class="dropdown-item" href="../articles/matlab.html">MATLAB</a></li>
     <li><a class="dropdown-item" href="../articles/lean.html">Lean</a></li>
+    <li><a class="dropdown-item" href="../articles/vhs.html">Terminal recordings</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -88,7 +89,20 @@ stops the render unless <code>error</code> is <code>TRUE</code>.</p></li>
 <li><p><code>engine.path</code>: the shell to start, e.g. <code>/opt/homebrew/bin/bash</code>. It
 only matters for the chunk that starts a session. The options
 <code>conch.zsh</code> and <code>conch.bash</code> set the default.</p></li>
-</ul><p>On Windows, <code>bash</code> chunks run in the bash that comes with Git for Windows,
+<li><p><code>colors</code>: whether to ask programs for color, <code>FALSE</code> unless
+<code>options(conch.colors = TRUE)</code> says otherwise.</p></li>
+</ul><p>Colors and styles that a program prints, as a terminal's escape codes, show
+in HTML (revealjs slides too) and LaTeX documents. Colors of text are
+adjusted so they can be read on light and dark pages. Every other format,
+and a chunk with <code>results: asis</code>, gets the text without the codes.</p>
+<p>Most programs only print colors to a terminal, which a chunk isn't.
+<code>colors: true</code> asks for them anyway while the chunk runs: it sets the
+environment variables <code>FORCE_COLOR</code> and <code>CLICOLOR_FORCE</code>, which many
+programs look for, unsets <code>NO_COLOR</code>, and gives <code>ls</code>, <code>grep</code>, <code>diff</code> and
+<code>git</code> the option they need, except where another command reads what they
+print, as in <code>ls | wc -l</code>. It does nothing in a format that can't show
+colors.</p>
+<p>On Windows, <code>bash</code> chunks run in the bash that comes with Git for Windows,
 or else in one on the <code>PATH</code> (but not WSL's, which conch can't use) or in
 Rtools's. Give <code>engine.path</code> or <code>conch.bash</code> the path of another <code>bash.exe</code>,
 or of the folder it's installed in. <code>zsh</code> chunks run in the zsh on the

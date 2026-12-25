@@ -96,6 +96,7 @@ for i in {1..$n}; do print -r -- "$i: $fruits"; done
 | `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free; on Windows, in WSL | [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.html) |
 | `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://www.kahle.io/conch/articles/matlab.html) |
 | `lean`, `lean4` | one Lean 4, with a Lake project’s packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://www.kahle.io/conch/articles/lean.html) |
+| `vhs` | a recorded copy of the zsh or bash session, or of R, Python, MATLAB, Mathematica or Macaulay2 | [VHS](https://github.com/charmbracelet/vhs) and ffmpeg, which are free; not tested on Windows | [Terminal recordings](https://www.kahle.io/conch/articles/vhs.html) |
 
 Each guide, also a vignette
 ([`vignette("matlab", package = "conch")`](https://www.kahle.io/conch/articles/matlab.md)),
@@ -103,6 +104,10 @@ goes through one language’s chunks in detail: how their output prints,
 figures, errors, the chunk options they add, running code from R, and
 what to know. `inst/examples` has a complete Quarto document for each
 language.
+
+A `vhs` chunk is the odd one out: a script of what to type in a
+terminal, which conch records as a video for a slide deck or a web page,
+or a GIF for GitHub.
 
 Pandoc colors zsh, bash and MATLAB code on its own. It has no grammar
 for Lean or Macaulay2, and its Mathematica one colors most of your
@@ -112,6 +117,12 @@ symbols as built-in functions, so conch comes with a grammar for each:
 and
 [`mathematica_syntax()`](https://www.kahle.io/conch/reference/mathematica_syntax.md)
 say how to use them.
+
+Colors that programs print in `zsh` and `bash` chunks show in HTML
+pages, slides and PDFs. Most programs only print them to a terminal; the
+chunk option `colors: true` asks for them anyway. The [bash
+guide](https://www.kahle.io/conch/articles/bash.html#colors) has the
+details.
 
 ## Chunk options
 
@@ -139,7 +150,8 @@ Alongside knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
   `matlab_restart(NULL)` and `lean_restart(NULL)`.
 - **Caching saves no time.** A cached chunk shows its saved output, but
   conch runs its code again, discarding the output, so later chunks
-  still see its effects. Quarto’s `freeze` works as usual.
+  still see its effects. (A `vhs` chunk is the exception: `cache: true`
+  keeps its recording.) Quarto’s `freeze` works as usual.
 - **Don’t cache the setup chunk.** If you turn caching on for every
   chunk, give the [`library(conch)`](https://www.kahle.io/conch/) chunk
   `cache: false`. knitr skips a cached R chunk that hasn’t changed, so
@@ -204,3 +216,8 @@ Each does something conch doesn’t: quarto-term drives any shell or REPL,
 on Windows too, and shows a real terminal; a Jupyter kernel also works
 in notebooks; and Verso’s Lean documents link every name, as Lean’s own
 manuals do.
+
+## Acknowledgments
+
+This work was supported in part by a grant of access to OpenAI models
+through the ChatGPT for Academic Researchers program.

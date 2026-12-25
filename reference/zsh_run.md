@@ -49,6 +49,11 @@ bash_run(
 
 The exit status, or the output lines when `intern = TRUE`.
 
+## Details
+
+The output is what the program printed, along with any escape codes for
+colors, which a console that knows them shows as colors.
+
 ## Examples
 
 ``` r

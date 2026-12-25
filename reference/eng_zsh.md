@@ -47,6 +47,23 @@ Besides the usual chunk options (`eval`, `echo`, `include`, `results`,
   only matters for the chunk that starts a session. The options
   `conch.zsh` and `conch.bash` set the default.
 
+- `colors`: whether to ask programs for color, `FALSE` unless
+  `options(conch.colors = TRUE)` says otherwise.
+
+Colors and styles that a program prints, as a terminal's escape codes,
+show in HTML (revealjs slides too) and LaTeX documents. Colors of text
+are adjusted so they can be read on light and dark pages. Every other
+format, and a chunk with `results: asis`, gets the text without the
+codes.
+
+Most programs only print colors to a terminal, which a chunk isn't.
+`colors: true` asks for them anyway while the chunk runs: it sets the
+environment variables `FORCE_COLOR` and `CLICOLOR_FORCE`, which many
+programs look for, unsets `NO_COLOR`, and gives `ls`, `grep`, `diff` and
+`git` the option they need, except where another command reads what they
+print, as in `ls | wc -l`. It does nothing in a format that can't show
+colors.
+
 On Windows, `bash` chunks run in the bash that comes with Git for
 Windows, or else in one on the `PATH` (but not WSL's, which conch can't
 use) or in Rtools's. Give `engine.path` or `conch.bash` the path of

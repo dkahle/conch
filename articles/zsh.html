@@ -43,6 +43,7 @@
     <li><a class="dropdown-item" href="../articles/macaulay2.html">Macaulay2</a></li>
     <li><a class="dropdown-item" href="../articles/matlab.html">MATLAB</a></li>
     <li><a class="dropdown-item" href="../articles/lean.html">Lean</a></li>
+    <li><a class="dropdown-item" href="../articles/vhs.html">Terminal recordings</a></li>
   </ul>
 </li>
       </ul>
@@ -169,14 +170,39 @@ conch says so, and the next chunk gets a fresh shell. <code>exit</code>
 ends the session the same way.</p>
 </div>
 <div class="section level2">
+<h2 id="colors">Colors<a class="anchor" aria-label="anchor" href="#colors"></a>
+</h2>
+<p>Colors that a program prints, as a terminal’s escape codes, show in
+web pages, slides and PDFs. (Word, GitHub’s markdown and other formats
+get the text without the codes.)</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'\033[32mpassed\033[0m, \033[1;31mfailed\033[0m, \033[7minverse\033[0m\n'</span></span></code></pre></div>
+<pre><code><span><span class="co">#&gt; passed, failed, inverse</span></span></code></pre>
+<p>Most programs only print colors to a terminal, though, and a chunk
+isn’t one. <code>colors: true</code> asks for them anyway:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'apple\nfig\nkiwi\n'</span> <span class="kw">|</span> <span class="fu">grep</span> i</span></code></pre></div>
+<pre><code><span><span class="co">#&gt; fig</span></span>
+<span><span class="co">#&gt; kiwi</span></span></code></pre>
+<p>It sets <code>FORCE_COLOR</code> and <code>CLICOLOR_FORCE</code>,
+which many programs look for, while the chunk runs, and gives
+<code>ls</code>, <code>grep</code>, <code>diff</code> and
+<code>git</code> the option they need. What another command reads, as in
+<code>ls | wc -l</code>, stays plain.
+<code>options(conch.colors = TRUE)</code> in the setup chunk does this
+for every zsh and bash chunk, and <code>colors: false</code> leaves it
+out of one. If a program still prints no color, look for an option such
+as <code>--color=always</code> in its help.</p>
+<p>The colors are a little different from your terminal’s: conch makes
+each one dark or light enough to read on a light or a dark page.</p>
+</div>
+<div class="section level2">
 <h2 id="sessions">Sessions<a class="anchor" aria-label="anchor" href="#sessions"></a>
 </h2>
 <p>The <code>session</code> chunk option names the shell a chunk runs
 in; the default is <code>"default"</code>. Each name is a zsh of its
 own, so two can run side by side:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># a second zsh, which has no $name</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> <span class="st">"name is '</span><span class="va">${name</span><span class="op">-</span><span class="st">unset</span><span class="va">}</span><span class="st">' here"</span></span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; name is 'unset' here</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># a second zsh, which has no $name</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> <span class="st">"name is '</span><span class="va">${name</span><span class="op">-</span><span class="st">unset</span><span class="va">}</span><span class="st">' here"</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; name is 'unset' here</span></span></code></pre></div>
 <p><code>inst/examples/netcat.qmd</code>, in the installed package, has
 two zsh sessions talk to each other through netcat.</p>
 </div>
@@ -186,23 +212,23 @@ two zsh sessions talk to each other through netcat.</p>
 <p>R code can read the shell’s variables and set them, so R and zsh
 chunks can work together, even in the text: this shell’s
 <code>$name</code>, from inline R code, is conch.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/zsh_get.html">zsh_get</a></span><span class="op">(</span><span class="st">"name"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "conch"</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/zsh_set.html">zsh_set</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3</span>, fruits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"apple"</span>, <span class="st">"fig"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="dt">{</span><span class="dv">1</span><span class="dt">..</span><span class="va">$n</span><span class="dt">}</span><span class="kw">;</span> <span class="cf">do</span> <span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> <span class="st">"</span><span class="va">$i</span><span class="st">: </span><span class="va">$fruits</span><span class="st">"</span><span class="kw">;</span> <span class="cf">done</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt; 1: apple fig</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; 2: apple fig</span></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; 3: apple fig</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="dt">{</span><span class="dv">1</span><span class="dt">..</span><span class="va">$n</span><span class="dt">}</span><span class="kw">;</span> <span class="cf">do</span> <span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> <span class="st">"</span><span class="va">$i</span><span class="st">: </span><span class="va">$fruits</span><span class="st">"</span><span class="kw">;</span> <span class="cf">done</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; 1: apple fig</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 2: apple fig</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 3: apple fig</span></span></code></pre></div>
 <p><code><a href="../reference/zsh_get.html">zsh_get()</a></code> returns scalars as strings, integers and
 floats as numbers, arrays as character vectors, and associative arrays
 as named character vectors, sorted by key. <code><a href="../reference/zsh_set.html">zsh_set()</a></code> turns
 length-one vectors into scalars, longer ones into arrays, and named ones
 into associative arrays.</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="bu">typeset</span> <span class="at">-i</span> <span class="va">count</span><span class="op">=</span>42</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="bu">typeset</span> <span class="at">-A</span> <span class="va">ages</span><span class="op">=</span><span class="va">(</span>ann 31 bob 27<span class="va">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="bu">typeset</span> <span class="at">-i</span> <span class="va">count</span><span class="op">=</span>42</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="bu">typeset</span> <span class="at">-A</span> <span class="va">ages</span><span class="op">=</span><span class="va">(</span>ann 31 bob 27<span class="va">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/zsh_get.html">zsh_get</a></span><span class="op">(</span><span class="st">"count"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 42</span></span>
 <span></span>
@@ -212,7 +238,7 @@ into associative arrays.</p>
 <p><code><a href="../reference/zsh_run.html">zsh_run()</a></code> runs code in a session from R. It prints the
 output, or with <code>intern = TRUE</code> returns the lines, as
 <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code> does:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/zsh_run.html">zsh_run</a></span><span class="op">(</span><span class="st">"print -l $fruits"</span>, intern <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "apple" "fig"</span></span></code></pre></div>
 <p><code><a href="../reference/zsh_restart.html">zsh_restart()</a></code> kills a session; the next chunk or call
@@ -239,6 +265,10 @@ status stops the render unless <code>error: true</code>.</li>
 <code>/opt/homebrew/bin/zsh</code>. It only matters to the chunk that
 starts a session. <code>options(conch.zsh = )</code> sets the
 default.</li>
+<li>
+<code>colors</code>: whether to ask programs for color, as above.
+<code>options(conch.colors = )</code> sets the default, which is
+<code>FALSE</code>.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -271,9 +301,9 @@ so it runs ahead of the chunk’s own line numbers when a chunk has
 several commands. Messages use the chunk’s line numbers.</li>
 <li>
 <strong>Output goes through pipes, not a terminal.</strong> That
-means no colors, <code>ls</code> prints one name per line, and a
-program’s stdout and stderr can interleave differently than they would
-in a terminal. knitr’s built-in engine behaves the same way.</li>
+means programs print colors only when asked to (see <a href="#colors">Colors</a>), <code>ls</code> prints one name per line,
+and a program’s stdout and stderr can interleave differently than they
+would in a terminal. knitr’s built-in engine behaves the same way.</li>
 <li>
 <strong>Background jobs</strong> (<code>cmd &amp;</code>) can print
 into a later chunk’s output.</li>

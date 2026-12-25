@@ -11,7 +11,10 @@ showing each result as 'Macaulay2' does at its prompt. A 'matlab' engine
 does the same for 'MATLAB' code, in a long-lived 'MATLAB' process, and
 turns its figures into the document's figures. A 'lean' engine does the
 same for 'Lean' 4 code, with a 'Lake' project's packages, such as
-'Mathlib', and can show the goals of a proof.
+'Mathlib', and can show the goals of a proof. A 'vhs' engine records a
+terminal that starts as a copy of a shell session, or of the document's
+R, 'Python', 'MATLAB', 'Mathematica' or 'Macaulay2', as a video or
+'GIF', with 'VHS'.
 
 ## See also
 

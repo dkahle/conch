@@ -52,6 +52,11 @@
 - [`lean_syntax()`](https://www.kahle.io/conch/reference/lean_syntax.md)
   : Color Lean code
 
+## Terminal recordings
+
+- [`eng_vhs()`](https://www.kahle.io/conch/reference/eng_vhs.md) : The
+  knitr engine for vhs chunks: terminal recordings
+
 ## Sessions
 
 - [`zsh_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
