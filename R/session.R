@@ -26,6 +26,7 @@ get_session <- function(shell, session = "default", path = NULL, timeout = Inf) 
   env <- shell_env(shell)
   if (shell == "macaulay2") {
     the$m2_programs[[session]] <- program
+    the$m2_logs[[session]] <- new_m2_log()
     if (in_wsl(program)) {
       command <- wsl_command(program, shell_args(shell))
       env <- wsl_env()

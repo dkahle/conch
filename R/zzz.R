@@ -3,6 +3,8 @@ the$line_maps <- new.env(parent = emptyenv())
 the$groups <- list()
 the$wsl_dirs <- list()
 the$m2_programs <- list()
+the$matlab_programs <- list()
+the$m2_logs <- list()
 
 .onLoad <- function(libname, pkgname) {
   # knitr's own zsh and bash engines start a new shell for every chunk; take

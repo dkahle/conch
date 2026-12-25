@@ -18,6 +18,37 @@
 #' session itself. When there's no session yet, the terminal starts with a new
 #' shell in the document's folder.
 #'
+#' The chunk option `shell` (or a `Set Shell` in the tape) can also name a
+#' language, for a recording of its console. It starts as a copy of what the
+#' document has set up in that language, with a warning about what it finds that
+#' it can't copy:
+#'
+#' * `shell: R` copies the document's own R: its folder, its objects, its
+#'   packages (but conch), its random seed, and the options that change how R
+#'   prints numbers and fits models.
+#' * `shell: python` copies the Python that the document's `python` chunks use,
+#'   with reticulate: its variables, functions, classes, modules, folder,
+#'   `sys.path` and random state. If there's none running, it's a new `python3`,
+#'   or the one in the environment variable `RETICULATE_PYTHON`. This takes
+#'   Python 3.8 or later.
+#' * `shell: matlab` copies a `matlab` session: its variables, the functions and
+#'   classes that chunks define, its folder, path, random state and `format`.
+#'   MATLAB needs about half a minute to start for each recording, so use
+#'   `cache: true`. Not on Windows.
+#' * `shell: mathematica` (or `wolfram`) copies a `mathematica` session to a
+#'   Wolfram kernel's text console: its folder, definitions, packages, changed
+#'   options, settings and random state, with `%` as its last result. It takes a
+#'   second kernel, and a license often allows only two at a time.
+#' * `shell: macaulay2` (or `m2`) copies a `macaulay2` session, with its output
+#'   numbers and random numbers. Macaulay2 can't save these, so the recording
+#'   runs the session's code again before it starts, with all that the code
+#'   does, such as writing files. To leave slow code out, give the recording a
+#'   session of its own.
+#'
+#' Plots don't show in any of these, since a terminal would open a window for
+#' one. What only works in the process that made it, such as an open file or a
+#' database connection, has to be made again in the tape.
+#'
 #' conch picks the output file, so the tape needs no `Output` line; it leaves
 #' out one for a GIF, MP4 or WebM. Any `Set` lines go at the top of the tape,
 #' as always. To give every recording the same look, put `Set` lines in the
@@ -33,10 +64,15 @@
 #' * `format`: `"mp4"`, `"webm"`, `"gif"`, or `"png"` for a still of the last
 #'   screen. The default is `"mp4"` in HTML and revealjs, `"png"` in PDF, and
 #'   `"gif"` in other formats, such as GitHub markdown and Word.
-#' * `session`: the session to copy, `"default"` unless you say otherwise.
-#' * `shell`: which shell to record, `"zsh"` or `"bash"`, when the tape has no
-#'   `Set Shell`. The default is the one that has a session by that name, or
-#'   `"bash"` if both or neither do.
+#' * `session`: the session to copy, `"default"` unless you say otherwise. (R
+#'   and Python have only one.)
+#' * `shell`: what to record, `"zsh"`, `"bash"` or one of the languages above,
+#'   when the tape has no `Set Shell`. The default is the shell that has a
+#'   session by that name, or `"bash"` if both or neither do.
+#' * `colors`: whether programs show colors, `TRUE` unless
+#'   `options(conch.colors = FALSE)` says otherwise. In a `zsh` or `bash`
+#'   recording, `ls`, `grep` and `diff` then use them too, unless the session
+#'   has its own alias or function by that name.
 #' * `autoplay`, `loop` and `controls`: how a video plays. In revealjs, it
 #'   starts when its slide comes up, plays once and has no controls. In other
 #'   HTML, it starts by itself, loops and has controls.
@@ -140,7 +176,12 @@ record_tape <- function(lines, format, options) {
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   dir <- if (is_windows()) forward_slashes(dir) else dir
 
-  start <- shell_start(shell, session, dir, unlist(lapply(tape$body, tape_env)))
+  start <- shell_start(shell, session, dir, unlist(lapply(tape$body, tape_env)), records_color(options))
+  if (!is.null(console_language(shell))) {
+    # (VHS doesn't know these)
+    tape <- lapply(tape, function(x) x[!grepl("^\\s*Set\\s+Shell\\s", x)])
+    shell <- "bash"
+  }
   recorded <- file.path(dir, paste0("recording.", format))
   file <- file.path(dir, "conch.tape")
   write_code(c(
@@ -148,7 +189,7 @@ record_tape <- function(lines, format, options) {
     drop_settings(settings, tape$head),
     paste("Set Shell", shell),
     tape$head,
-    if (!is.null(start$file)) c(hidden_start(start$file), if (!starts_hidden(tape$body)) "Show"),
+    if (!is.null(start$file)) c(hidden_start(start$file, start$wait, start$ready), if (!starts_hidden(tape$body)) "Show"),
     tape$body,
     # (the wait gives VHS before version 2 the time to take the picture)
     if (format == "png") c(paste("Screenshot", tape_quote(recorded)), "Sleep 100ms")
@@ -159,6 +200,10 @@ record_tape <- function(lines, format, options) {
   if (res$timeout) stop("vhs didn't finish within ", timeout, " seconds", call. = FALSE)
   if (res$status != 0 || !file.exists(recorded)) {
     stop("vhs couldn't record the tape", with_output(vhs_messages(res)), call. = FALSE)
+  }
+  if (!is.null(start$problems) && file.exists(start$problems)) {
+    problems <- paste(readLines(start$problems, warn = FALSE), collapse = "\n")
+    warning("the recording's console isn't a full copy", with_output(problems), call. = FALSE)
   }
   dest <- recording_path(format, options)
   dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
@@ -327,8 +372,11 @@ is_live <- function(shell, session) {
 
 # What it takes for VHS's shell to be a copy of the session: `file`, for it to
 # source, and `path` and `env`, for vhs to find the same shell program. `skip`
-# names variables to leave alone.
-shell_start <- function(shell, session, dir, skip = character()) {
+# names variables to leave alone. (A console of another language comes with more;
+# see bash_start().)
+shell_start <- function(shell, session, dir, skip = character(), colors = TRUE) {
+  language <- console_language(shell)
+  if (!is.null(language)) return(console_start(language, session, dir, colors))
   if (!shell %in% c("zsh", "bash")) {
     # (VHS would record an empty terminal)
     if (!nzchar(Sys.which(shell))) stop("can't find the shell ", shell, call. = FALSE)
@@ -341,19 +389,55 @@ shell_start <- function(shell, session, dir, skip = character()) {
   } else {
     program <- find_program(shell_path(shell))
   }
-  # vhs runs the first zsh or bash on the PATH
-  path <- if (is_windows()) {
-    dirname(program)
-  } else if (program != find_program(shell)) {
+  file <- file.path(dir, "start")
+  code <- if (live) state_code(state, shell, skip) else state_code(NULL, shell)
+  write_code(c(color_variables(colors, skip), code, if (colors) color_aliases), file)
+  list(file = file, path = path_to(program, shell, dir), env = shell_env(shell))
+}
+
+# A recording shows colors unless told not to, as most people's terminals do.
+records_color <- function(options) {
+  colors <- options$colors %||% getOption("conch.colors", TRUE)
+  if (!isTRUE(colors) && !isFALSE(colors)) stop("`colors` must be TRUE or FALSE", call. = FALSE)
+  colors
+}
+
+# Shell code for the variables that programs look at. (They come before the
+# session's own, which win. CLICOLOR is for macOS's ls.)
+color_variables <- function(colors, skip = character()) {
+  if (colors) {
+    unset <- "NO_COLOR"
+    set <- c(CLICOLOR = "1", COLORTERM = "truecolor")
+  } else {
+    unset <- c("CLICOLOR", "CLICOLOR_FORCE", "FORCE_COLOR", "COLORTERM")
+    set <- c(NO_COLOR = "1")
+  }
+  unset <- setdiff(unset, skip)
+  set <- set[!names(set) %in% skip]
+  c(
+    if (length(unset)) paste("\\builtin unset", paste(unset, collapse = " ")),
+    if (length(set)) paste("\\builtin export", paste0(names(set), "=", set, collapse = " "))
+  )
+}
+
+# These need an option to use colors, which a system's own startup files often
+# give them. (An older macOS has an ls and a diff without it.)
+color_aliases <- sprintf(
+  paste(
+    "\\builtin alias %1$s >/dev/null 2>&1 || \\builtin typeset -f %1$s >/dev/null 2>&1 ||",
+    "! \\command %1$s --color=auto %2$s >/dev/null 2>&1 || \\builtin alias %1$s='%1$s --color=auto'"
+  ),
+  c("ls", "grep", "diff"), c("-d /", "x <<<x", "/dev/null /dev/null")
+)
+
+# The folder to put first on the PATH, if any, for vhs to run this program: it
+# runs the first zsh or bash there.
+path_to <- function(program, shell, dir) {
+  if (is_windows()) return(dirname(program))
+  if (program != find_program(shell)) {
     file.symlink(program, file.path(dir, shell))
     dir
   }
-  start <- list(path = path, env = shell_env(shell))
-  if (live) {
-    start$file <- file.path(dir, "start")
-    write_code(state_code(state, shell, skip), start$file)
-  }
-  start
 }
 
 find_program <- function(path) {
@@ -411,6 +495,8 @@ own_variables <- paste0("^(", paste(
 # clear screen. (Options go before functions, whose code may need them, and
 # aliases last, so that they change nothing here.)
 state_code <- function(state, shell, skip = character()) {
+  # (without a session to copy, there's only the screen to clear)
+  if (is.null(state)) return(c(if (shell == "zsh") "\\builtin fc -p", clear_screen))
   x <- state$changes
   x <- x[!(x$kind == "variable" & (grepl(own_variables, x$name) | x$name %in% skip)), ]
   x <- x[!grepl("^__conch", x$name), ]
@@ -421,23 +507,78 @@ state_code <- function(state, shell, skip = character()) {
     x$code[x$kind == "function"],
     # (or the up arrow would bring back the line that VHS types to run this)
     if (shell == "zsh") "\\builtin fc -p",
-    "\\builtin printf '\\033[H\\033[2J\\033[3J'",
+    clear_screen,
     x$code[x$kind == "alias"]
   )
 }
+
+clear_screen <- "\\builtin printf '\\033[H\\033[2J\\033[3J'"
 
 # The part of the tape that runs that code, off camera. VHS can only type, so
 # wait until the line shows, press Enter, and wait until it's gone and the
 # screen has a prompt, whatever that looks like. The line has a ^ in it to know
 # it by.
-hidden_start <- function(file) {
+hidden_start <- function(file, wait = NULL, ready = NULL) {
   c(
     "Hide",
     paste("Type@1ms", tape_quote(paste0(" . ", sh_quote(file), " '^'"))),
     "Wait+Screen@30s /\\^/",
     "Enter",
-    "Wait+Screen@30s /^[^^]*[^^\\s][^^]*$/",
+    sprintf("Wait+Screen@%s /%s/", wait %||% "30s", ready %||% "^[^^]*[^^\\s][^^]*$"),
     "Sleep 100ms"
+  )
+}
+
+# ---- consoles of other languages ----
+
+# The languages whose console a recording can start where the document is, by
+# the names that `shell` and `Set Shell` take. Each has a <language>_start() in
+# a file of its own, which returns what bash_start() does.
+console_names <- c(
+  r = "r",
+  python = "python", python3 = "python",
+  matlab = "matlab",
+  mathematica = "mathematica", wolfram = "mathematica",
+  macaulay2 = "macaulay2", m2 = "macaulay2"
+)
+
+# The language that a `shell` names; NULL for a real shell.
+console_language <- function(shell) {
+  found <- unname(console_names[tolower(shell)])
+  if (!is.na(found)) found
+}
+
+console_start <- function(language, session, dir, colors) {
+  switch(language,
+    r = r_start(dir, colors),
+    python = python_start(dir, colors),
+    matlab = matlab_start(session, dir, colors),
+    mathematica = mathematica_start(session, dir, colors),
+    macaulay2 = macaulay2_start(session, dir, colors)
+  )
+}
+
+# As shell_start(), for a console: VHS has only shells, so it starts bash,
+# and that runs `lines`, whose last one execs the program. CONCH_WIDTH is the
+# terminal's width in columns, if it has one, and CONCH_PROMPT the escape code
+# for the color of VHS's own prompts, if there are to be colors. The program
+# has to clear the screen when it's ready, since that's how the tape knows. It
+# can write what it couldn't copy to the file `problems`, for conch to warn
+# about. If it can print more than a screenful before it's ready, `ready` is a
+# pattern for the whole screen once it is.
+bash_start <- function(lines, dir, colors = TRUE, wait = "120s", ready = NULL) {
+  file <- file.path(dir, "start")
+  write_code(c(
+    "size=$(\\command stty size 2>/dev/null)",
+    "\\export CONCH_WIDTH=\"${size#* }\"",
+    paste0("\\export CONCH_PROMPT=", if (colors) "$'\\033[38;2;90;86;224m'"),
+    color_variables(colors),
+    lines
+  ), file)
+  bash <- find_program(shell_path("bash"))
+  list(
+    file = file, path = path_to(bash, "bash", dir), env = shell_env("bash"),
+    problems = file.path(dir, "problems"), wait = wait, ready = ready
   )
 }
 

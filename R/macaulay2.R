@@ -204,12 +204,16 @@ run_m2 <- function(lines, session = "default", timeout = Inf, path = NULL,
   end <- sprintf(
     '(try conch\'end %1$s else stdio << "\\n" << %1$s << ":end:4\\n" << flush);', m2_quote(tok)
   )
+  began <- Sys.time()
   p$write_input(paste0(run, "\n", end, "\n"))
   res <- read_result(p, tok, timeout)
   # (status 3: the code ran `exit` or `restart`, which ends the session)
   if (res$state == "done" && res$status == 3) res$state <- "ended"
   if (res$state == "done" && res$status == 4) res$state <- "broken"
   if (res$state != "done") forget_session("macaulay2", session)
+  # (for a recording of the session; see vhs-macaulay2.R)
+  seconds <- as.numeric(difftime(Sys.time(), began, units = "secs"))
+  if (res$state == "done") log_m2(session, lines, res$status == 0, seconds)
 
   stopped <- res$state != "done" || res$status != 0
   units <- m2_units(res$output, tok, length(lines), end, stopped)

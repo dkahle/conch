@@ -31,6 +31,38 @@ with its variables, functions and aliases. Nothing the tape does changes the
 session itself. When there's no session yet, the terminal starts with a new
 shell in the document's folder.
 
+The chunk option \code{shell} (or a \verb{Set Shell} in the tape) can also name a
+language, for a recording of its console. It starts as a copy of what the
+document has set up in that language, with a warning about what it finds that
+it can't copy:
+\itemize{
+\item \code{shell: R} copies the document's own R: its folder, its objects, its
+packages (but conch), its random seed, and the options that change how R
+prints numbers and fits models.
+\item \code{shell: python} copies the Python that the document's \code{python} chunks use,
+with reticulate: its variables, functions, classes, modules, folder,
+\code{sys.path} and random state. If there's none running, it's a new \code{python3},
+or the one in the environment variable \code{RETICULATE_PYTHON}. This takes
+Python 3.8 or later.
+\item \code{shell: matlab} copies a \code{matlab} session: its variables, the functions and
+classes that chunks define, its folder, path, random state and \code{format}.
+MATLAB needs about half a minute to start for each recording, so use
+\code{cache: true}. Not on Windows.
+\item \code{shell: mathematica} (or \code{wolfram}) copies a \code{mathematica} session to a
+Wolfram kernel's text console: its folder, definitions, packages, changed
+options, settings and random state, with \verb{\%} as its last result. It takes a
+second kernel, and a license often allows only two at a time.
+\item \code{shell: macaulay2} (or \code{m2}) copies a \code{macaulay2} session, with its output
+numbers and random numbers. Macaulay2 can't save these, so the recording
+runs the session's code again before it starts, with all that the code
+does, such as writing files. To leave slow code out, give the recording a
+session of its own.
+}
+
+Plots don't show in any of these, since a terminal would open a window for
+one. What only works in the process that made it, such as an open file or a
+database connection, has to be made again in the tape.
+
 conch picks the output file, so the tape needs no \code{Output} line; it leaves
 out one for a GIF, MP4 or WebM. Any \code{Set} lines go at the top of the tape,
 as always. To give every recording the same look, put \code{Set} lines in the
@@ -45,10 +77,15 @@ these chunks understand:
 \item \code{format}: \code{"mp4"}, \code{"webm"}, \code{"gif"}, or \code{"png"} for a still of the last
 screen. The default is \code{"mp4"} in HTML and revealjs, \code{"png"} in PDF, and
 \code{"gif"} in other formats, such as GitHub markdown and Word.
-\item \code{session}: the session to copy, \code{"default"} unless you say otherwise.
-\item \code{shell}: which shell to record, \code{"zsh"} or \code{"bash"}, when the tape has no
-\verb{Set Shell}. The default is the one that has a session by that name, or
-\code{"bash"} if both or neither do.
+\item \code{session}: the session to copy, \code{"default"} unless you say otherwise. (R
+and Python have only one.)
+\item \code{shell}: what to record, \code{"zsh"}, \code{"bash"} or one of the languages above,
+when the tape has no \verb{Set Shell}. The default is the shell that has a
+session by that name, or \code{"bash"} if both or neither do.
+\item \code{colors}: whether programs show colors, \code{TRUE} unless
+\code{options(conch.colors = FALSE)} says otherwise. In a \code{zsh} or \code{bash}
+recording, \code{ls}, \code{grep} and \code{diff} then use them too, unless the session
+has its own alias or function by that name.
 \item \code{autoplay}, \code{loop} and \code{controls}: how a video plays. In revealjs, it
 starts when its slide comes up, plays once and has no controls. In other
 HTML, it starts by itself, loops and has controls.

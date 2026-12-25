@@ -15,7 +15,8 @@ Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
     process, and turns its figures into the document's figures. A 'lean'
     engine does the same for 'Lean' 4 code, with a 'Lake' project's
     packages, such as 'Mathlib', and can show the goals of a proof. A 'vhs'
-    engine records a terminal that starts as a copy of a shell session, as a
+    engine records a terminal that starts as a copy of a shell session, or of
+    the document's R, 'Python', 'MATLAB', 'Mathematica' or 'Macaulay2', as a
     video or 'GIF', with 'VHS'.
 License: MIT + file LICENSE
 URL: https://www.kahle.io/conch/, https://github.com/dkahle/conch
@@ -28,6 +29,7 @@ Imports:
     processx
 Suggests:
     png,
+    reticulate,
     rmarkdown,
     testthat (>= 3.0.0),
     withr
