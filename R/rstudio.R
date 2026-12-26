@@ -24,6 +24,8 @@ rstudio_options <- function(options) {
   options
 }
 
+rstudio_not_run <- function() list("(This chunk doesn't run, because of its eval option.)\n")
+
 # The chunk's pieces of output as RStudio takes them: text (with math as its TeX code) and
 # figures. `problem` is what stopped the chunk, if anything did.
 rstudio_output <- function(pieces, options, problem = NULL) {

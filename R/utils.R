@@ -21,6 +21,10 @@ sh_quote <- function(x) {
 
 forward_slashes <- function(path) chartr("\\", "/", path)
 
+# (Up to R 4.5, substring() stops at the millionth character unless told otherwise, and output
+# can be longer than that.)
+substring <- function(text, first, last = .Machine$integer.max) base::substring(text, first, last)
+
 # tempfile(), as a path that shell code can use too: on Windows, tempfile()
 # puts backslashes in it.
 temp_path <- function(pattern, fileext = "") {

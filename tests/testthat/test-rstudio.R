@@ -139,6 +139,7 @@ test_that("a recording shows in RStudio as a GIF, or as a still", {
     expect_true(file.exists(out[[1]]))
   }
   expect_equal(shown(run_in_rstudio("vhs", "Type \"a\"", format = "png")), "<png>")
+  expect_match(shown(run_in_rstudio("vhs", "Type \"a\"", eval = FALSE)), "doesn't run")
   expect_error(run_in_rstudio("vhs", "Type \"a\"", format = "avi"), "must be one of")
   expect_error(run_in_rstudio("vhs", "Bogus"), "^vhs can't read the tape")
   expect_match(shown(run_in_rstudio("vhs", "Bogus", error = TRUE)), "^Error: vhs can't read the tape")

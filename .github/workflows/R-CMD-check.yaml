@@ -36,12 +36,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # (without a display, Octave draws with gnuplot, and that needs Ghostscript)
+      # (without a display, Octave draws with gnuplot, and that needs Ghostscript;
+      # its text needs the font, which is only a recommended package)
       - name: Install zsh, Macaulay2, Singular and Octave
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends zsh macaulay2 singular octave gnuplot-nox ghostscript
+          sudo apt-get install -y --no-install-recommends zsh macaulay2 \
+            singular octave gnuplot-nox ghostscript fonts-freefont-otf
 
       # (VHS draws the terminal with the system's fonts)
       - name: Install VHS and ffmpeg

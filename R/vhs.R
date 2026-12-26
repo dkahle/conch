@@ -97,7 +97,10 @@
 #' @return The chunk's output, for knitr.
 #' @export
 eng_vhs <- function(options) {
+  in_rstudio <- in_rstudio_chunk()
+  if (in_rstudio) options <- rstudio_options(options)
   if (!isTRUE(options$eval)) {
+    if (in_rstudio) return(rstudio_not_run())
     return(knitr::engine_output(options, options$code, ""))
   }
   lines <- as_lines(options$code)
@@ -111,7 +114,7 @@ eng_vhs <- function(options) {
   )
   hidden <- identical(options$results, "hide") || identical(options$fig.show, "hide")
   pieces <- interleave(lines, 1L, "", options, function(x) if (hidden) list() else list(out))
-  if (in_rstudio_chunk()) return(rstudio_output(pieces, options))
+  if (in_rstudio) return(rstudio_output(pieces, options))
   # (or Quarto would add the caption that the video already has)
   if (inherits(out, "knit_asis") && !quarto_captions(options)) options$fig.cap <- NULL
   knitr::engine_output(options, out = pieces)

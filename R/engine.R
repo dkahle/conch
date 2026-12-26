@@ -66,7 +66,7 @@ eng_shell <- function(options, shell) {
   in_rstudio <- in_rstudio_chunk()
   if (in_rstudio) options <- rstudio_options(options)
   if (!isTRUE(options$eval)) {
-    if (in_rstudio) return(list("(This chunk doesn't run, because of its eval option.)\n"))
+    if (in_rstudio) return(rstudio_not_run())
     return(knitr::engine_output(options, options$code, ""))
   }
   res <- run_options(options, shell)

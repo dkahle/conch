@@ -48,6 +48,7 @@ test_that("run_chunk() has the options a render would have", {
   local_fresh_sessions("bash")
   dir <- withr::local_tempdir()
   withr::local_dir(withr::local_tempdir())
+  here <- getwd()
   # those that a setup chunk has set, and R code, too
   old <- knitr::opts_chunk$get("session")
   knitr::opts_chunk$set(session = "ours")
@@ -60,7 +61,7 @@ test_that("run_chunk() has the options a render would have", {
   # a session starts in the document's folder
   local_fresh_sessions("bash")
   expect_equal(run_at("```{bash}\nbasename \"$PWD\"<>\n```", file.path(dir, "a.qmd")), basename(dir))
-  expect_equal(getwd(), normalizePath("."))
+  expect_equal(getwd(), here)
 })
 
 test_that("a chunk that fails shows its output, then the error", {
@@ -133,6 +134,19 @@ test_that("a figure shows as a plot, and a recording in the viewer", {
   expect_match(seen, "<img src='data:image/gif;base64,", fixed = TRUE)
   withr::local_options(viewer = NULL)
   expect_output(show_piece(knitr::include_graphics(copy(".gif"))), "The picture is in .*html")
+})
+
+test_that("run_chunk() records a tape, and shows only the recording", {
+  local_fake_vhs()
+  withr::local_dir(withr::local_tempdir())
+  seen <- NULL
+  withr::local_options(viewer = function(url, ...) seen <<- readLines(url))
+  tape <- "```{vhs demo}\nType \"a\"\nSleep 500ms<>\nEnter\n```"
+  expect_equal(run_at(tape), "")
+  expect_match(seen, "<img src='data:image/gif;base64,", fixed = TRUE)
+  expect_length(dir(), 0)
+  expect_match(run_at(sub("demo", "demo, eval=FALSE", tape)), "doesn't run")
+  expect_error(run_at("```{vhs}\nBogus<>\n```"), "vhs can't read the tape")
 })
 
 test_that("a figure from a chunk is drawn, large enough for its pane", {
