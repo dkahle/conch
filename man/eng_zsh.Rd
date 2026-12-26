@@ -31,7 +31,8 @@ Besides the usual chunk options (\code{eval}, \code{echo}, \code{include}, \code
 ...), these chunks understand:
 \itemize{
 \item \code{session}: the session to run in, \code{"default"} unless you say otherwise.
-Each name is a separate shell process.
+Each name is a separate shell process. \code{\link[=bash_connect]{bash_connect()}} and
+\code{\link[=zsh_connect]{zsh_connect()}} put one on another computer or in a container.
 \item \code{timeout}: seconds to wait before killing the session. Defaults to
 \code{getOption("conch.timeout", Inf)}.
 \item \code{error}: as with knitr's built-in shell engines, a non-zero exit status
@@ -65,4 +66,8 @@ names another in the same way.
 
 A cached chunk (\code{cache: true}) shows its saved output, but conch runs its
 code again (discarding the output) so later chunks still see its effects.
+
+RStudio's button for running one chunk calls these engines too, and shows
+the output below the chunk (with "Chunk Output Inline" on). Stopping a
+chunk ends its session. In Positron, use \code{\link[=run_chunk]{run_chunk()}}.
 }

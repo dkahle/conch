@@ -39,7 +39,7 @@ bash_run <- function(code, session = "default", intern = FALSE,
 }
 
 shell_run <- function(code, shell, session, intern, timeout) {
-  complete <- command_starts(code, shell)$complete
+  complete <- command_starts(code, shell, session = session, timeout = timeout)$complete
   res <- run_code(code, shell, session, timeout, complete = complete)
   finish_run(res, intern)
 }
@@ -64,28 +64,45 @@ run_code <- function(code, shell = "zsh", session = "default", timeout = Inf,
                      path = NULL, starts = 1L, complete = TRUE, color = FALSE) {
   lines <- as_lines(code)
   p <- get_session(shell, session, path)
+  remote <- get_remote(shell, session)
   # The code goes in a file for the shell to source, never through its stdin.
   # Otherwise a command that reads stdin (cat, read, ssh) would swallow the
   # code after it, and an unterminated quote would leave the shell waiting
-  # forever.
+  # forever. (For a session somewhere else, the line that conch sends makes the
+  # file there first.)
   file <- temp_path("conch", fileext = switch(shell, zsh = ".zsh", bash = ".sh"))
-  on.exit(unlink(file), add = TRUE)
+  if (is.null(remote)) {
+    on.exit(unlink(file), add = TRUE)
+  } else {
+    file <- file.path(remote$dir, basename(file))
+  }
   # The file's random name doubles as the token in conch's markers. (tempfile()
   # leaves R's random number stream alone; sample() would not.)
   tok <- sub("[.][a-z]+$", "", basename(file))
   script <- build_script(shell, lines, starts, complete, tok)
-  write_code(script$text, file)
+  if (is.null(remote)) write_code(script$text, file)
   # bash names this file in messages from functions it defines, even in later
   # chunks, so keep its line map around
   if (shell == "bash") assign(basename(file), script$orig, envir = the$line_maps)
-  cmd <- driver_line(shell, file, tok, color)
-  p$write_input(paste0(cmd, "\n"))  # write_input() doesn't add the newline
-  res <- read_result(p, tok, timeout)
+  cmd <- driver_line(shell, file, tok, color, remote)
+  if (is.null(remote)) {
+    p$write_input(paste0(cmd, "\n"))  # write_input() doesn't add the newline
+  } else if (is.null(remote$ended)) {
+    delete <- paste0("{ \\command rm -f ", sh_quote(file), "; } 2>/dev/null")
+    cmd <- paste(upload(script$text, file), cmd, delete, sep = "; ")
+    send(p, cmd, timeout)
+  }
+  res <- remote$ended %||% read_result(p, tok, timeout, remote)
+  if (res$state == "lost") show_errors(remote)
   if (res$state != "done") forget_session(shell, session)
   out <- tidy_output(shell, res$output, file, tok, cmd, script)
   units <- split_units(out, tok, length(starts))
   if (shell == "bash") {
     units$outputs <- untrace_level(units$outputs, units$flags, units$done, attr(out, "xtrace"))
+  }
+  if (!is.null(remote)) {
+    units$outputs[1] <- paste0(remote$early, units$outputs[1])
+    remote$early <- ""
   }
   # A run that reached the last marker reports the last command's status; one
   # that stopped early (a syntax error, a top-level `return`) reports source's.
@@ -136,14 +153,22 @@ build_script <- function(shell, lines, starts, complete, tok) {
 }
 
 # Collect output until the line "\n<tok>:end:<source's status>\n" shows up.
-read_result <- function(p, tok, timeout) {
-  marker <- paste0("\n", tok, ":end:(-?[0-9]+)", if (is_windows()) "\r?", "\n")
+# (A session that runs somewhere else ends with a line of its own,
+# "\n<token>:exit:<status>\n". Without it, the connection was lost. If that
+# place has a terminal, which conch refuses, lines end with \r\n.)
+read_result <- function(p, tok, timeout, remote = NULL) {
+  # Interrupted (with Esc or Ctrl-C), R stops waiting, but the session would go on, and what it
+  # prints would turn up in the next run's output.
+  on.exit(if (is.null(returnValue())) stop_process(p))
+  marker <- paste0("\n", tok, ":end:(-?[0-9]+)", if (is_windows() || !is.null(remote)) "\r?", "\n")
   parts <- character()
   # (Windows programs end lines with \r\n)
   output <- function() {
     all <- paste(parts, collapse = "")
     if (is_windows()) gsub("\r\n", "\n", all, fixed = TRUE) else all
   }
+  over <- if (!is.null(remote)) paste0("\n", remote$token, ":exit:([0-9]+)\n")
+  keep <- max(nchar(c(tok, remote$token))) + 16
   recent <- ""
   start <- Sys.time()
   repeat {
@@ -158,10 +183,14 @@ read_result <- function(p, tok, timeout) {
       # search only the tail, so long output doesn't make this quadratic
       recent <- paste0(recent, new)
       if (grepl(marker, recent)) break
-      recent <- substring(recent, max(1, nchar(recent) - nchar(tok) - 16))
+      if (!is.null(over) && grepl(over, recent)) {
+        marker <- over
+        break
+      }
+      recent <- substring(recent, max(1, nchar(recent) - keep))
     } else if (!p$is_alive()) {
       return(list(
-        state = "died", status = p$get_exit_status(),
+        state = if (is.null(remote)) "died" else "lost", status = p$get_exit_status(),
         output = output()
       ))
     }
@@ -169,7 +198,7 @@ read_result <- function(p, tok, timeout) {
   all <- output()
   m <- regexec(marker, all)[[1]]
   list(
-    state = "done",
+    state = if (identical(marker, over)) "died" else "done",
     status = as.integer(regmatches(all, list(m))[[1]][2]),
     output = substr(all, 1, m[1] - 1)
   )
@@ -209,7 +238,9 @@ failure <- function(res) {
   if (identical(res$shell, "mathematica")) return(wolfram_failure(res))
   if (identical(res$shell, "macaulay2")) return(m2_failure(res))
   if (identical(res$shell, "matlab")) return(matlab_failure(res))
+  if (identical(res$shell, "octave")) return(octave_failure(res))
   if (identical(res$shell, "lean")) return(lean_failure(res))
+  if (identical(res$shell, "singular")) return(singular_failure(res))
   switch(res$state,
     timeout = sprintf(paste(
       "%s didn't finish within %s seconds, so conch killed the session;",
@@ -219,6 +250,10 @@ failure <- function(res) {
       "the %s session ended with exit status %d (an `exit`, or a failure",
       "with `set -e` on), so its variables and other state are gone"
     ), res$shell, res$status),
+    lost = sprintf(paste(
+      "the connection to the %s session was lost, so its variables and other state",
+      "are gone"
+    ), res$shell),
     sprintf("%s exited with status %d", res$shell, res$status)
   )
 }
@@ -248,4 +283,6 @@ wolfram_failure <- function(res) {
   )
 }
 
-with_output <- function(output) if (nzchar(output)) paste0(":\n", output) else ""
+# (R cuts an error's message off at 8 KB. But stop() looks for a translation of
+# all of it first, which overflows C's stack when it's many megabytes long.)
+with_output <- function(output) if (nzchar(output)) paste0(":\n", substr(output, 1, 8192)) else ""

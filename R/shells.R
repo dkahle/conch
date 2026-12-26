@@ -1,11 +1,14 @@
 # What differs between the shells conch runs. Everything else (sessions,
 # marker protocol, splitting the output, the knitr engine) is shared.
-# (Mathematica's kernel and Macaulay2 start the same way, but run code their
-# own ways; see wolfram.R and macaulay2.R. MATLAB and Lean start their own
+# (Mathematica's kernel, Macaulay2 and Singular start the same way, but run code
+# their own ways; see wolfram.R, macaulay2.R and singular.R. MATLAB and Lean start their own
 # ways too; see matlab.R and lean.R.)
 
 shell_path <- function(shell, path = NULL) {
   path <- path %||% getOption(paste0("conch.", shell))
+  if (length(path) > 1 && shell %in% c("zsh", "bash")) {
+    stop("a ", shell, " path is one string; to run a session somewhere else, use ", shell, "_connect()", call. = FALSE)
+  }
   if (shell == "mathematica") {
     # an app bundle or install directory names the kernel inside it
     if (is.null(path)) return(wolfram_kernel())
@@ -19,9 +22,17 @@ shell_path <- function(shell, path = NULL) {
     if (is.null(path)) return(matlab_path())
     return(if (nzchar(matlab_in(path))) matlab_in(path) else path)
   }
+  if (shell == "octave") {
+    if (is.null(path)) return(octave_path())
+    return(if (nzchar(octave_in(path))) octave_in(path) else path)
+  }
   if (shell == "lean") {
     if (is.null(path)) return(lean_path())
     return(if (nzchar(lean_in(path))) lean_in(path) else path)
+  }
+  if (shell == "singular") {
+    if (is.null(path)) return(singular_path())
+    return(if (nzchar(singular_in(path))) singular_in(path) else path)
   }
   if (is_windows()) return(switch(shell, zsh = windows_zsh(path), bash = windows_bash(path)))
   path %||% shell
@@ -31,7 +42,8 @@ shell_path <- function(shell, path = NULL) {
 # kernel's -noprompt also means no banner and no In/Out labels. M2 shouldn't
 # stop in its debugger at an error, waiting for input. MATLAB can't skip its
 # startup.m; -r sets the session up once that has run (see start_matlab()).
-# Lean runs conch.lean, which runs the code (see start_lean()).
+# Lean runs conch.lean, which runs the code (see start_lean()). Singular's help
+# would open a web browser.
 shell_args <- function(shell) {
   switch(shell,
     zsh = "-f",
@@ -45,7 +57,9 @@ shell_args <- function(shell) {
         "catch conch_error, fprintf('\\n%s:failed:%s\\n', getenv('CONCH_TOKEN'), conch_error.message); end"
       )
     ),
-    lean = c("--run", system.file("lean", "conch.lean", package = "conch"))
+    octave = c("--no-gui", "--quiet", "--no-init-user", "--no-history"),
+    lean = c("--run", system.file("lean", "conch.lean", package = "conch")),
+    singular = c("-q", "--no-rc", "--browser=builtin")
   )
 }
 
@@ -53,6 +67,7 @@ shell_args <- function(shell) {
 shell_env <- function(shell) {
   home <- if (is_windows()) windows_home()
   if (shell == "bash") return(c("current", BASH_ENV = "", home))
+  if (shell == "octave") return(octave_env())
   if (shell == "zsh" && !is.null(home)) c("current", home)
 }
 
@@ -60,21 +75,31 @@ shell_env <- function(shell) {
 # conch's markers, so a chunk that runs `exec >file` can't swallow them and
 # hang the render. bash sessions then run init.bash, and on Windows both shells
 # run windows.sh; kernels load init.wl, and M2 init.m2.
-shell_init <- function(shell, session = "default") {
+# `remote` is what remote.R knows about a session that runs somewhere else.
+shell_init <- function(shell, session = "default", remote = NULL) {
+  windows <- if (is.null(remote)) windows_init(shell, session)
   switch(shell,
-    zsh = paste0("exec {__conch_fd}>&1; typeset -r __conch_fd", windows_init(shell, session)),
+    zsh = paste0("exec {__conch_fd}>&1; typeset -r __conch_fd", windows),
     bash = paste0(
-      "exec 77>&1; \\builtin source ",
-      sh_quote(system.file("init.bash", package = "conch")), " </dev/null",
-      windows_init(shell, session)
+      "exec 77>&1; \\builtin source ", sh_quote(conch_file("init.bash", remote)), " </dev/null",
+      windows
     ),
     mathematica = sprintf("Get[%s];", wl_quote(system.file("init.wl", package = "conch"))),
     macaulay2 = sprintf(
       "load %s; setRandomSeed %s;",
       m2_quote(m2_sees(system.file("init.m2", package = "conch"), session)), the$m2_logs[[session]]$seed
-    )
+    ),
+    octave = "addpath(getenv('CONCH_OCTAVE')); conch_start;"
   )
 }
+
+# One of conch's own files, or the session's copy of it.
+conch_file <- function(name, remote = NULL) {
+  if (is.null(remote)) system.file(name, package = "conch") else file.path(remote$dir, name)
+}
+
+# Where the session's private copy of stdout is.
+marker_fd <- function(shell) switch(shell, zsh = "$__conch_fd", bash = "77")
 
 windows_init <- function(shell, session) {
   if (!is_windows()) return("")
@@ -88,16 +113,15 @@ windows_init <- function(shell, session) {
 # from /dev/null, so it can't read what conch sends next) and then print the
 # end marker "\n<tok>:end:<status>\n". With `color`, color.sh sets the session
 # up to ask programs for color before that, and puts it back after.
-driver_line <- function(shell, file, tok, color = FALSE) {
-  fd <- switch(shell, zsh = "$__conch_fd", bash = "77")
+driver_line <- function(shell, file, tok, color = FALSE, remote = NULL) {
   line <- sprintf(
     "\\builtin source %s </dev/null; \\builtin printf '\\n%%s:end:%%d\\n' %s \"$?\" >&%s",
-    sh_quote(file), tok, fd
+    sh_quote(file), tok, marker_fd(shell)
   )
   if (!color) return(line)
   ask <- sprintf(
     "{ \\builtin source %s %s; } </dev/null 2>/dev/null",
-    sh_quote(system.file("color.sh", package = "conch")), c("on", "off")
+    sh_quote(conch_file("color.sh", remote)), c("on", "off")
   )
   paste(ask[1], line, ask[2], sep = "; ")
 }
@@ -173,8 +197,10 @@ tidy_bash <- function(x, file, tok) {
   # `bash -c` does, with line numbers that don't count conch's marker lines.
   # (When the file running isn't the one being read, as for a syntax error in
   # an `eval` in such a function, bash names both: "<name>: <file>: line <n>".)
+  # The name can only start where a word does: tried from every character, a
+  # megabyte without a space would take minutes.
   rx <- paste0(
-    "(?:[^\\s:]+: )?", rx_escape(dirname(file)), "/(conch[0-9a-f]+[.]sh): line ([0-9]+)"
+    "(?:(?<![^\\s:])[^\\s:]+: )?", rx_escape(dirname(file)), "/(conch[0-9a-f]+[.]sh): line ([0-9]+)"
   )
   m <- gregexpr(rx, x, perl = TRUE)
   hits <- regmatches(x, m)[[1]]

@@ -192,9 +192,11 @@ start_matlab <- function(session, path, timeout) {
 # Run `lines` in a session. MATLAB reports where each statement starts, and
 # each one's output comes back separately, in `units`. With `hold`, the output
 # comes back as one piece. Figure records stay in `units`, for the engine.
+# (`shell` is "octave" for GNU Octave, which runs a conch_run of its own; see
+# octave.R.)
 run_matlab <- function(lines, session = "default", timeout = Inf, path = NULL,
-                       opts = list(), hold = FALSE) {
-  p <- get_session("matlab", session, path, timeout)
+                       opts = list(), hold = FALSE, shell = "matlab") {
+  p <- get_session(shell, session, path, timeout)
   # The file's random name doubles as the token in the markers, as for shells.
   file <- tempfile("conch", fileext = ".m")
   on.exit(unlink(file), add = TRUE)
@@ -207,13 +209,13 @@ run_matlab <- function(lines, session = "default", timeout = Inf, path = NULL,
   # (If the code has reset MATLAB's path, put conch's folder back; and if
   # conch_run can't run at all, end the run anyway, with status 4.)
   cmd <- paste0(
-    "if ~exist('conch_run', 'file'), addpath(getenv('CONCH_MATLAB')); end, ",
+    "if ~exist('conch_run', 'file'), addpath(getenv('CONCH_", toupper(shell), "')); end, ",
     "try, conch_run(", paste(args, collapse = ", "), "); ",
     "catch, fprintf('%s\\n\\n", tok, ":end:4\\n', lasterr); end"
   )
   p$write_input(paste0(cmd, "\n"))
   res <- read_result(p, tok, timeout)
-  if (res$state != "done") forget_session("matlab", session)
+  if (res$state != "done") forget_session(shell, session)
 
   out <- res$output
   starts <- 1L
@@ -228,7 +230,7 @@ run_matlab <- function(lines, session = "default", timeout = Inf, path = NULL,
   }
   if (!length(starts) || anyNA(starts)) starts <- 1L
   units <- split_units(out, tok, length(starts))
-  outputs <- matlab_tidy(units$outputs)
+  outputs <- if (shell == "octave") octave_tidy(units$outputs) else matlab_tidy(units$outputs)
   if (!is.null(opts$figures)) outputs <- matlab_figures(outputs, tok)
   # (so that a statement whose output is all blank lines doesn't part the
   # code around it)
@@ -244,7 +246,7 @@ run_matlab <- function(lines, session = "default", timeout = Inf, path = NULL,
   res$lines <- lines
   res$starts <- starts
   res$timeout <- timeout
-  res$shell <- "matlab"
+  res$shell <- shell
   res$tok <- tok
   res$fig_dir <- opts$figures
   res

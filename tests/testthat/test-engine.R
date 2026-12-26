@@ -249,3 +249,15 @@ test_that("a blank line before a command shows only when collapse is on, as for 
   together <- knit_text(sub("{zsh}", "{zsh, collapse=TRUE}", doc, fixed = TRUE))
   expect_match(together, "## one\n\necho two\n## two", fixed = TRUE)
 })
+
+test_that("a figure's file can be read by everyone who can read the document's", {
+  skip_on_os("windows")
+  withr::local_dir(withr::local_tempdir())
+  mask <- Sys.umask("022")
+  withr::defer(Sys.umask(mask))
+  writeLines("<svg/>", "private.svg")
+  Sys.chmod("private.svg", "600")
+  options <- list(fig.path = "figure/", label = "a", dpi = 72)
+  expect_equal(unclass(place_figure("private.svg", options, 1))[1], "figure/a-1.svg")
+  expect_equal(format(file.mode("figure/a-1.svg")), "644")
+})

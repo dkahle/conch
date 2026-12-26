@@ -26,7 +26,8 @@ color_target <- function() {
 asks_color <- function(options) {
   colors <- options$colors %||% getOption("conch.colors", FALSE)
   if (!isTRUE(colors) && !isFALSE(colors)) stop("`colors` must be TRUE or FALSE", call. = FALSE)
-  colors && !is.null(color_target()) && !identical(options$results, "asis")
+  shows <- in_rstudio_chunk() || !is.null(color_target())
+  colors && shows && !identical(options$results, "asis")
 }
 
 # Every escape code but the ones for style (which end in m): strings such as
@@ -51,6 +52,8 @@ strip_codes <- function(x) {
 # in the next command's output too. Output without codes stays as it is.
 show_codes <- function(outputs, options) {
   if (!any(grepl("\033", outputs, fixed = TRUE))) return(outputs)
+  # (RStudio shows the codes for style itself, below a chunk as in its console)
+  if (in_rstudio_chunk()) return(gsub(other_codes, "", outputs, perl = TRUE))
   if (is.null(color_target()) || identical(options$results, "asis")) return(strip_codes(outputs))
   style <- list()
   for (i in seq_along(outputs)) {

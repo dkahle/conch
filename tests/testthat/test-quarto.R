@@ -81,6 +81,17 @@ test_that("the Macaulay2 example renders with Quarto", {
   expect_match(md, "stdio:3:1:[^\n]*--back trace--")
 })
 
+test_that("the Singular example renders with Quarto", {
+  skip_if_no_singular()
+  skip_if_no_quarto()
+  md <- render_example("singular")
+  # (output is an indented block)
+  expect_match(md, "g[1]=y2-xz\n    g[2]=xy-z2\n    g[3]=x2-yz", fixed = TRUE)
+  expect_match(md, "_[2]=x+y+z", fixed = TRUE)
+  expect_match(md, "_[1]=y4-5y2+4", fixed = TRUE)
+  expect_match(md, "error occurred in or before STDIN line 3: `ideal h = std(ii);`", fixed = TRUE)
+})
+
 test_that("the Lean example renders with Quarto", {
   skip_if_no_lean()
   skip_if_no_quarto()
@@ -104,6 +115,21 @@ test_that("the MATLAB example renders with Quarto", {
   expect_match(md, "Error using *", fixed = TRUE)
   expect_no_match(md, "\n *never shown *\n")
   figs <- regmatches(md, gregexpr("matlab_files/[^)\" ]+[.]png", md))[[1]]
+  expect_length(unique(figs), 2)
+  expect_true(all(file.exists(figs)))
+})
+
+test_that("the Octave example renders with Quarto", {
+  skip_if_no_quarto()
+  local_drawing_octave()
+  md <- render_example("octave")
+  expect_match(md, "ans = 34\n", fixed = TRUE)
+  expect_match(md, "ans = 28.274\n", fixed = TRUE)
+  expect_match(md, "areas =\\s+3[.]1416 +12[.]5664 +28[.]2743 +50[.]2655", perl = TRUE)
+  expect_match(md, "warning: matrix singular to machine precision", fixed = TRUE)
+  expect_match(md, "error: operator *: nonconformant arguments", fixed = TRUE)
+  expect_no_match(md, "\n *never shown *\n")
+  figs <- regmatches(md, gregexpr("octave_files/[^)\" ]+[.]png", md))[[1]]
   expect_length(unique(figs), 2)
   expect_true(all(file.exists(figs)))
 })

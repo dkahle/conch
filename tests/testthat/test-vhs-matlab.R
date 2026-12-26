@@ -119,13 +119,13 @@ test_that("a ^ stays on a real screen until MATLAB is ready", {
 # ---- with MATLAB ----
 
 # What the session has, and lines for the copy to check it with. `sq` calls a
-# helper, so the copy needs both files.
+# helper, so the copy needs both files. (`ans` comes after `rand`, which sets it.)
 matlab_setup <- c(
   "xs = [1 2 3]; who = 'mine'; setup = 'also mine'; state = {'a', \"b\"};",
-  "S.name = 'h\u00e9'; S.list = {1, 'two'}; ans = 5;",
+  "S.name = 'h\u00e9'; S.list = {1, 'two'};",
   "m = containers.Map(); m2 = m; m('k') = 1;",
   "f = @(v) sq(v) + xs(1); large = zeros(1300, 1300); large(end) = 7;",
-  "global g; g = 11; format long; rng(42); rand;",
+  "global g; g = 11; format long; rng(42); rand; ans = 5;",
   "warning('off', 'conch:quiet'); addpath(fullfile(tempdir, 'conch vhs dir'));",
   "guard = onCleanup(@() disp('cleaned'));",
   "function y = sq(x), y = helper(x) .* x; end",
@@ -134,7 +134,8 @@ matlab_setup <- c(
 matlab_checks <- c(
   xs = "isequal(xs, [1 2 3])",
   clashing = "strcmp(who, 'mine') && strcmp(setup, 'also mine') && isequal(state, {'a', \"b\"})",
-  struct = "isequal(S.name, char([104 233])) && isequal(S.list, {1, 'two'}) && ans == 5",
+  struct = "isequal(S.name, char([104 233])) && isequal(S.list, {1, 'two'})",
+  ans = "ans == 5",
   handles = "m == m2 && m2('k') == 1",
   functions = "f(3) == 10",
   large = "large(end) == 7 && numel(large) == 1300^2",
@@ -156,9 +157,12 @@ test_that("MATLAB's console is a copy of the session, which stays as it was", {
   withr::defer(unlink(extra, recursive = TRUE))
   withr::defer(matlab_run("clear all; clear global; format short; rng default; warning('on', 'conch:quiet'); rmpath(fullfile(tempdir, 'conch vhs dir'));"))
   matlab_run(c("clear all", paste0("cd('", folder, "')"), matlab_setup))
-  before <- matlab_run("builtin('who'), s = rng; sum(double(s.State)), clear s", intern = TRUE)
+  # (without `disp`, the sum would be the session's `ans`)
+  before <- matlab_run("builtin('who'), s = rng; disp(sum(double(s.State))), clear s", intern = TRUE)
   # (the random number that comes next, without taking it from the session)
   NEXT <- matlab_run("r = rng; fprintf('%.17g\\n', rand); rng(r); clear r", intern = TRUE)
+  # (nothing here may have changed it before it's copied)
+  expect_equal(matlab_run("fprintf('%d\\n', ans)", intern = TRUE), "5")
   checks <- sub("NEXT", NEXT, matlab_checks, fixed = TRUE)
   tape <- type_lines(sprintf("fprintf('%s=%%d\\n', %s);", names(checks), checks), "fprintf('%s\\n', pwd);")
   expect_warning(knit_text(tape_chunk(tape, options = "shell='matlab'")), "guard, an onCleanup object")
@@ -167,7 +171,7 @@ test_that("MATLAB's console is a copy of the session, which stays as it was", {
   expect_match(out, folder, fixed = TRUE)
   expect_match(out, "^>> ")
   expect_no_match(out, "To get started|cleaned")
-  expect_equal(matlab_run("builtin('who'), s = rng; sum(double(s.State)), clear s", intern = TRUE), before)
+  expect_equal(matlab_run("builtin('who'), s = rng; disp(sum(double(s.State))), clear s", intern = TRUE), before)
 })
 
 test_that("VHS records MATLAB, from a clean prompt", {

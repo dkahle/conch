@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  conch's grammar for Singular, in the KDE syntax-highlighting format that
+  pandoc and Quarto read as a syntax definition: see ?conch::singular_syntax.
+  Its name, Singular, matches `singular` code blocks.
+
+  tools/singular-syntax.R makes it from tools/singular.xml.in, so edit those. The
+  lists of keywords, types, functions and variables come from Singular's own
+  table of its commands and its standard library.
+
+  Made with Singular 4.4.1p5.
+-->
+<language name="Singular" section="Scientific" extensions="*.sing" version="1" kateversion="5.0" license="MIT">
+  <highlighting>
+    <list name="keywords">
+      <item>ASSUME</item>
+      <item>LIB</item>
+      <item>alias</item>
+      <item>and</item>
+      <item>break</item>
+      <item>continue</item>
+      <item>div</item>
+      <item>else</item>
+      <item>example</item>
+      <item>exit</item>
+      <item>export</item>
+      <item>for</item>
+      <item>help</item>
+      <item>if</item>
+      <item>keepring</item>
+      <item>kill</item>
+      <item>mod</item>
+      <item>not</item>
+      <item>or</item>
+      <item>parameter</item>
+      <item>proc</item>
+      <item>quit</item>
+      <item>return</item>
+      <item>setring</item>
+      <item>type</item>
+      <item>while</item>
+    </list>
+    <list name="types">
+      <item>bigint</item>
+      <item>bigintmat</item>
+      <item>bigintvec</item>
+      <item>cring</item>
+      <item>def</item>
+      <item>ideal</item>
+      <item>int</item>
+      <item>intmat</item>
+      <item>intvec</item>
+      <item>link</item>
+      <item>list</item>
+      <item>map</item>
+      <item>matrix</item>
+      <item>module</item>
+      <item>number</item>
+      <item>package</item>
+      <item>poly</item>
+      <item>polyBucket</item>
+      <item>qring</item>
+      <item>resolution</item>
+      <item>ring</item>
+      <item>smatrix</item>
+      <item>string</item>
+      <item>vector</item>
+    </list>
+    <list name="functions">
+      <item>ERROR</item>
+      <item>align</item>
+      <item>apply</item>
+      <item>attrib</item>
+      <item>bareiss</item>
+      <item>betti</item>
+      <item>bracket</item>
+      <item>branchTo</item>
+      <item>breakpoint</item>
+      <item>char</item>
+      <item>char_series</item>
+      <item>charstr</item>
+      <item>chinrem</item>
+      <item>cleardenom</item>
+      <item>close</item>
+      <item>coef</item>
+      <item>coeffs</item>
+      <item>contract</item>
+      <item>convhull</item>
+      <item>create_ring</item>
+      <item>datetime</item>
+      <item>dbprint</item>
+      <item>defined</item>
+      <item>deg</item>
+      <item>degree</item>
+      <item>delete</item>
+      <item>denominator</item>
+      <item>det</item>
+      <item>diff</item>
+      <item>dim</item>
+      <item>division</item>
+      <item>dump</item>
+      <item>eliminate</item>
+      <item>envelope</item>
+      <item>eval</item>
+      <item>execute</item>
+      <item>exportto</item>
+      <item>extgcd</item>
+      <item>facstd</item>
+      <item>factmodd</item>
+      <item>factorize</item>
+      <item>farey</item>
+      <item>fetch</item>
+      <item>fglm</item>
+      <item>fglmquot</item>
+      <item>find</item>
+      <item>finduni</item>
+      <item>fprintf</item>
+      <item>freemodule</item>
+      <item>fres</item>
+      <item>frwalk</item>
+      <item>gcd</item>
+      <item>gen</item>
+      <item>getdump</item>
+      <item>groebner</item>
+      <item>highcorner</item>
+      <item>hilb</item>
+      <item>hilbRing</item>
+      <item>homog</item>
+      <item>hres</item>
+      <item>imap</item>
+      <item>impart</item>
+      <item>importfrom</item>
+      <item>indepSet</item>
+      <item>insert</item>
+      <item>interpolation</item>
+      <item>interred</item>
+      <item>intersect</item>
+      <item>jacob</item>
+      <item>janet</item>
+      <item>jet</item>
+      <item>kbase</item>
+      <item>kernel</item>
+      <item>killattrib</item>
+      <item>koszul</item>
+      <item>kres</item>
+      <item>laguerre</item>
+      <item>lead</item>
+      <item>leadcoef</item>
+      <item>leadexp</item>
+      <item>leadmonom</item>
+      <item>lift</item>
+      <item>liftstd</item>
+      <item>listvar</item>
+      <item>load</item>
+      <item>lres</item>
+      <item>ludecomp</item>
+      <item>luinverse</item>
+      <item>lusolve</item>
+      <item>max</item>
+      <item>maxideal</item>
+      <item>memory</item>
+      <item>min</item>
+      <item>minbase</item>
+      <item>minor</item>
+      <item>minres</item>
+      <item>modulo</item>
+      <item>monitor</item>
+      <item>monomial</item>
+      <item>mpresmat</item>
+      <item>mres</item>
+      <item>mres_map</item>
+      <item>mstd</item>
+      <item>mult</item>
+      <item>nameof</item>
+      <item>names</item>
+      <item>nc_algebra</item>
+      <item>ncols</item>
+      <item>newstruct</item>
+      <item>npars</item>
+      <item>nres</item>
+      <item>nrows</item>
+      <item>numerator</item>
+      <item>nvars</item>
+      <item>open</item>
+      <item>oppose</item>
+      <item>opposite</item>
+      <item>option</item>
+      <item>ord</item>
+      <item>ordstr</item>
+      <item>par</item>
+      <item>par2varRing</item>
+      <item>pardeg</item>
+      <item>parstr</item>
+      <item>preimage</item>
+      <item>prime</item>
+      <item>primefactors</item>
+      <item>print</item>
+      <item>printf</item>
+      <item>prune</item>
+      <item>prune_map</item>
+      <item>qhweight</item>
+      <item>qrds</item>
+      <item>qslimgb</item>
+      <item>quot</item>
+      <item>quote</item>
+      <item>quotient</item>
+      <item>quotient1</item>
+      <item>quotient2</item>
+      <item>quotient3</item>
+      <item>quotient4</item>
+      <item>quotient5</item>
+      <item>quotientList</item>
+      <item>random</item>
+      <item>rank</item>
+      <item>read</item>
+      <item>reduce</item>
+      <item>regularity</item>
+      <item>repart</item>
+      <item>res</item>
+      <item>reservedName</item>
+      <item>reservedNameList</item>
+      <item>restart</item>
+      <item>resultant</item>
+      <item>rightstd</item>
+      <item>ring_list</item>
+      <item>ringlist</item>
+      <item>rvar</item>
+      <item>sba</item>
+      <item>simplex</item>
+      <item>simplify</item>
+      <item>size</item>
+      <item>slimgb</item>
+      <item>sortvec</item>
+      <item>sprintf</item>
+      <item>sqrfree</item>
+      <item>sres</item>
+      <item>status</item>
+      <item>std</item>
+      <item>stdfglm</item>
+      <item>stdhilb</item>
+      <item>subst</item>
+      <item>system</item>
+      <item>syz</item>
+      <item>tensor</item>
+      <item>test</item>
+      <item>trace</item>
+      <item>transpose</item>
+      <item>twostd</item>
+      <item>typeof</item>
+      <item>univariate</item>
+      <item>uressolve</item>
+      <item>vandermonde</item>
+      <item>var</item>
+      <item>variables</item>
+      <item>varstr</item>
+      <item>vdim</item>
+      <item>waitall</item>
+      <item>waitfirst</item>
+      <item>wedge</item>
+      <item>weight</item>
+      <item>weightKB</item>
+      <item>write</item>
+    </list>
+    <list name="variables">
+      <item>TRACE</item>
+      <item>basering</item>
+      <item>degBound</item>
+      <item>echo</item>
+      <item>minpoly</item>
+      <item>multBound</item>
+      <item>newline</item>
+      <item>noether</item>
+      <item>pagewidth</item>
+      <item>printlevel</item>
+      <item>rtimer</item>
+      <item>short</item>
+      <item>timer</item>
+      <item>voice</item>
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="LineComment" char="/" char1="/"/>
+        <Detect2Chars attribute="Comment" context="Comment" char="/" char1="*"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="Data Type" context="#stay" String="types"/>
+        <keyword attribute="Function" context="#stay" String="functions"/>
+        <keyword attribute="Variable" context="#stay" String="variables"/>
+        <!-- (a number with a point, but not the 1 of 1..n) -->
+        <RegExpr attribute="Float" context="#stay" String="[0-9]+\.[0-9]+([eE][-+][0-9]+)?"/>
+        <RegExpr attribute="Decimal" context="#stay" String="[0-9]+"/>
+        <!-- (a name, taken whole, so the 2 of x2 isn't a number) -->
+        <RegExpr attribute="Normal Text" context="#stay" String="[A-Za-z@'][A-Za-z0-9@'_]*"/>
+      </context>
+      <context name="LineComment" attribute="Comment" lineEndContext="#pop"/>
+      <context name="Comment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1="/"/>
+      </context>
+      <context name="String" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Special Char" context="#stay" String="\\[\\&quot;]"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Data Type" defStyleNum="dsDataType"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="Variable" defStyleNum="dsVariable"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Special Char" defStyleNum="dsSpecialChar"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal"/>
+      <itemData name="Float" defStyleNum="dsFloat"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="//"/>
+      <comment name="multiLine" start="/*" end="*/"/>
+    </comments>
+    <keywords casesensitive="1" additionalDeliminator="&quot;"/>
+  </general>
+</language>

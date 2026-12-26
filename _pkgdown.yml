@@ -20,10 +20,19 @@ reference:
   - eng_macaulay2
   - macaulay2_run
   - macaulay2_syntax
+- title: Singular
+  contents:
+  - eng_singular
+  - singular_run
+  - singular_syntax
 - title: MATLAB
   contents:
   - eng_matlab
   - matlab_run
+- title: GNU Octave
+  contents:
+  - eng_octave
+  - octave_run
 - title: Lean
   contents:
   - eng_lean
@@ -34,7 +43,9 @@ reference:
   - eng_vhs
 - title: Sessions
   contents:
+  - run_chunk
   - zsh_restart
+  - bash_connect
 
 articles:
 - title: Languages
@@ -44,7 +55,9 @@ articles:
   - bash
   - mathematica
   - macaulay2
+  - singular
   - matlab
+  - octave
   - lean
 - title: Recordings
   navbar: Recordings

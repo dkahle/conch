@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  conch's grammar for Singular, in the KDE syntax-highlighting format that
+  pandoc and Quarto read as a syntax definition: see ?conch::singular_syntax.
+  Its name, Singular, matches `singular` code blocks.
+
+  tools/singular-syntax.R makes it from tools/singular.xml.in, so edit those. The
+  lists of keywords, types, functions and variables come from Singular's own
+  table of its commands and its standard library.
+
+  Made with Singular @VERSION@.
+-->
+<language name="Singular" section="Scientific" extensions="*.sing" version="1" kateversion="5.0" license="MIT">
+  <highlighting>
+    <list name="keywords">
+      @KEYWORDS@
+    </list>
+    <list name="types">
+      @TYPES@
+    </list>
+    <list name="functions">
+      @FUNCTIONS@
+    </list>
+    <list name="variables">
+      @VARIABLES@
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="LineComment" char="/" char1="/"/>
+        <Detect2Chars attribute="Comment" context="Comment" char="/" char1="*"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="Data Type" context="#stay" String="types"/>
+        <keyword attribute="Function" context="#stay" String="functions"/>
+        <keyword attribute="Variable" context="#stay" String="variables"/>
+        <!-- (a number with a point, but not the 1 of 1..n) -->
+        <RegExpr attribute="Float" context="#stay" String="[0-9]+\.[0-9]+([eE][-+][0-9]+)?"/>
+        <RegExpr attribute="Decimal" context="#stay" String="[0-9]+"/>
+        <!-- (a name, taken whole, so the 2 of x2 isn't a number) -->
+        <RegExpr attribute="Normal Text" context="#stay" String="[A-Za-z@'][A-Za-z0-9@'_]*"/>
+      </context>
+      <context name="LineComment" attribute="Comment" lineEndContext="#pop"/>
+      <context name="Comment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1="/"/>
+      </context>
+      <context name="String" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Special Char" context="#stay" String="\\[\\&quot;]"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Data Type" defStyleNum="dsDataType"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="Variable" defStyleNum="dsVariable"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Special Char" defStyleNum="dsSpecialChar"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal"/>
+      <itemData name="Float" defStyleNum="dsFloat"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="//"/>
+      <comment name="multiLine" start="/*" end="*/"/>
+    </comments>
+    <keywords casesensitive="1" additionalDeliminator="&quot;"/>
+  </general>
+</language>

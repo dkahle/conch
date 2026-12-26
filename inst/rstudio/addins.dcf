@@ -1,0 +1,4 @@
+Name: Run conch chunk
+Description: Runs the chunk at the cursor in its session, and shows the output in the console.
+Binding: run_chunk
+Interactive: false
