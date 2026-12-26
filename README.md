@@ -207,10 +207,11 @@ Alongside knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
   Run the chunk with `library(conch)` first, and keep “Chunk Output
   Inline” on in the gear menu: with output in the console, RStudio only
   runs R and Python chunks. Stopping a chunk ends its session.
-- **Positron can’t**: it has no Run button for most of conch’s
-  languages, and sends `bash` chunks to a terminal. Rendering works as
-  usual, and in the console, `zsh_run()`, `octave_run()` and the like
-  run code in the sessions.
+- **Positron’s Run Cell doesn’t know most of conch’s languages**, and
+  sends `bash` chunks to a terminal. Use `run_chunk()` there: it runs
+  the chunk at the cursor, and shows the output in the console, figures
+  in the Plots pane and recordings in the Viewer. `?run_chunk` shows how
+  to put it on a key.
 
 ## Sweave (`.Rnw`) documents
 

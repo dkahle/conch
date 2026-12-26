@@ -156,7 +156,8 @@ test_that("MATLAB's console is a copy of the session, which stays as it was", {
   withr::defer(unlink(extra, recursive = TRUE))
   withr::defer(matlab_run("clear all; clear global; format short; rng default; warning('on', 'conch:quiet'); rmpath(fullfile(tempdir, 'conch vhs dir'));"))
   matlab_run(c("clear all", paste0("cd('", folder, "')"), matlab_setup))
-  before <- matlab_run("builtin('who'), s = rng; sum(double(s.State)), clear s", intern = TRUE)
+  # (without `disp`, the sum would be the session's `ans`)
+  before <- matlab_run("builtin('who'), s = rng; disp(sum(double(s.State))), clear s", intern = TRUE)
   # (the random number that comes next, without taking it from the session)
   NEXT <- matlab_run("r = rng; fprintf('%.17g\\n', rand); rng(r); clear r", intern = TRUE)
   checks <- sub("NEXT", NEXT, matlab_checks, fixed = TRUE)
@@ -167,7 +168,7 @@ test_that("MATLAB's console is a copy of the session, which stays as it was", {
   expect_match(out, folder, fixed = TRUE)
   expect_match(out, "^>> ")
   expect_no_match(out, "To get started|cleaned")
-  expect_equal(matlab_run("builtin('who'), s = rng; sum(double(s.State)), clear s", intern = TRUE), before)
+  expect_equal(matlab_run("builtin('who'), s = rng; disp(sum(double(s.State))), clear s", intern = TRUE), before)
 })
 
 test_that("VHS records MATLAB, from a clean prompt", {

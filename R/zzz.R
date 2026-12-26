@@ -6,6 +6,7 @@ the$m2_programs <- list()
 the$matlab_programs <- list()
 the$m2_logs <- list()
 the$remotes <- list()
+the$in_run_chunk <- FALSE
 
 .onLoad <- function(libname, pkgname) {
   # knitr's own zsh, bash and octave engines start a new process for every

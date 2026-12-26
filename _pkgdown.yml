@@ -43,6 +43,7 @@ reference:
   - eng_vhs
 - title: Sessions
   contents:
+  - run_chunk
   - zsh_restart
   - bash_connect
 

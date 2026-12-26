@@ -342,6 +342,14 @@ end
 % Save a figure at the size knitr asks for, not its size on the screen.
 function save_figure(f, file, w, h, dpi)
 [~, ~, ext] = fileparts(file);
+% On a Mac's Retina screen a figure's scale is 2, but its title was drawn at 1.
+% print() draws the title again only if it changes the scale, so at 144 dpi
+% (2 * 72) the title would come out half as large, and at 72 dpi, where print()
+% leaves the scale alone, the rest twice as large.
+try
+  set(f, '__device_pixel_ratio__', 1);
+catch
+end
 set(f, 'paperunits', 'inches', 'papersize', [w h], 'paperposition', [0 0 w h]);
 print(f, file, ['-d' ext(2:end)], sprintf('-r%d', round(dpi)));
 end

@@ -5,9 +5,10 @@
 # shows. See runUserDefinedEngine() in RStudio's NotebookAlternateEngines.cpp.)
 
 # RStudio sets the first option while a chunk runs. When that chunk renders a document, knitr
-# has set the second.
+# has set the second. (run_chunk() takes a chunk's output in the same form.)
 in_rstudio_chunk <- function() {
-  isTRUE(getOption("rstudio.notebook.executing")) && !isTRUE(getOption("knitr.in.progress"))
+  (isTRUE(getOption("rstudio.notebook.executing")) || isTRUE(the$in_run_chunk)) &&
+    !isTRUE(getOption("knitr.in.progress"))
 }
 
 # RStudio reads the options in `#|` lines, and takes those lines out of the code, but it leaves

@@ -322,6 +322,9 @@ the shell waiting for more input.
   runs the whole chunk; for one command, use `bash_run()` in the console.
   Stopping a chunk ends its session. RStudio also takes out `#|`, `--|` and
   `//|`, and what follows on the line, wherever they are in the code.
+- **In Positron, use `run_chunk()`.** Its own "Run Cell" sends `bash` chunks
+  to a terminal. `run_chunk()` runs the chunk at the cursor in its session,
+  and `?run_chunk` shows how to put it on a key.
 - **Caching saves no time.** A cached chunk shows its saved output, but
   conch runs its code again, discarding the output, so later chunks still
   see its effects. Quarto's `freeze` works as usual.

@@ -69,5 +69,5 @@ code again (discarding the output) so later chunks still see its effects.
 
 RStudio's button for running one chunk calls these engines too, and shows
 the output below the chunk (with "Chunk Output Inline" on). Stopping a
-chunk ends its session.
+chunk ends its session. In Positron, use \code{\link[=run_chunk]{run_chunk()}}.
 }

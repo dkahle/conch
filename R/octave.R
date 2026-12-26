@@ -128,8 +128,11 @@ octave_env <- function() {
 }
 
 # A warning in a function comes with the calls that led to it, down to
-# conch_run's own; drop those, and the list if that leaves nothing in it.
+# conch_run's own; drop those, and the list if that leaves nothing in it. Also
+# drop what macOS's OpenGL logs on stderr when a session first draws, which can
+# come after output that doesn't end its line.
 octave_tidy <- function(x) {
+  x <- gsub("FALLBACK \\(log once\\): [^\n]*(\n|\\z)", "", x, perl = TRUE)
   x <- gsub("(?m)^    conch_run\\b[^\n]*\n", "", x, perl = TRUE)
   gsub("(?m)^warning: called from\n(\n|\\z)", "", x, perl = TRUE)
 }

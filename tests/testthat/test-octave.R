@@ -32,6 +32,13 @@ test_that("conch's own frames come out of a warning's trace", {
   )
 })
 
+test_that("what macOS says as it draws stays out of the output", {
+  said <- "FALLBACK (log once): Fallback to SW vertex processing, m_disable_code: 2000\n"
+  expect_equal(octave_tidy(paste0("\n", said, said, "a\n")), "\na\n")
+  expect_equal(octave_tidy(paste0("no newline", said)), "no newline")
+  expect_equal(octave_tidy(c("a\n", trimws(said), "FALLBACK = 1\n")), c("a\n", "", "FALLBACK = 1\n"))
+})
+
 # The lines where conch splits the code, if all of it runs.
 starts <- function(code) {
   res <- run_matlab(code, shell = "octave")
@@ -331,6 +338,22 @@ test_that("a figure is fig.width by fig.height inches at dpi, and isn't blank", 
     file <- file.path(dir, "figure", paste0("unnamed-chunk-1-1.", sub("e", "", dev)))
     expect_true(file.exists(file), info = dev)
   }
+})
+
+test_that("a figure's title is as large as it should be, whatever the dpi", {
+  skip_if_not_installed("png")
+  local_drawing_octave()
+  skip_if(octave_run("disp(graphics_toolkit())", intern = TRUE) != "qt", "Octave doesn't draw with Qt")
+  dir <- withr::local_tempdir()
+  # the height of the title's first band of dark rows, in points
+  height <- function(dpi) {
+    knit_text(paste0("```{octave, dpi=", dpi, "}\nplot(1:3), title('A')\n```"), dir)
+    picture <- png::readPNG(file.path(dir, "figure", "unnamed-chunk-1-1.png"))
+    dark <- rle(rowSums(picture[, , 1] < 0.5) > 0)
+    dark$lengths[dark$values][1] * 72 / dpi
+  }
+  # (an 11 point font's capitals are about 8 points high)
+  for (dpi in c(72, 144, 150)) expect_equal(height(dpi), 8, tolerance = 0.2, info = dpi)
 })
 
 test_that("each figure shows after the last statement it was current for", {

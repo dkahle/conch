@@ -51,7 +51,7 @@
 #'
 #' RStudio's button for running one chunk calls these engines too, and shows
 #' the output below the chunk (with "Chunk Output Inline" on). Stopping a
-#' chunk ends its session.
+#' chunk ends its session. In Positron, use [run_chunk()].
 #'
 #' @param options Chunk options, from knitr.
 #' @return The chunk's output, for knitr.
@@ -69,7 +69,7 @@ eng_shell <- function(options, shell) {
     if (in_rstudio) return(list("(This chunk doesn't run, because of its eval option.)\n"))
     return(knitr::engine_output(options, options$code, ""))
   }
-  res <- run_chunk(options, shell)
+  res <- run_options(options, shell)
   if (!is.null(res$fig_dir)) on.exit(unlink(res$fig_dir, recursive = TRUE), add = TRUE)
   problem <- if ((res$state != "done" || res$status != 0) && !isTRUE(options$error)) failure(res)
   if (!is.null(problem) && !in_rstudio) {
@@ -110,7 +110,7 @@ output_commented <- function(options) {
     !identical(options$results, "asis")
 }
 
-run_chunk <- function(options, shell) {
+run_options <- function(options, shell) {
   path <- options$engine.path
   # (a wolfram chunk takes a path set for mathematica too)
   if (is.list(path)) path <- path[[options$engine]] %||% path[[shell]]
@@ -245,7 +245,9 @@ figure_dev <- function(dev) {
 place_figure <- function(src, options, n) {
   dest <- figure_path(paste0(".", sub(".*[.]", "", src)), options, n)
   dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
-  file.copy(src, dest, overwrite = TRUE)
+  # (a program can make its files for the user's eyes only, as Octave does an
+  # SVG's; a web server couldn't read a copy like that)
+  file.copy(src, dest, overwrite = TRUE, copy.mode = FALSE)
   knitr::include_graphics(dest, dpi = figure_dpi(options))
 }
 
@@ -267,7 +269,7 @@ figure_dpi <- function(options) {
 # At cache levels 1 and 2 knitr calls the engine afterwards anyway.
 cache_shell <- function(options, shell) {
   if (isTRUE(options$eval) && (!isTRUE(options$include) || options$cache == 3)) {
-    res <- run_chunk(options, shell)
+    res <- run_options(options, shell)
     if (!is.null(res$fig_dir)) unlink(res$fig_dir, recursive = TRUE)
   }
   invisible()

@@ -33,7 +33,7 @@ library(conch)
 ```
 
 From there on, every `octave` chunk runs in one shared Octave, which starts in
-about half a second.
+a second or two.
 
 ## One Octave for the whole document
 

@@ -18,7 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # (Macaulay2 runs only on Linux; on Windows, it would need WSL)
+        # (Macaulay2, Singular and Octave run only on Linux; on Windows, the
+        # first two would need WSL)
         config:
           - {os: macos-latest,   r: 'release'}
           - {os: windows-latest, r: 'release'}
@@ -35,9 +36,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install zsh and Macaulay2
+      # (without a display, Octave draws with gnuplot, and that needs Ghostscript)
+      - name: Install zsh, Macaulay2, Singular and Octave
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh macaulay2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zsh macaulay2 singular octave gnuplot-nox ghostscript
 
       # (VHS draws the terminal with the system's fonts)
       - name: Install VHS and ffmpeg
