@@ -118,3 +118,13 @@ test_that("conch leaves R's random numbers alone", {
   b <- runif(1)
   expect_identical(a, b)
 })
+
+test_that("megabytes of output don't get in the way of an error, or take long", {
+  local_fresh_sessions("bash")
+  flood <- "head -c 40000000 /dev/zero | tr '\\0' y"
+  expect_error(bash_run(paste0(flood, "; sleep 60"), timeout = 5), "bash didn't finish within 5 seconds.*:\nyyyy")
+  time <- system.time(out <- bash_run(c(flood, "nope_xyz"), intern = TRUE))[["elapsed"]]
+  expect_equal(nchar(out), nchar("bash: line 2: nope_xyz: command not found") + 4e7)
+  expect_match(substring(out, 4e7 + 1), "bash: line 2: nope_xyz: command not found", fixed = TRUE)
+  expect_lt(time, 30)
+})

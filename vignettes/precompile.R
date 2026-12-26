@@ -1,5 +1,5 @@
-# conch's vignettes run zsh, bash, Mathematica, Macaulay2, MATLAB, Lean and
-# VHS, which R CMD check and pkgdown can't count on having. So each vignette's
+# conch's vignettes run zsh, bash, Mathematica, Macaulay2, Singular, MATLAB,
+# Octave, Lean and VHS, which R CMD check and pkgdown can't count on having. So each vignette's
 # source is <name>.Rmd.orig, and this script knits it, on a machine that has
 # them, into the <name>.Rmd that they build, with its output and figures in
 # place.
@@ -35,7 +35,9 @@ for (name in names) {
   mathematica_restart(NULL)
   macaulay2_restart(NULL)
   matlab_restart(NULL)
+  octave_restart(NULL)
   lean_restart(NULL)
+  singular_restart(NULL)
   unlink(Sys.glob(paste0(name, "-*.", c("png", "svg", "pdf", "jpeg", "mp4", "gif"))))
   knitr::knit(paste0(name, ".Rmd.orig"), paste0(name, ".Rmd"), envir = new.env(), quiet = TRUE)
 }

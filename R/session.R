@@ -7,7 +7,9 @@ sessions <- list(
   mathematica = new.env(parent = emptyenv()),
   macaulay2 = new.env(parent = emptyenv()),
   matlab = new.env(parent = emptyenv()),
-  lean = new.env(parent = emptyenv())
+  octave = new.env(parent = emptyenv()),
+  lean = new.env(parent = emptyenv()),
+  singular = new.env(parent = emptyenv())
 )
 
 # (`timeout` only matters to MATLAB and Lean, which conch waits for as they
@@ -15,7 +17,11 @@ sessions <- list(
 get_session <- function(shell, session = "default", path = NULL, timeout = Inf) {
   check_session(session)
   p <- sessions[[shell]][[session]]
-  if (!is.null(p) && p$is_alive()) return(p)
+  remote <- get_remote(shell, session)
+  # (a connection that was lost since the last chunk isn't made again without a
+  # word: run_code() says that the session's state is gone)
+  if (!is.null(p) && (p$is_alive() || !is.null(remote))) return(p)
+  if (!is.null(remote)) return(start_remote(remote))
   if (shell == "matlab") return(start_matlab(session, path, timeout))
   if (shell == "lean") return(start_lean(session, path, timeout))
   program <- shell_path(shell, path)
@@ -45,12 +51,24 @@ get_session <- function(shell, session = "default", path = NULL, timeout = Inf) 
 forget_session <- function(shell, session) {
   p <- sessions[[shell]][[session]]
   if (is.null(p)) return(invisible())
+  remote <- get_remote(shell, session)
+  if (!is.null(remote)) close_remote(remote)
   # the whole tree, so a hung command or a background job goes too
   if (shell %in% c("zsh", "bash")) kill_group(shell, session)
   try(p$kill_tree(), silent = TRUE)
   p$kill()
   rm(list = session, envir = sessions[[shell]])
   invisible()
+}
+
+# End the session that this process is.
+stop_process <- function(p) {
+  for (shell in names(sessions)) for (session in ls(sessions[[shell]])) {
+    if (identical(sessions[[shell]][[session]], p)) {
+      forget_session(shell, session)
+      message("conch stopped the ", shell, " session, so its variables and other state are gone")
+    }
+  }
 }
 
 restart <- function(shell, session) {
@@ -60,16 +78,19 @@ restart <- function(shell, session) {
 
 #' Restart shell sessions
 #'
-#' Kills the shell process (or Wolfram kernel, M2 process, MATLAB or Lean)
-#' behind a session. The next chunk or call that uses the session starts a
+#' Kills the shell process (or Wolfram kernel, M2 process, MATLAB, Octave, Lean
+#' or Singular) behind a session. The next chunk or call that uses the session starts a
 #' fresh one.
 #'
 #' Sessions otherwise last as long as the R process. `quarto render` and the
 #' RStudio Render and Knit buttons use a new R process each time, so every
 #' render starts fresh. If you render repeatedly from one R console, call
 #' `zsh_restart(NULL)`, `bash_restart(NULL)`, `mathematica_restart(NULL)`,
-#' `macaulay2_restart(NULL)`, `matlab_restart(NULL)` and `lean_restart(NULL)`
-#' between renders to get the same.
+#' `macaulay2_restart(NULL)`, `matlab_restart(NULL)`, `octave_restart(NULL)`,
+#' `lean_restart(NULL)` and `singular_restart(NULL)` between renders to get the same.
+#'
+#' A session that [bash_connect()] or [zsh_connect()] put somewhere else starts
+#' over there.
 #'
 #' @param session Session names. `NULL` restarts every session of that shell.
 #' @return `NULL`, invisibly.

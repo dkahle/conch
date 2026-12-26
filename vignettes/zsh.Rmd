@@ -189,6 +189,22 @@ print -r -- "name is '${name-unset}' here"
 `inst/examples/netcat.qmd`, in the installed package, has two zsh sessions
 talk to each other through netcat.
 
+## On another computer, or in a container
+
+A session can run somewhere else. In the setup chunk, give conch the command
+that starts a zsh there, one string for each word:
+
+```r
+library(conch)
+zsh_connect(c("ssh", "me@cluster", "zsh"), session = "cluster")
+zsh_connect(c("docker", "run", "-i", "--rm", "my-image", "zsh"), session = "clean")
+```
+
+Chunks with `session: cluster` then run on the cluster, and those with
+`session: clean` in a new container, which is gone when R exits. The
+[bash guide](bash.html#on-another-computer-or-in-a-container) says what to
+know about files, passwords and lost connections; it all holds for zsh too.
+
 ## From R
 
 R code can read the shell's variables and set them, so R and zsh chunks can
@@ -292,6 +308,11 @@ input.
   `quarto render` and the RStudio buttons start a new R process each time,
   so every render starts fresh. If you render repeatedly from one R
   console, call `zsh_restart(NULL)` between renders.
+- **RStudio's Run button** runs one chunk in the same session, and shows all of
+  its output below it. It needs "Chunk Output Inline" on. Cmd+Enter on one line
+  runs the whole chunk; for one command, use `zsh_run()` in the console.
+  Stopping a chunk ends its session. RStudio also takes out `#|`, `--|` and
+  `//|`, and what follows on the line, wherever they are in the code.
 - **Caching saves no time.** A cached chunk shows its saved output, but
   conch runs its code again, discarding the output, so later chunks still
   see its effects. Quarto's `freeze` works as usual.

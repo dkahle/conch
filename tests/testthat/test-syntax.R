@@ -145,6 +145,44 @@ test_that("the Macaulay2 grammar colors m2 code blocks too", {
   )
 })
 
+test_that("singular_syntax() gives the Singular grammar", {
+  expect_true(file.exists(singular_syntax()))
+  expect_equal(basename(singular_syntax()), "singular.xml")
+})
+
+test_that("the Singular grammar colors Singular's words, comments and literals", {
+  code <- c(
+    "LIB\"primdec.lib\"; ring r = 0, (x(1..3), y), dp;",
+    "ideal i = x2y - 3xy2, 1.5x; // int",
+    "/* a comment,",
+    "   int */ short = 0; std(i)[1]; mystd = std_1;",
+    "proc f(int n) { if (n == 1) { return(\"a\\\"\\\\\" + newline); } }",
+    "//   ? `nope` is undefined"
+  )
+  expect_equal(highlight(code, "singular", singular_syntax()), c(
+    paste0(
+      '<span class="kw">LIB</span><span class="st">"primdec.lib"</span>; <span class="dt">ring</span> r = ',
+      '<span class="dv">0</span>, (x(<span class="dv">1</span>..<span class="dv">3</span>), y), dp;'
+    ),
+    # (the 2 of x2 is part of a name)
+    paste0(
+      '<span class="dt">ideal</span> i = x2y - <span class="dv">3</span>xy2, <span class="fl">1.5</span>x; ',
+      '<span class="co">// int</span>'
+    ),
+    '<span class="co">/* a comment,</span>',
+    paste0(
+      '<span class="co">   int */</span> <span class="va">short</span> = <span class="dv">0</span>; ',
+      '<span class="fu">std</span>(i)[<span class="dv">1</span>]; mystd = std_1;'
+    ),
+    paste0(
+      '<span class="kw">proc</span> f(<span class="dt">int</span> n) { <span class="kw">if</span> (n == ',
+      '<span class="dv">1</span>) { <span class="kw">return</span>(<span class="st">"a</span>',
+      '<span class="sc">\\"\\\\</span><span class="st">"</span> + <span class="va">newline</span>); } }'
+    ),
+    '<span class="co">//   ? `nope` is undefined</span>'
+  ))
+})
+
 test_that("mathematica_syntax() gives the Mathematica grammar", {
   expect_true(file.exists(mathematica_syntax()))
   expect_equal(basename(mathematica_syntax()), "mathematica.xml")

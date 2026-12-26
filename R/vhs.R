@@ -111,6 +111,7 @@ eng_vhs <- function(options) {
   )
   hidden <- identical(options$results, "hide") || identical(options$fig.show, "hide")
   pieces <- interleave(lines, 1L, "", options, function(x) if (hidden) list() else list(out))
+  if (in_rstudio_chunk()) return(rstudio_output(pieces, options))
   # (or Quarto would add the caption that the video already has)
   if (inherits(out, "knit_asis") && !quarto_captions(options)) options$fig.cap <- NULL
   knitr::engine_output(options, out = pieces)
@@ -140,6 +141,8 @@ vhs_format <- function(format = NULL) {
   if (!is.character(format) || length(format) != 1 || !format %in% formats) {
     stop("`format` must be one of ", paste(formats, collapse = ", "), call. = FALSE)
   }
+  # (RStudio can't show a video below a chunk)
+  if (in_rstudio_chunk() && format != "png") return("gif")
   format
 }
 
@@ -212,7 +215,7 @@ record_tape <- function(lines, format, options) {
 }
 
 recording_path <- function(format, options) {
-  knitr::fig_path(paste0(".", format), options, number = 1L)
+  figure_path(paste0(".", format), options)
 }
 
 # ---- the vhs program ----
@@ -377,10 +380,20 @@ is_live <- function(shell, session) {
 shell_start <- function(shell, session, dir, skip = character(), colors = TRUE) {
   language <- console_language(shell)
   if (!is.null(language)) return(console_start(language, session, dir, colors))
+  if (tolower(shell) == "octave") {
+    stop("conch can't record Octave sessions yet; `shell: matlab` records MATLAB", call. = FALSE)
+  }
+  if (tolower(shell) == "singular") stop("conch can't record Singular sessions yet", call. = FALSE)
   if (!shell %in% c("zsh", "bash")) {
     # (VHS would record an empty terminal)
     if (!nzchar(Sys.which(shell))) stop("can't find the shell ", shell, call. = FALSE)
     return(list())
+  }
+  if (!is.null(get_remote(shell, session))) {
+    stop(sprintf(paste(
+      "a recording can't show the %s session \"%s\", which runs somewhere else (see ?%s_connect);",
+      "give the vhs chunk another `session`, for a terminal on this computer"
+    ), shell, session, shell), call. = FALSE)
   }
   live <- is_live(shell, session)
   if (live) {

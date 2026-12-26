@@ -82,12 +82,18 @@ get_code <- list(
 get_var <- function(name, shell, session) {
   check_name(name, shell)
   file <- tempfile("conch-get")
-  on.exit(unlink(file), add = TRUE)
+  remote <- get_remote(shell, session)
+  if (is.null(remote)) {
+    on.exit(unlink(file), add = TRUE)
+  } else {
+    get_session(shell, session) # (its folder there is new with each connection)
+    file <- file.path(remote$dir, basename(file))
+  }
   res <- run_code(sprintf(get_code[[shell]], name, sh_quote(file)), shell, session)
   if (res$state != "done" || res$status != 0) {
     stop(failure(res), with_output(res$output), call. = FALSE)
   }
-  vals <- read_nul(file)
+  vals <- if (is.null(remote)) read_nul(file) else split_nul(download(remote, file))
   type <- sub("-.*", "", vals[1])
   if (is.na(type) || !nzchar(type)) {
     stop(shell, " variable `", name, "` is not set", call. = FALSE)
@@ -234,7 +240,10 @@ as_integer <- function(x) {
 read_nul <- function(file) {
   n <- file.size(file)
   if (is.na(n) || n == 0) return(character())
-  bytes <- readBin(file, "raw", n)
+  split_nul(readBin(file, "raw", n))
+}
+
+split_nul <- function(bytes) {
   ends <- which(bytes == as.raw(0))
   starts <- c(1L, ends[-length(ends)] + 1L)
   out <- vapply(seq_along(ends), function(i) {

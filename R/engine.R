@@ -14,7 +14,8 @@
 #' ...), these chunks understand:
 #'
 #' * `session`: the session to run in, `"default"` unless you say otherwise.
-#'   Each name is a separate shell process.
+#'   Each name is a separate shell process. [bash_connect()] and
+#'   [zsh_connect()] put one on another computer or in a container.
 #' * `timeout`: seconds to wait before killing the session. Defaults to
 #'   `getOption("conch.timeout", Inf)`.
 #' * `error`: as with knitr's built-in shell engines, a non-zero exit status
@@ -48,6 +49,10 @@
 #' A cached chunk (`cache: true`) shows its saved output, but conch runs its
 #' code again (discarding the output) so later chunks still see its effects.
 #'
+#' RStudio's button for running one chunk calls these engines too, and shows
+#' the output below the chunk (with "Chunk Output Inline" on). Stopping a
+#' chunk ends its session.
+#'
 #' @param options Chunk options, from knitr.
 #' @return The chunk's output, for knitr.
 #' @export
@@ -58,19 +63,21 @@ eng_zsh <- function(options) eng_shell(options, "zsh")
 eng_bash <- function(options) eng_shell(options, "bash")
 
 eng_shell <- function(options, shell) {
+  in_rstudio <- in_rstudio_chunk()
+  if (in_rstudio) options <- rstudio_options(options)
   if (!isTRUE(options$eval)) {
+    if (in_rstudio) return(list("(This chunk doesn't run, because of its eval option.)\n"))
     return(knitr::engine_output(options, options$code, ""))
   }
   res <- run_chunk(options, shell)
   if (!is.null(res$fig_dir)) on.exit(unlink(res$fig_dir, recursive = TRUE), add = TRUE)
-  if (res$state != "done" || res$status != 0) {
-    if (!isTRUE(options$error)) {
-      stop(failure(res), with_output(strip_codes(res$output)), call. = FALSE)
-    }
+  problem <- if ((res$state != "done" || res$status != 0) && !isTRUE(options$error)) failure(res)
+  if (!is.null(problem) && !in_rstudio) {
+    stop(problem, with_output(strip_codes(res$output)), call. = FALSE)
   }
   outs <- res$units
   if (shell %in% c("zsh", "bash")) outs <- show_codes(outs, options)
-  if (res$state != "done") {
+  if (res$state != "done" && is.null(problem)) {
     # note the lost session after the command that was running
     k <- min(res$done + 1L, length(outs))
     outs[k] <- paste0(
@@ -78,17 +85,22 @@ eng_shell <- function(options, shell) {
       "Error: ", failure(res), "\n"
     )
   }
-  convert <- if (shell %in% c("mathematica", "macaulay2", "matlab")) record_pieces(res, options)
+  convert <- if (shell %in% c("mathematica", "macaulay2", "matlab", "octave")) {
+    record_pieces(res, options)
+  }
   pieces <- interleave(res$lines, res$starts, outs, options, convert)
-  if (shell == "matlab") pieces <- matlab_pieces(pieces)
+  if (shell %in% c("matlab", "octave")) pieces <- matlab_pieces(pieces)
+  if (in_rstudio) return(rstudio_output(pieces, options, problem))
   # With a comment prefix set, output reads as comments in the chunk's own
-  # language: Macaulay2's and Lean's start with --, and MATLAB's with %.
+  # language: Macaulay2's and Lean's start with --, MATLAB's with % and Singular's
+  # with //.
   if (shell == "mathematica" && output_commented(options)) {
     pieces <- lapply(pieces, function(p) if (is_text(p)) wl_comment(p) else p)
     options$comment <- ""
   }
   if (shell %in% c("macaulay2", "lean") && output_commented(options)) options$comment <- "--"
   if (shell == "matlab" && output_commented(options)) options$comment <- "%"
+  if (shell == "singular" && output_commented(options)) options$comment <- "//"
   color_blocks(knitr::engine_output(options, out = pieces))
 }
 
@@ -113,13 +125,14 @@ run_chunk <- function(options, shell) {
   if (shell == "macaulay2") {
     return(run_m2(lines, session, timeout, path, list(form = m2_form(options$form)), hold = hold))
   }
-  if (shell == "matlab") {
-    return(run_matlab(lines, session, timeout, path, matlab_opts(options), hold = hold))
+  if (shell %in% c("matlab", "octave")) {
+    return(run_matlab(lines, session, timeout, path, matlab_opts(options), hold, shell))
   }
   if (shell == "lean") {
     return(run_lean(lines, session, timeout, path, list(goals = lean_goals(options$goals)), hold = hold))
   }
-  cmds <- command_starts(lines, shell, path)
+  if (shell == "singular") return(run_singular(lines, session, timeout, path, hold = hold))
+  cmds <- command_starts(lines, shell, path, session, timeout)
   if (hold) cmds$starts <- 1L
   run_code(
     lines, shell, session,
@@ -221,6 +234,7 @@ record_pieces <- function(res, options) {
 
 # The figure format for knitr's `dev` option.
 figure_dev <- function(dev) {
+  if (in_rstudio_chunk()) return("png") # (the name that RStudio gives any picture)
   dev <- tolower(as.character(dev %||% "png")[1])
   if (grepl("svg", dev)) return("svg")
   if (grepl("pdf", dev)) return("pdf")
@@ -229,7 +243,7 @@ figure_dev <- function(dev) {
 }
 
 place_figure <- function(src, options, n) {
-  dest <- knitr::fig_path(paste0(".", sub(".*[.]", "", src)), options, number = n)
+  dest <- figure_path(paste0(".", sub(".*[.]", "", src)), options, n)
   dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
   file.copy(src, dest, overwrite = TRUE)
   knitr::include_graphics(dest, dpi = figure_dpi(options))

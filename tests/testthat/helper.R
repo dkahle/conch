@@ -94,6 +94,21 @@ skip_if_no_matlab <- function() {
   skip_if(nzchar(the_tests$matlab), paste("no working MATLAB:", substr(the_tests$matlab, 1, 1000)))
 }
 
+# Likewise for GNU Octave. Once per test run.
+skip_if_no_octave <- function() {
+  if (is.null(the_tests$octave)) {
+    the_tests$octave <- tryCatch(
+      {
+        out <- octave_run("1 + 1", session = "conch-check", intern = TRUE, timeout = 60)
+        identical(as.vector(out), "ans = 2")
+      },
+      error = function(e) FALSE
+    )
+    octave_restart("conch-check")
+  }
+  skip_if(!the_tests$octave, "no working Octave")
+}
+
 # Likewise for Lean, outside any Lake project. Once per test run.
 skip_if_no_lean <- function() {
   if (is.null(the_tests$lean)) {
@@ -110,12 +125,29 @@ skip_if_no_lean <- function() {
   skip_if(!the_tests$lean, "no working Lean")
 }
 
+# Likewise for Singular. Once per test run.
+skip_if_no_singular <- function() {
+  if (is.null(the_tests$singular)) {
+    the_tests$singular <- tryCatch(
+      {
+        out <- singular_run("1 + 1;", session = "conch-check", intern = TRUE, timeout = 60)
+        identical(as.vector(out), "2")
+      },
+      error = function(e) FALSE
+    )
+    singular_restart("conch-check")
+  }
+  skip_if(!the_tests$singular, "no working Singular")
+}
+
 # Start the test with no live sessions, and leave none behind.
 local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
   switch(shell,
     mathematica = skip_if_no_wolfram(),
     macaulay2 = skip_if_no_m2(),
+    octave = skip_if_no_octave(),
     lean = skip_if_no_lean(),
+    singular = skip_if_no_singular(),
     skip_if_no_shell(shell)
   )
   restart_all <- function() {
@@ -124,10 +156,37 @@ local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
     mathematica_restart(NULL)
     macaulay2_restart(NULL)
     matlab_restart(NULL)
+    octave_restart(NULL)
     lean_restart(NULL)
+    singular_restart(NULL)
   }
   restart_all()
   withr::defer(restart_all(), envir = env)
+}
+
+# A session that starts here, not in the folder of a document that a test knits
+# and deletes: Octave can't go on without its folder.
+local_octave <- function(env = parent.frame()) {
+  local_fresh_sessions("octave", env = env)
+  octave_run("1;")
+}
+
+# Figures need a display or gnuplot, so where there's neither, there's a
+# stand-in that draws nothing much.
+local_drawing_octave <- function(env = parent.frame()) {
+  local_fresh_sessions("octave", env = env)
+  tools <- octave_run("disp(numel(available_graphics_toolkits()))", intern = TRUE)
+  if (tools == "0") {
+    skip_on_os("windows")
+    skip_if(!all(nzchar(Sys.which(c("perl", "gs")))), "nothing for Octave to draw with")
+    dir <- withr::local_tempdir(.local_envir = env)
+    program <- file.path(dir, "gnuplot")
+    writeLines(c(paste0("#!", Sys.which("perl")), readLines(test_path("gnuplot.pl"))), program)
+    Sys.chmod(program, "755")
+    withr::local_path(dir, .local_envir = env)
+    octave_restart(NULL)
+  }
+  octave_run("1;")
 }
 
 # Knit R Markdown text in a scratch directory; return the markdown.

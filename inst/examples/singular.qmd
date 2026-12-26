@@ -1,0 +1,74 @@
+---
+title: "conch: Singular"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `singular` chunk runs in the same Singular, so the rings, ideals and
+procedures one chunk makes are there for the next, along with the current ring.
+Each result follows the statement that made it, just as Singular prints it.
+
+```{singular}
+ring r = 0, (x, y, z), dp;
+ideal i = xy - z2, x2 - yz, y2 - xz;
+
+ideal g = groebner(i);
+g;
+
+dim(g);
+mult(g);
+```
+
+So the ideal's zeros are lines through the origin, three if they're counted with
+their multiplicities. Its primary decomposition says which: one line, and a pair
+that's conjugate over the rational numbers.
+
+```{singular}
+LIB "primdec.lib";
+primdecGTZ(i);
+```
+
+A statement can span lines, and a procedure is there for the chunks after it.
+This one adds up the Tjurina numbers of a plane curve's singular points:
+
+```{singular}
+proc tjurina_total(poly f)
+{
+  ideal sing = f, jacob(f);
+  return(vdim(groebner(sing)));
+}
+
+ring p = 0, (x, y), dp;
+tjurina_total(y2 - x2*(x + 1));
+```
+
+Where a circle meets a hyperbola, from a lexicographic Groebner basis, and as
+numbers:
+
+```{singular}
+ring s = 0, (x, y), lp;
+ideal c = x2 + y2 - 5, xy - 2;
+groebner(c);
+
+LIB "solve.lib";
+printlevel = -1; // so solve() doesn't explain what it returns
+def S = solve(c, 6, "nodisplay");
+setring S;
+SOL;
+```
+
+An error stops the render unless the chunk has `error: true`. Then the error
+follows the statement that failed, and the code after it doesn't run:
+
+```{singular}
+#| error: true
+setring r;
+
+ideal h = std(ii);
+
+h;
+```

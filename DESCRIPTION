@@ -7,12 +7,14 @@ Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
     of an R Markdown or 'Quarto' document in long-lived shell processes, so
     variables, functions, aliases, options and the working directory carry
     over from chunk to chunk. R code can also read and set the shells'
-    variables. A 'mathematica' engine does the same for Wolfram Language
+    variables, and a shell can run on another computer or in a container. A
+    'mathematica' engine does the same for Wolfram Language
     code, in a long-lived Wolfram kernel, and turns its graphics into
     figures. A 'macaulay2' engine does the same for 'Macaulay2' code,
-    showing each result as 'Macaulay2' does at its prompt. A 'matlab'
-    engine does the same for 'MATLAB' code, in a long-lived 'MATLAB'
-    process, and turns its figures into the document's figures. A 'lean'
+    showing each result as 'Macaulay2' does at its prompt, and a 'singular'
+    engine for 'Singular' code. A 'matlab' engine does the same for 'MATLAB'
+    code, in a long-lived 'MATLAB' process, and turns its figures into the
+    document's figures, and an 'octave' engine for 'GNU Octave'. A 'lean'
     engine does the same for 'Lean' 4 code, with a 'Lake' project's
     packages, such as 'Mathlib', and can show the goals of a proof. A 'vhs'
     engine records a terminal that starts as a copy of a shell session, or of
@@ -25,7 +27,7 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
 Imports:
-    knitr,
+    knitr (>= 1.38),
     processx
 Suggests:
     png,
@@ -39,5 +41,7 @@ SystemRequirements: zsh and/or bash (on Windows, the zsh from MSYS2, and
     the bash from Git for Windows or Rtools); optionally, a licensed Wolfram
     kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
     Macaulay2 for 'macaulay2' chunks (on Windows, in the Windows Subsystem
-    for Linux), a licensed MATLAB for 'matlab' chunks, Lean 4 (4.25 or
-    later) for 'lean' chunks, and VHS and ffmpeg for 'vhs' chunks
+    for Linux), Singular for 'singular' chunks, a licensed MATLAB for
+    'matlab' chunks, GNU Octave for 'octave' chunks (and a display or
+    gnuplot for their figures), Lean 4 (4.25 or later) for 'lean' chunks,
+    and VHS and ffmpeg for 'vhs' chunks
