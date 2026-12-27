@@ -49,7 +49,12 @@ test_that("fish messages name fish and the code's own line numbers", {
   local_fresh_sessions("fish")
   out <- fish_run(c("echo one", "no_such_command_xyz"), intern = TRUE)
   expect_equal(out[1], "one")
-  expect_match(out, "^fish: Unknown command: no_such_command_xyz", all = FALSE)
+  # (fish leaves this message to the system's command-not-found, if there is one,
+  # as on Ubuntu)
+  expect_match(
+    out, "^(fish: Unknown command: no_such_command_xyz|no_such_command_xyz: command not found)$",
+    all = FALSE
+  )
   expect_match(out, "^fish \\(line 2\\):", all = FALSE)
   expect_equal(attr(out, "status"), 127L)
   # a function from an earlier call reports its own lines
