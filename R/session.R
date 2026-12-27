@@ -4,6 +4,7 @@
 sessions <- list(
   zsh = new.env(parent = emptyenv()),
   bash = new.env(parent = emptyenv()),
+  fish = new.env(parent = emptyenv()),
   mathematica = new.env(parent = emptyenv()),
   macaulay2 = new.env(parent = emptyenv()),
   matlab = new.env(parent = emptyenv()),
@@ -28,7 +29,7 @@ get_session <- function(shell, session = "default", path = NULL, timeout = Inf) 
   if (shell %in% c("zsh", "bash") && is_windows()) {
     the$groups[[shell]][[session]] <- list(program = program, file = temp_path("conch-group"))
   }
-  command <- c(program, shell_args(shell))
+  command <- c(program, shell_args(shell), if (shell == "fish") system.file("session.fish", package = "conch"))
   env <- shell_env(shell)
   if (shell == "macaulay2") {
     the$m2_programs[[session]] <- program
@@ -85,9 +86,10 @@ restart <- function(shell, session) {
 #' Sessions otherwise last as long as the R process. `quarto render` and the
 #' RStudio Render and Knit buttons use a new R process each time, so every
 #' render starts fresh. If you render repeatedly from one R console, call
-#' `zsh_restart(NULL)`, `bash_restart(NULL)`, `mathematica_restart(NULL)`,
-#' `macaulay2_restart(NULL)`, `matlab_restart(NULL)`, `octave_restart(NULL)`,
-#' `lean_restart(NULL)` and `singular_restart(NULL)` between renders to get the same.
+#' `zsh_restart(NULL)`, `bash_restart(NULL)`, `fish_restart(NULL)`,
+#' `mathematica_restart(NULL)`, `macaulay2_restart(NULL)`,
+#' `matlab_restart(NULL)`, `octave_restart(NULL)`, `lean_restart(NULL)` and
+#' `singular_restart(NULL)` between renders to get the same.
 #'
 #' A session that [bash_connect()] or [zsh_connect()] put somewhere else starts
 #' over there.
@@ -100,3 +102,7 @@ zsh_restart <- function(session = "default") restart("zsh", session)
 #' @rdname zsh_restart
 #' @export
 bash_restart <- function(session = "default") restart("bash", session)
+
+#' @rdname zsh_restart
+#' @export
+fish_restart <- function(session = "default") restart("fish", session)

@@ -13,10 +13,10 @@
 #' ```
 #' ````
 #'
-#' The terminal starts as a copy of a `zsh` or `bash` session: in its folder,
-#' with its variables, functions and aliases. Nothing the tape does changes the
-#' session itself. When there's no session yet, the terminal starts with a new
-#' shell in the document's folder.
+#' The terminal starts as a copy of a `zsh`, `bash` or `fish` session: in its
+#' folder, with its variables, functions and aliases. Nothing the tape does
+#' changes the session itself. When there's no session yet, the terminal starts
+#' with a new shell in the document's folder.
 #'
 #' The chunk option `shell` (or a `Set Shell` in the tape) can also name a
 #' language, for a recording of its console. It starts as a copy of what the
@@ -66,13 +66,14 @@
 #'   `"gif"` in other formats, such as GitHub markdown and Word.
 #' * `session`: the session to copy, `"default"` unless you say otherwise. (R
 #'   and Python have only one.)
-#' * `shell`: what to record, `"zsh"`, `"bash"` or one of the languages above,
-#'   when the tape has no `Set Shell`. The default is the shell that has a
-#'   session by that name, or `"bash"` if both or neither do.
+#' * `shell`: what to record, `"zsh"`, `"bash"`, `"fish"` or one of the languages
+#'   above, when the tape has no `Set Shell`. The default is the shell that has a
+#'   session by that name, or `"bash"` if none has, or more than one.
 #' * `colors`: whether programs show colors, `TRUE` unless
 #'   `options(conch.colors = FALSE)` says otherwise. In a `zsh` or `bash`
 #'   recording, `ls`, `grep` and `diff` then use them too, unless the session
-#'   has its own alias or function by that name.
+#'   has its own alias or function by that name. A `fish` recording gets fish's
+#'   default colors for what's typed, unless the session has set its own.
 #' * `autoplay`, `loop` and `controls`: how a video plays. In revealjs, it
 #'   starts when its slide comes up, plays once and has no controls. In other
 #'   HTML, it starts by itself, loops and has controls.
@@ -195,7 +196,7 @@ record_tape <- function(lines, format, options) {
     drop_settings(settings, tape$head),
     paste("Set Shell", shell),
     tape$head,
-    if (!is.null(start$file)) c(hidden_start(start$file, start$wait, start$ready), if (!starts_hidden(tape$body)) "Show"),
+    if (!is.null(start$file)) c(hidden_start(start$file, start$wait, start$ready, if (shell == "fish") "source" else "."), if (!starts_hidden(tape$body)) "Show"),
     tape$body,
     # (the wait gives VHS before version 2 the time to take the picture)
     if (format == "png") c(paste("Screenshot", tape_quote(recorded)), "Sleep 100ms")
@@ -367,7 +368,7 @@ drop_settings <- function(settings, later) {
 
 # The shell with a live session by that name; bash if that doesn't settle it.
 live_shell <- function(session) {
-  live <- Filter(function(shell) is_live(shell, session), c("bash", "zsh"))
+  live <- Filter(function(shell) is_live(shell, session), c("bash", "zsh", "fish"))
   if (length(live) == 1) live else "bash"
 }
 
@@ -387,7 +388,7 @@ shell_start <- function(shell, session, dir, skip = character(), colors = TRUE) 
     stop("conch can't record Octave sessions yet; `shell: matlab` records MATLAB", call. = FALSE)
   }
   if (tolower(shell) == "singular") stop("conch can't record Singular sessions yet", call. = FALSE)
-  if (!shell %in% c("zsh", "bash")) {
+  if (!shell %in% c("zsh", "bash", "fish")) {
     # (VHS would record an empty terminal)
     if (!nzchar(Sys.which(shell))) stop("can't find the shell ", shell, call. = FALSE)
     return(list())
@@ -407,7 +408,9 @@ shell_start <- function(shell, session, dir, skip = character(), colors = TRUE) 
   }
   file <- file.path(dir, "start")
   code <- if (live) state_code(state, shell, skip) else state_code(NULL, shell)
-  write_code(c(color_variables(colors, skip), code, if (colors) color_aliases), file)
+  # (fish's own ls, grep and diff use color in a terminal)
+  aliases <- if (colors && shell != "fish") color_aliases
+  write_code(c(color_variables(colors, skip, shell), code, aliases), file)
   list(file = file, path = path_to(program, shell, dir), env = shell_env(shell))
 }
 
@@ -420,7 +423,7 @@ records_color <- function(options) {
 
 # Shell code for the variables that programs look at. (They come before the
 # session's own, which win. CLICOLOR is for macOS's ls.)
-color_variables <- function(colors, skip = character()) {
+color_variables <- function(colors, skip = character(), shell = "bash") {
   if (colors) {
     unset <- "NO_COLOR"
     set <- c(CLICOLOR = "1", COLORTERM = "truecolor")
@@ -430,11 +433,22 @@ color_variables <- function(colors, skip = character()) {
   }
   unset <- setdiff(unset, skip)
   set <- set[!names(set) %in% skip]
+  if (shell == "fish") {
+    return(c(
+      sprintf("set -e %s", unset),
+      if (length(set)) sprintf("set -gx %s %s", names(set), set),
+      if (colors) fish_theme
+    ))
+  }
   c(
     if (length(unset)) paste("\\builtin unset", paste(unset, collapse = " ")),
     if (length(set)) paste("\\builtin export", paste0(names(set), "=", set, collapse = " "))
   )
 }
+
+# VHS starts fish with --no-config, which leaves out its colors for what's typed.
+# Then a suggestion looks as if it had been typed.
+fish_theme <- "fish_config theme choose 'fish default' >/dev/null 2>/dev/null"
 
 # These need an option to use colors, which a system's own startup files often
 # give them. (An older macOS has an ls and a diff without it.)
@@ -466,7 +480,8 @@ find_program <- function(path) {
 session_state <- function(shell, session, dir) {
   script <- system.file(paste0("state.", shell), package = "conch")
   file <- file.path(dir, "state")
-  res <- run_code(paste("\\builtin source", sh_quote(script), sh_quote(file)), shell, session)
+  source <- if (shell == "fish") "builtin source" else "\\builtin source"
+  res <- run_code(paste(source, quote_in(shell, script), quote_in(shell, file)), shell, session)
   if (res$state != "done") stop(failure(res), with_output(res$output), call. = FALSE)
   here <- read_state(file)
   program <- if (is_windows()) {
@@ -503,7 +518,8 @@ own_variables <- paste0("^(", paste(
   "_", "__conch.*", "BASH.*", "ZSH_.*", "COMP_.*", "EPOCH.*", "HIST.*", "SAVEHIST", "TTY.*",
   "PWD", "OLDPWD", "SHLVL", "PPID", "RANDOM", "SRANDOM", "SECONDS", "LINENO", "DIRSTACK",
   "PIPESTATUS", "SHELLOPTS", "FUNCNAME", "GROUPS", "OPTIND", "OPTARG", "TERM", "TERMCAP",
-  "COLUMNS", "LINES", "PS[0-4]", "PROMPT.*", "RPROMPT.*", "RPS[0-9]", "SPROMPT",
+  "COLUMNS", "LINES", "PROCESSX_.*", "PS[0-4]", "PROMPT.*", "RPROMPT.*", "RPS[0-9]", "SPROMPT",
+  "CMD_DURATION", "fish_trace", "__fish.*", "dirprev", "dirnext",
   sep = "|"
 ), ")$")
 
@@ -511,13 +527,19 @@ own_variables <- paste0("^(", paste(
 # clear screen. (Options go before functions, whose code may need them, and
 # aliases last, so that they change nothing here.)
 state_code <- function(state, shell, skip = character()) {
+  clear_screen <- if (shell == "fish") fish_clear_screen else clear_screen
   # (without a session to copy, there's only the screen to clear)
   if (is.null(state)) return(c(if (shell == "zsh") "\\builtin fc -p", clear_screen))
   x <- state$changes
   x <- x[!(x$kind == "variable" & (grepl(own_variables, x$name) | x$name %in% skip)), ]
   x <- x[!grepl("^__conch", x$name), ]
+  if (shell == "fish") x <- x[!(x$kind == "function" & x$name %in% fish_prompts), ]
   c(
-    paste("\\builtin cd --", sh_quote(state$dir), ">/dev/null"),
+    if (shell == "fish") {
+      paste("builtin cd", quote_in(shell, state$dir))
+    } else {
+      paste("\\builtin cd --", sh_quote(state$dir), ">/dev/null")
+    },
     x$code[x$kind == "variable"],
     x$code[x$kind == "option"],
     x$code[x$kind == "function"],
@@ -529,15 +551,17 @@ state_code <- function(state, shell, skip = character()) {
 }
 
 clear_screen <- "\\builtin printf '\\033[H\\033[2J\\033[3J'"
+fish_clear_screen <- "builtin printf '\\e[H\\e[2J\\e[3J'"
+fish_prompts <- c("fish_prompt", "fish_right_prompt", "fish_mode_prompt", "fish_greeting", "fish_title")
 
 # The part of the tape that runs that code, off camera. VHS can only type, so
 # wait until the line shows, press Enter, and wait until it's gone and the
 # screen has a prompt, whatever that looks like. The line has a ^ in it to know
 # it by.
-hidden_start <- function(file, wait = NULL, ready = NULL) {
+hidden_start <- function(file, wait = NULL, ready = NULL, dot = ".") {
   c(
     "Hide",
-    paste("Type@1ms", tape_quote(paste0(" . ", sh_quote(file), " '^'"))),
+    paste("Type@1ms", tape_quote(paste0(" ", dot, " ", sh_quote(file), " '^'"))),
     "Wait+Screen@30s /\\^/",
     "Enter",
     sprintf("Wait+Screen@%s /%s/", wait %||% "30s", ready %||% "^[^^]*[^^\\s][^^]*$"),

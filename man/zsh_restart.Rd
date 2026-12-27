@@ -4,6 +4,7 @@
 \name{zsh_restart}
 \alias{zsh_restart}
 \alias{bash_restart}
+\alias{fish_restart}
 \alias{mathematica_restart}
 \alias{macaulay2_restart}
 \alias{matlab_restart}
@@ -15,6 +16,8 @@
 zsh_restart(session = "default")
 
 bash_restart(session = "default")
+
+fish_restart(session = "default")
 
 mathematica_restart(session = "default")
 
@@ -43,9 +46,10 @@ fresh one.
 Sessions otherwise last as long as the R process. \verb{quarto render} and the
 RStudio Render and Knit buttons use a new R process each time, so every
 render starts fresh. If you render repeatedly from one R console, call
-\code{zsh_restart(NULL)}, \code{bash_restart(NULL)}, \code{mathematica_restart(NULL)},
-\code{macaulay2_restart(NULL)}, \code{matlab_restart(NULL)}, \code{octave_restart(NULL)},
-\code{lean_restart(NULL)} and \code{singular_restart(NULL)} between renders to get the same.
+\code{zsh_restart(NULL)}, \code{bash_restart(NULL)}, \code{fish_restart(NULL)},
+\code{mathematica_restart(NULL)}, \code{macaulay2_restart(NULL)},
+\code{matlab_restart(NULL)}, \code{octave_restart(NULL)}, \code{lean_restart(NULL)} and
+\code{singular_restart(NULL)} between renders to get the same.
 
 A session that \code{\link[=bash_connect]{bash_connect()}} or \code{\link[=zsh_connect]{zsh_connect()}} put somewhere else starts
 over there.

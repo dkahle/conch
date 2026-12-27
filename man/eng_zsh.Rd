@@ -3,11 +3,14 @@
 \name{eng_zsh}
 \alias{eng_zsh}
 \alias{eng_bash}
-\title{The knitr engines for zsh and bash chunks}
+\alias{eng_fish}
+\title{The knitr engines for zsh, bash and fish chunks}
 \usage{
 eng_zsh(options)
 
 eng_bash(options)
+
+eng_fish(options)
 }
 \arguments{
 \item{options}{Chunk options, from knitr.}
@@ -17,9 +20,10 @@ The chunk's output, for knitr.
 }
 \description{
 Loading conch makes these knitr's \code{zsh} and \code{bash} engines, in place of the
-built-in ones, which start a new shell for every chunk. Every \code{zsh} chunk
-then runs in one long-lived zsh process, and every \code{bash} chunk in one
-long-lived bash process (see \code{\link[=zsh_run]{zsh_run()}}).
+built-in ones, which start a new shell for every chunk, and adds one for
+\code{fish}, which knitr doesn't have. Every \code{zsh} chunk then runs in one
+long-lived zsh process, every \code{bash} chunk in one long-lived bash process, and
+every \code{fish} chunk in one long-lived fish process (see \code{\link[=zsh_run]{zsh_run()}}).
 }
 \details{
 As in R chunks, each command's output appears right after its code. The
@@ -32,14 +36,15 @@ Besides the usual chunk options (\code{eval}, \code{echo}, \code{include}, \code
 \itemize{
 \item \code{session}: the session to run in, \code{"default"} unless you say otherwise.
 Each name is a separate shell process. \code{\link[=bash_connect]{bash_connect()}} and
-\code{\link[=zsh_connect]{zsh_connect()}} put one on another computer or in a container.
+\code{\link[=zsh_connect]{zsh_connect()}} put one on another computer or in a container; there's no
+such function for fish yet.
 \item \code{timeout}: seconds to wait before killing the session. Defaults to
 \code{getOption("conch.timeout", Inf)}.
 \item \code{error}: as with knitr's built-in shell engines, a non-zero exit status
 stops the render unless \code{error} is \code{TRUE}.
 \item \code{engine.path}: the shell to start, e.g. \verb{/opt/homebrew/bin/bash}. It
 only matters for the chunk that starts a session. The options
-\code{conch.zsh} and \code{conch.bash} set the default.
+\code{conch.zsh}, \code{conch.bash} and \code{conch.fish} set the default.
 \item \code{colors}: whether to ask programs for color, \code{FALSE} unless
 \code{options(conch.colors = TRUE)} says otherwise.
 }
@@ -62,7 +67,7 @@ or else in one on the \code{PATH} (but not WSL's, which conch can't use) or in
 Rtools's. Give \code{engine.path} or \code{conch.bash} the path of another \code{bash.exe},
 or of the folder it's installed in. \code{zsh} chunks run in the zsh on the
 \code{PATH}, or else in MSYS2's (\verb{pacman -S zsh} installs it), and \code{conch.zsh}
-names another in the same way.
+names another in the same way. conch can't run \code{fish} chunks on Windows yet.
 
 A cached chunk (\code{cache: true}) shows its saved output, but conch runs its
 code again (discarding the output) so later chunks still see its effects.

@@ -17,7 +17,7 @@ mathematica_run(
 lines.}
 
 \item{session}{Session name. Each name is a separate shell process, and
-zsh and bash sessions are separate even when they share a name.}
+sessions of different shells are separate even when they share a name.}
 
 \item{intern}{If \code{FALSE}, print the output and return the exit status
 invisibly. If \code{TRUE}, return the output lines, with a \code{"status"}

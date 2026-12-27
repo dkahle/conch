@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  conch's grammar for the fish shell, in the KDE syntax-highlighting format that
+  pandoc and Quarto read as a syntax definition: see ?conch::fish_syntax. Its
+  name matches `fish` code blocks.
+
+  It colors code as pandoc's own grammar for bash does, but for commands: as in
+  fish's own coloring, the first word of a command is one, whatever its name.
+  Command is where a command may start, and Arguments is the rest of one, which
+  goes back to Command at a line's end or at one of ; | &. A word is taken
+  whole, so that the - of a-b and the # of a#b are only letters of it. (A
+  keyword rule would find the `set` of set-title, so these are expressions.)
+
+  The builtins are from `builtin -n` in fish 3.7 and 4.10, and a few functions
+  that come with fish.
+-->
+<language name="Fish" section="Scripts" extensions="*.fish" version="1" kateversion="5.0" license="MIT">
+  <highlighting>
+    <contexts>
+      <context name="Command" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <DetectChar attribute="Comment" context="Comment" char="#"/>
+        <RegExpr attribute="Operator" context="#stay" String="&amp;&amp;|\|\||&amp;\||[;|&amp;]"/>
+        <RegExpr attribute="Control Flow" context="#stay" String="(if|else|while|begin)(?=[\s;|&amp;()&lt;&gt;]|$)"/>
+        <RegExpr attribute="Keyword" context="#stay" String="(and|or|not|time|!)(?=[\s;|&amp;()&lt;&gt;]|$)"/>
+        <!-- ({ } groups commands from fish 4.1 on) -->
+        <RegExpr attribute="Keyword" context="#stay" String="\{(?=\s|$)"/>
+        <RegExpr attribute="Keyword" context="Arguments" String="\}(?=[\s;|&amp;()&lt;&gt;]|$)"/>
+        <RegExpr attribute="Control Flow" context="For" String="for(?=\s|$)"/>
+        <RegExpr attribute="Control Flow" context="Arguments" String="(end|switch|case|return|break|continue)(?=[\s;|&amp;()&lt;&gt;]|$)"/>
+        <RegExpr attribute="Keyword" context="Function" String="function(?=\s|$)"/>
+        <RegExpr attribute="Built-in" context="Set" String="set(?=[\s;|&amp;()&lt;&gt;]|$)"/>
+        <!-- (another command comes after these) -->
+        <RegExpr attribute="Built-in" context="#stay" String="(builtin|command|exec)(?=[\s;|&amp;()&lt;&gt;]|$)"/>
+        <RegExpr attribute="Built-in" context="Arguments" String="(_|:|\.|\[|abbr|alias|argparse|bg|bind|block|breakpoint|cd|commandline|complete|contains|count|disown|echo|emit|eval|exit|false|fg|fish_add_path|fish_indent|fish_key_reader|functions|history|jobs|math|path|printf|pwd|random|read|realpath|set_color|source|status|string|test|true|type|ulimit|wait)(?=[\s;|&amp;()&lt;&gt;]|$)"/>
+        <RegExpr attribute="Attribute" context="#stay" String="--?[A-Za-z][^\s;|&amp;()&lt;&gt;&quot;'$\\=]*"/>
+        <!-- NAME=value, for the command after it -->
+        <RegExpr attribute="Variable" context="Value" String="[A-Za-z_][A-Za-z0-9_]*(?==)"/>
+        <RegExpr attribute="Normal Text" context="Arguments" String="[$(&quot;'&lt;&gt;]" lookAhead="true"/>
+        <RegExpr attribute="Function" context="Arguments" String="([^\s;|&amp;()&lt;&gt;&quot;'$\\]|\\.)+"/>
+      </context>
+      <context name="Arguments" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <LineContinue attribute="Special Char" context="#stay"/>
+        <IncludeRules context="Redirections"/>
+        <RegExpr attribute="Normal Text" context="#pop" String="[;|&amp;)]" lookAhead="true"/>
+        <DetectChar attribute="Comment" context="Comment" char="#"/>
+        <RegExpr attribute="Attribute" context="#stay" String="--?[A-Za-z][^\s;|&amp;()&lt;&gt;&quot;'$\\=]*|--(?=\s|$)"/>
+        <IncludeRules context="Values"/>
+        <RegExpr attribute="Normal Text" context="#stay" String="[^\s;|&amp;()&lt;&gt;&quot;'$\\]+"/>
+      </context>
+      <!-- for NAME in ... -->
+      <context name="For" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <LineContinue attribute="Special Char" context="#stay"/>
+        <RegExpr attribute="Control Flow" context="#pop!Arguments" String="in(?=\s|$)"/>
+        <RegExpr attribute="Variable" context="#stay" String="[A-Za-z_][A-Za-z0-9_]*"/>
+        <RegExpr attribute="Normal Text" context="#pop!Arguments" String="\S" lookAhead="true"/>
+      </context>
+      <context name="Function" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <LineContinue attribute="Special Char" context="#stay"/>
+        <RegExpr attribute="Function" context="#pop!Arguments" String="[^\s;|&amp;()&lt;&gt;&quot;'$\\]+"/>
+        <RegExpr attribute="Normal Text" context="#pop!Arguments" String="\S" lookAhead="true"/>
+      </context>
+      <!-- set OPTIONS NAME VALUES -->
+      <context name="Set" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <LineContinue attribute="Special Char" context="#stay"/>
+        <RegExpr attribute="Attribute" context="#stay" String="--?[A-Za-z][A-Za-z-]*"/>
+        <RegExpr attribute="Variable" context="#pop!Arguments" String="[A-Za-z0-9_]+"/>
+        <RegExpr attribute="Normal Text" context="#pop!Arguments" String="\S" lookAhead="true"/>
+      </context>
+      <!-- what comes after NAME=, up to the next space -->
+      <context name="Value" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Operator" context="#stay" char="="/>
+        <RegExpr attribute="Normal Text" context="#pop" String="[\s;|&amp;)]" lookAhead="true"/>
+        <IncludeRules context="Values"/>
+        <RegExpr attribute="Normal Text" context="#stay" String="[^\s;|&amp;()&quot;'$\\=]+"/>
+      </context>
+      <context name="Values" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="String" context="Single" char="'"/>
+        <DetectChar attribute="String" context="Double" char="&quot;"/>
+        <RegExpr attribute="Special Char" context="#stay" String="\\."/>
+        <IncludeRules context="Expansions"/>
+        <DetectChar attribute="Variable" context="Substitution" char="("/>
+      </context>
+      <context name="Expansions" attribute="Normal Text" lineEndContext="#stay">
+        <Detect2Chars attribute="Variable" context="Substitution" char="$" char1="("/>
+        <RegExpr attribute="Variable" context="#stay" String="\$+[A-Za-z0-9_]+"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="$"/>
+      </context>
+      <context name="Redirections" attribute="Normal Text" lineEndContext="#stay">
+        <RegExpr attribute="Operator" context="#stay" String="[0-9]*(&gt;&gt;|&gt;\?|&gt;|&lt;\?|&lt;)(&amp;([0-9]+|-))?|&amp;&gt;&gt;?\??"/>
+      </context>
+      <!-- the inside of ( ) -->
+      <context name="Substitution" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="Variable" context="#pop" char=")"/>
+        <IncludeRules context="Command"/>
+      </context>
+      <context name="Single" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Special Char" context="#stay" String="\\[\\']"/>
+        <DetectChar attribute="String" context="#pop" char="'"/>
+      </context>
+      <context name="Double" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Special Char" context="#stay" String="\\[\\&quot;$]"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+        <IncludeRules context="Expansions"/>
+      </context>
+      <context name="Comment" attribute="Comment" lineEndContext="#pop"/>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Control Flow" defStyleNum="dsControlFlow"/>
+      <itemData name="Built-in" defStyleNum="dsBuiltIn"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="Attribute" defStyleNum="dsAttribute"/>
+      <itemData name="Variable" defStyleNum="dsVariable"/>
+      <itemData name="Operator" defStyleNum="dsOperator"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Special Char" defStyleNum="dsSpecialChar"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="#"/>
+    </comments>
+    <keywords casesensitive="1"/>
+  </general>
+</language>

@@ -3,11 +3,12 @@ Title: Persistent Sessions for Non-R Chunks in 'knitr' and 'Quarto'
 Version: 0.0.0.9000
 Authors@R:
     person("David", "Kahle", , "david_kahle@baylor.edu", role = c("aut", "cre"))
-Description: 'knitr' language engines that run the 'zsh' and 'bash' chunks
-    of an R Markdown or 'Quarto' document in long-lived shell processes, so
-    variables, functions, aliases, options and the working directory carry
-    over from chunk to chunk. R code can also read and set the shells'
-    variables, and a shell can run on another computer or in a container. A
+Description: 'knitr' language engines that run the 'zsh', 'bash' and 'fish'
+    chunks of an R Markdown or 'Quarto' document in long-lived shell
+    processes, so variables, functions, aliases, options and the working
+    directory carry over from chunk to chunk. R code can also read and set the
+    shells' variables, and a 'zsh' or 'bash' can run on another computer or in
+    a container. A
     'mathematica' engine does the same for Wolfram Language
     code, in a long-lived Wolfram kernel, and turns its graphics into
     figures. A 'macaulay2' engine does the same for 'Macaulay2' code,
@@ -40,7 +41,8 @@ Suggests:
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 SystemRequirements: zsh and/or bash (on Windows, the zsh from MSYS2, and
-    the bash from Git for Windows or Rtools); optionally, a licensed Wolfram
+    the bash from Git for Windows or Rtools); optionally, fish for 'fish'
+    chunks (not on Windows), a licensed Wolfram
     kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
     Macaulay2 for 'macaulay2' chunks (on Windows, in the Windows Subsystem
     for Linux), Singular for 'singular' chunks, a licensed MATLAB for

@@ -36,6 +36,8 @@ shell=$(sed -n 's/^Set Shell //p' "$1" | tail -1)
 case $shell in
   bash) PS1='> ' bash --noprofile --norc --login +o history -i ;;
   zsh) PROMPT='> ' zsh --histnostore --no-rcs -i ;;
+  # (fish reads all of a pipe before it runs any of it, and wants a terminal for -i)
+  fish) fish --login --no-config --private -C 'function fish_prompt; echo -n "> "; end' ;;
 esac <"$here/typed" >"$here/ran" 2>"$here/messages"
 echo "not really a recording" >"$out"
 )---"

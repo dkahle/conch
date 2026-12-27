@@ -1,0 +1,54 @@
+---
+title: "fish chunks that share one shell"
+format: html
+# Pandoc doesn't know fish. To color the code, copy conch's grammar next to this
+# document, with file.copy(conch::fish_syntax(), "."), and add:
+# syntax-definitions:
+#   - fish.xml
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `fish` chunk in this document runs in the same fish process, so what
+one chunk sets up is there for the next.
+
+```{fish}
+set name conch
+function shout
+    echo (string upper $argv)!
+end
+cd /tmp
+```
+
+```{fish}
+shout "hello from $name"
+```
+
+R can read the shell's variables, inline too: this shell is in
+`r fish_get("PWD")`. It can also set them:
+
+```{r}
+fish_set(n = 3, fruits = c("apple", "fig"))
+```
+
+```{fish}
+for i in (seq $n)
+    echo "$i: $fruits"
+end
+```
+
+An error stops the render, unless the chunk says `error: true`. Either way,
+the message names the chunk's own line, and the shell carries on:
+
+```{fish}
+#| error: true
+echo "before"
+no_such_command
+```
+
+```{fish}
+echo "still here: $name"
+```

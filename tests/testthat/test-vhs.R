@@ -139,6 +139,78 @@ for (shell in c("bash", "zsh")) local({
   })
 })
 
+test_that("a recording starts as a copy of the fish session, and leaves it alone", {
+  local_fresh_sessions("fish")
+  vhs <- local_fake_vhs()
+  folder <- normalizePath(withr::local_tempdir())
+  fish_run(c(
+    paste("cd", folder), "set plain 'a \"b\" $c \\\\'", "set lines one 'two", "three'", "set -g empty",
+    "set -gx SHOWN \"it's é\"",
+    "function greet --argument-names who", "  echo \"hi $who\"", "end",
+    "alias ll 'echo long list'", "alias grep 'command grep -n'", "abbr -a gco git checkout",
+    # none of these belong in a terminal
+    "function fish_prompt; echo 'mine '; end", "set -gx TERM dumb"
+  ))
+  # (it does load some of fish's own functions, and umask's sets variables)
+  state <- "set --names | string match -vr '^(last_pid$|__fish)'; abbr --show; functions greet ll grep; pwd"
+  before <- fish_run(state, intern = TRUE)
+  code <- c(
+    "echo \"$plain|$lines[2]|$(count $lines)|$(count $empty)\"", "printenv SHOWN", "greet you", "ll", "echo x | grep x",
+    "abbr --show", "pwd", "echo \"TERM=$TERM\"", "functions fish_prompt | string match -q '*mine*'; echo \"prompt $status\"",
+    "set plain changed", "cd /"
+  )
+  code <- gsub("$(count $lines)|$(count $empty)\"", "\"(count $lines)'|'(count $empty)", code, fixed = TRUE)
+  withr::local_envvar(TERM = "xterm")
+  knit_text(tape_chunk(rbind(paste0("Type `", code, "`"), "Enter")))
+  expect_true("Set Shell fish" %in% vhs$tape())
+  expect_match(vhs$tape(), "^Type@1ms \" source '/.*' '\\^'\"$", all = FALSE)
+  out <- paste(vhs$ran(), collapse = "\n")
+  expect_match(out, "a \"b\" $c \\|two\nthree|2|0\nit's é\nhi you\nlong list\n1:x\n", fixed = TRUE)
+  expect_match(out, "abbr -a -- gco 'git checkout'", fixed = TRUE)
+  expect_match(out, paste0("\n", folder, "\nTERM=xterm\nprompt 1"), fixed = TRUE)
+  expect_equal(vhs$messages(), "")
+
+  # the session is as it was
+  expect_equal(fish_run(state, intern = TRUE), before)
+  expect_equal(fish_run("echo $plain", intern = TRUE), "a \"b\" $c \\")
+})
+
+test_that("a vhs chunk records fish when it says to, with a session to copy or without", {
+  local_fresh_sessions("fish")
+  vhs <- local_fake_vhs()
+  withr::local_envvar(NO_COLOR = "1", COLORTERM = NA, CLICOLOR = NA, FORCE_COLOR = "1")
+  record <- function(...) {
+    tape <- type_lines("echo \"[$NO_COLOR|$COLORTERM|$CLICOLOR|$FORCE_COLOR|$x]\"")
+    knit_text(tape_chunk(tape, options = paste(c("shell='fish'", ...), collapse = ", ")))
+    paste(vhs$ran(), collapse = "\n")
+  }
+  expect_match(record(), "[|truecolor|1|1|]", fixed = TRUE)
+  expect_match(record("colors=FALSE"), "[1||||]", fixed = TRUE)
+  fish_run("set x 5")
+  expect_match(record(), "[|truecolor|1|1|5]", fixed = TRUE)
+  expect_match(record("colors=FALSE"), "[1||||5]", fixed = TRUE)
+  expect_match(record("session='other'"), "[|truecolor|1|1|]", fixed = TRUE)
+  fish_run("set -gx NO_COLOR session")
+  expect_match(record(), "[session|truecolor|1|1|5]", fixed = TRUE)
+})
+
+test_that("a fish recording has fish's colors for what's typed, or the session's own", {
+  local_fresh_sessions("fish")
+  vhs <- local_fake_vhs()
+  record <- function(options = "") {
+    tape <- type_lines("echo \"[$fish_color_autosuggestion[1]|$fish_color_quote[1]]$fish_autosuggestion_enabled\"")
+    knit_text(tape_chunk(tape, options = paste0("shell='fish'", options)))
+    paste(vhs$ran(), collapse = "\n")
+  }
+  expect_match(record(), "[brblack|yellow]", fixed = TRUE)
+  expect_match(record(", colors=FALSE"), "[|]", fixed = TRUE)
+  # (and suggestions can be turned off)
+  fish_run("set -g fish_color_quote magenta; set -g fish_autosuggestion_enabled 0")
+  expect_match(record(), "[brblack|magenta]0", fixed = TRUE)
+  # (they're only for the recording)
+  expect_equal(fish_run("echo \"[$fish_color_autosuggestion]\"", intern = TRUE), "[]")
+})
+
 test_that("the tape conch writes has the settings first, then the hidden start", {
   local_fresh_sessions("bash")
   vhs <- local_fake_vhs()
@@ -297,16 +369,20 @@ test_that("conch never lets vhs publish", {
 
 # ---- with a real vhs ----
 
-for (shell in c("bash", "zsh")) local({
+for (shell in c("bash", "zsh", "fish")) local({
   shell <- shell
-  run <- switch(shell, bash = bash_run, zsh = zsh_run)
+  run <- switch(shell, bash = bash_run, zsh = zsh_run, fish = fish_run)
 
   test_that(paste("VHS records a copy of a", shell, "session, without showing how"), {
     skip_if_no_vhs()
     local_fresh_sessions(shell)
     local_format("html")
     withr::local_options(conch.vhs.settings = c("Set Width 900", "Set Height 400"))
-    run(c("cd /usr", "name=conch", "greet() { echo \"hello from $1\"; }", "alias hi='greet $name'"))
+    run(if (shell == "fish") {
+      c("cd /usr", "set name conch", "function greet; echo hello from $argv; end", "alias hi 'greet $name'")
+    } else {
+      c("cd /usr", "name=conch", "greet() { echo \"hello from $1\"; }", "alias hi='greet $name'")
+    })
     dir <- withr::local_tempdir()
     text <- record_text_of(c("Type \"hi\"", "Enter", "Sleep 1s", "Type \"pwd\"", "Enter", "Sleep 1s"), "demo", dir)
     expect_match(text, "> hi\nhello from conch\n> pwd\n/usr", fixed = TRUE)

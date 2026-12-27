@@ -15,7 +15,7 @@ vector: the program, then its arguments, the last of which is \code{bash} or
 \code{zsh}, or the path of one. \code{NULL} brings the session back to this computer.}
 
 \item{session}{Session name. Each name is a separate shell process, and
-zsh and bash sessions are separate even when they share a name.}
+sessions of different shells are separate even when they share a name.}
 
 \item{timeout}{Seconds to wait for the shell to answer.}
 }

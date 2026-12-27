@@ -34,6 +34,7 @@ shell_path <- function(shell, path = NULL) {
     if (is.null(path)) return(singular_path())
     return(if (nzchar(singular_in(path))) singular_in(path) else path)
   }
+  if (shell == "fish") return(fish_path(path))
   if (is_windows()) return(switch(shell, zsh = windows_zsh(path), bash = windows_bash(path)))
   path %||% shell
 }
@@ -48,6 +49,7 @@ shell_args <- function(shell) {
   switch(shell,
     zsh = "-f",
     bash = c("--norc", "--noprofile"),
+    fish = "--no-config",
     mathematica = c("-noinit", "-noprompt"),
     macaulay2 = c("-q", "--no-readline", "--silent", "--no-debug"),
     matlab = c(
@@ -74,7 +76,8 @@ shell_env <- function(shell) {
 # The first line a new session runs. It opens a private copy of stdout for
 # conch's markers, so a chunk that runs `exec >file` can't swallow them and
 # hang the render. bash sessions then run init.bash, and on Windows both shells
-# run windows.sh; kernels load init.wl, and M2 init.m2.
+# run windows.sh; kernels load init.wl, and M2 init.m2. (fish has nothing to do:
+# session.fish, which it starts with, does it all, and `exec` can't do that there.)
 # `remote` is what remote.R knows about a session that runs somewhere else.
 shell_init <- function(shell, session = "default", remote = NULL) {
   windows <- if (is.null(remote)) windows_init(shell, session)
@@ -98,6 +101,14 @@ conch_file <- function(name, remote = NULL) {
   if (is.null(remote)) system.file(name, package = "conch") else file.path(remote$dir, name)
 }
 
+# Text as a word of the shell's code. In fish's single quotes, \\ and \' stand for
+# \ and '.
+quote_in <- function(shell, x) {
+  if (shell != "fish") return(sh_quote(x))
+  if (!length(x)) return(character())
+  paste0("'", gsub("(['\\\\])", "\\\\\\1", x), "'")
+}
+
 # Where the session's private copy of stdout is.
 marker_fd <- function(shell) switch(shell, zsh = "$__conch_fd", bash = "77")
 
@@ -114,6 +125,7 @@ windows_init <- function(shell, session) {
 # end marker "\n<tok>:end:<status>\n". With `color`, color.sh sets the session
 # up to ask programs for color before that, and puts it back after.
 driver_line <- function(shell, file, tok, color = FALSE, remote = NULL) {
+  if (shell == "fish") return(fish_driver_line(file, tok, color))
   line <- sprintf(
     "\\builtin source %s </dev/null; \\builtin printf '\\n%%s:end:%%d\\n' %s \"$?\" >&%s",
     sh_quote(file), tok, marker_fd(shell)
@@ -134,6 +146,7 @@ driver_line <- function(shell, file, tok, color = FALSE, remote = NULL) {
 # failed in a way that wouldn't stop a script, as in `[[ -f x ]] && cat x`.
 mark_line <- function(shell, tok, j, last = FALSE) {
   switch(shell,
+    fish = sprintf("__conch_mark %s %d", tok, j),
     # (zsh still traces the `:` that puts $_ back; tidy_zsh() removes that.)
     zsh = {
       print <- sprintf("\\builtin printf '\\n%%s:%%d:%%d\\n' %s %d $1 >&$__conch_fd", tok, j)
@@ -152,6 +165,7 @@ mark_line <- function(shell, tok, j, last = FALSE) {
 # Take conch's own traces and echoes out of the output, and make messages
 # name the shell, not conch's temp file.
 tidy_output <- function(shell, x, file, tok, cmd, script) {
+  if (shell == "fish") return(tidy_fish(x, file, tok))
   # `set -v` echoes conch's command line and marker lines as the shell reads them
   if (startsWith(x, paste0(cmd, "\n"))) x <- substring(x, nchar(cmd) + 2)
   for (m in unique(script$text[script$marker])) {

@@ -233,3 +233,56 @@ test_that("the Mathematica grammar colors wolfram and wl code blocks too", {
     )
   }
 })
+
+test_that("fish_syntax() gives the fish grammar", {
+  expect_true(file.exists(fish_syntax()))
+  expect_equal(basename(fish_syntax()), "fish.xml")
+})
+
+test_that("the fish grammar colors commands, variables, strings and the rest", {
+  code <- c(
+    "# a comment",
+    "set -gx NAME ~/bin $PATH; set n (count $argv)",
+    "if test \"$x\" = 1; and not my-set -- a#b",
+    "    echo \"hi $x\\\"\" 'it\\'s' | sort -r >out.txt 2>&1 # note",
+    "end",
+    "for i in 1 (seq 2); $i --opt=3; end",
+    "function greet --description 'Say",
+    "hi'",
+    "A=1 B=\"x y\" command ls \\",
+    "  -l"
+  )
+  expect_equal(highlight(code, "fish", fish_syntax()), c(
+    '<span class="co"># a comment</span>',
+    paste0(
+      '<span class="bu">set</span> <span class="at">-gx</span> <span class="va">NAME</span> ~/bin ',
+      '<span class="va">$PATH</span><span class="op">;</span> <span class="bu">set</span> <span class="va">n</span> ',
+      '<span class="va">(</span><span class="bu">count</span> <span class="va">$argv)</span>'
+    ),
+    paste0(
+      '<span class="cf">if</span> <span class="bu">test</span> <span class="st">"</span><span class="va">$x</span>',
+      '<span class="st">"</span> = 1<span class="op">;</span> <span class="kw">and</span> <span class="kw">not</span> ',
+      # (not the builtin `set`, and no comment)
+      '<span class="fu">my-set</span> <span class="at">--</span> a#b'
+    ),
+    paste0(
+      '    <span class="bu">echo</span> <span class="st">"hi </span><span class="va">$x</span><span class="sc">\\"</span>',
+      '<span class="st">"</span> <span class="st">\'it</span><span class="sc">\\\'</span><span class="st">s\'</span> ',
+      '<span class="op">|</span> <span class="fu">sort</span> <span class="at">-r</span> <span class="op">></span>out.txt ',
+      '<span class="op">2>&1</span> <span class="co"># note</span>'
+    ),
+    '<span class="cf">end</span>',
+    paste0(
+      '<span class="cf">for</span> <span class="va">i</span> <span class="cf">in</span> 1 <span class="va">(</span>',
+      '<span class="fu">seq</span> 2<span class="va">)</span><span class="op">;</span> <span class="va">$i</span> ',
+      '<span class="at">--opt</span>=3<span class="op">;</span> <span class="cf">end</span>'
+    ),
+    '<span class="kw">function</span> <span class="fu">greet</span> <span class="at">--description</span> <span class="st">\'Say</span>',
+    '<span class="st">hi\'</span>',
+    paste0(
+      '<span class="va">A</span><span class="op">=</span>1 <span class="va">B</span><span class="op">=</span>',
+      '<span class="st">"x y"</span> <span class="bu">command</span> <span class="fu">ls</span> <span class="sc">\\</span>'
+    ),
+    '  <span class="at">-l</span>'
+  ))
+})

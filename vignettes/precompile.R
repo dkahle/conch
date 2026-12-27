@@ -1,4 +1,4 @@
-# conch's vignettes run zsh, bash, Mathematica, Macaulay2, Singular, MATLAB,
+# conch's vignettes run zsh, bash, fish, Mathematica, Macaulay2, Singular, MATLAB,
 # Octave, Lean and VHS, which R CMD check and pkgdown can't count on having. So each vignette's
 # source is <name>.Rmd.orig, and this script knits it, on a machine that has
 # them, into the <name>.Rmd that they build, with its output and figures in
@@ -32,6 +32,7 @@ for (name in names) {
   # Each vignette starts with fresh sessions, as a render of its own would.
   zsh_restart(NULL)
   bash_restart(NULL)
+  fish_restart(NULL)
   mathematica_restart(NULL)
   macaulay2_restart(NULL)
   matlab_restart(NULL)

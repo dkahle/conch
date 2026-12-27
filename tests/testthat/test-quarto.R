@@ -35,6 +35,17 @@ test_that("the bash example renders with Quarto", {
   expect_match(md, "still here: conch", fixed = TRUE)
 })
 
+test_that("the fish example renders with Quarto", {
+  skip_if_no_shell("fish")
+  skip_if_no_quarto()
+  md <- render_example("fish")
+  expect_match(md, "HELLO FROM CONCH!", fixed = TRUE)
+  expect_match(md, "this shell is in /tmp.", fixed = TRUE)
+  expect_match(md, "3: apple fig", fixed = TRUE)
+  expect_match(md, "fish (line 2):", fixed = TRUE)
+  expect_match(md, "still here: conch", fixed = TRUE)
+})
+
 test_that("when R exits, a bash session's background jobs end too", {
   skip_if_no_shell("bash")
   skip_on_cran()
