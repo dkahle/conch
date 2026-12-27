@@ -39,6 +39,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/zsh.html">zsh</a></li>
     <li><a class="dropdown-item" href="../articles/bash.html">bash</a></li>
+    <li><a class="dropdown-item" href="../articles/fish.html">fish</a></li>
     <li><a class="dropdown-item" href="../articles/mathematica.html">Mathematica</a></li>
     <li><a class="dropdown-item" href="../articles/macaulay2.html">Macaulay2</a></li>
     <li><a class="dropdown-item" href="../articles/singular.html">Singular</a></li>
@@ -82,9 +83,9 @@ With conch loaded, a <code>vhs</code> chunk records one. The chunk is a
 script of what to type, for <a href="https://github.com/charmbracelet/vhs" class="external-link">VHS</a>, and the recording
 becomes the chunk’s figure: a video in a web page or a revealjs deck, a
 GIF on GitHub, a picture in a PDF. The terminal starts as a copy of the
-document’s own <code>zsh</code> or <code>bash</code> session, or of its
-R, Python, MATLAB, Mathematica or Macaulay2, so it knows what the chunks
-before it set up.</p>
+document’s own <code>zsh</code>, <code>bash</code> or <code>fish</code>
+session, or of its R, Python, MATLAB, Mathematica or Macaulay2, so it
+knows what the chunks before it set up.</p>
 <div class="section level2">
 <h2 id="setting-up">Setting up<a class="anchor" aria-label="anchor" href="#setting-up"></a>
 </h2>
@@ -159,12 +160,12 @@ leaves out the prompt, which is VHS’s, and options such as
 <code>set -e</code>, which would end the recording at the first command
 that fails. It’s a copy, so nothing that the tape does changes the
 session.</p>
-<p>If the document has a session of only one of the two shells, that’s
-the one that a recording copies; with both, or neither, it’s bash. A
-<code>Set Shell zsh</code> in the tape, or the chunk option
+<p>If the document has a session of only one of the three shells, that’s
+the one that a recording copies; with more than one, or none, it’s bash.
+A <code>Set Shell zsh</code> in the tape, or the chunk option
 <code>shell: zsh</code>, says otherwise, and <code>session</code> names
 a session other than the default one. For what VHS can run but conch has
-no session of, such as <code>Set Shell fish</code>, the terminal starts
+no session of, such as <code>Set Shell nu</code>, the terminal starts
 fresh.</p>
 </div>
 <div class="section level2">
@@ -411,8 +412,10 @@ Sleep 2s</code></pre>
 <code>NO_COLOR</code> is set where you render. <code>ls</code>,
 <code>grep</code> and <code>diff</code> only do so when asked, so a
 <code>zsh</code> or <code>bash</code> recording asks them, unless your
-session has its own alias or function by that name.
-<code>colors: false</code> turns all of this off.</p>
+session has its own alias or function by that name. A <code>fish</code>
+recording gets fish’s default colors for what you type, unless your
+session has set its own. <code>colors: false</code> turns all of this
+off.</p>
 <p>To give every recording the same look, put the <code>Set</code> lines
 in an option, in the document’s setup chunk. A tape’s own settings win
 over these.</p>

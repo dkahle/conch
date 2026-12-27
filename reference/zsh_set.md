@@ -2,8 +2,10 @@
 
 Length-one vectors become scalars, longer (or empty) vectors become
 arrays, and named vectors become associative arrays (which bash has from
-version 4). Values are converted to text, and numbers are written out in
-full, never in scientific notation.
+version 4). In fish, every variable is a list, and there are no
+associative arrays, so a named vector is an error. Values are converted
+to text, and numbers are written out in full, never in scientific
+notation.
 
 ## Usage
 
@@ -11,6 +13,8 @@ full, never in scientific notation.
 zsh_set(..., .session = "default")
 
 bash_set(..., .session = "default")
+
+fish_set(..., .session = "default")
 ```
 
 ## Arguments
@@ -42,4 +46,9 @@ bash_run('for ((i = 1; i <= n; i++)); do echo "$i: ${fruits[*]}"; done')
 #> 2: apple fig
 #> 3: apple fig
 bash_restart()
+if (FALSE) { # .Platform$OS.type == "unix" && nzchar(Sys.which("fish"))
+fish_set(n = 3, fruits = c("apple", "fig"))
+fish_run('for i in (seq $n); echo "$i: $fruits"; end')
+fish_restart()
+}
 ```

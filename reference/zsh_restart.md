@@ -11,6 +11,8 @@ zsh_restart(session = "default")
 
 bash_restart(session = "default")
 
+fish_restart(session = "default")
+
 mathematica_restart(session = "default")
 
 macaulay2_restart(session = "default")
@@ -39,7 +41,7 @@ singular_restart(session = "default")
 Sessions otherwise last as long as the R process. `quarto render` and
 the RStudio Render and Knit buttons use a new R process each time, so
 every render starts fresh. If you render repeatedly from one R console,
-call `zsh_restart(NULL)`, `bash_restart(NULL)`,
+call `zsh_restart(NULL)`, `bash_restart(NULL)`, `fish_restart(NULL)`,
 `mathematica_restart(NULL)`, `macaulay2_restart(NULL)`,
 `matlab_restart(NULL)`, `octave_restart(NULL)`, `lean_restart(NULL)` and
 `singular_restart(NULL)` between renders to get the same.

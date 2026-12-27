@@ -1,19 +1,25 @@
 # Package index
 
-## zsh and bash
+## zsh, bash and fish
 
 - [`eng_zsh()`](https://www.kahle.io/conch/reference/eng_zsh.md)
-  [`eng_bash()`](https://www.kahle.io/conch/reference/eng_zsh.md) : The
-  knitr engines for zsh and bash chunks
+  [`eng_bash()`](https://www.kahle.io/conch/reference/eng_zsh.md)
+  [`eng_fish()`](https://www.kahle.io/conch/reference/eng_zsh.md) : The
+  knitr engines for zsh, bash and fish chunks
 - [`zsh_run()`](https://www.kahle.io/conch/reference/zsh_run.md)
-  [`bash_run()`](https://www.kahle.io/conch/reference/zsh_run.md) : Run
+  [`bash_run()`](https://www.kahle.io/conch/reference/zsh_run.md)
+  [`fish_run()`](https://www.kahle.io/conch/reference/zsh_run.md) : Run
   code in a persistent shell session
 - [`zsh_get()`](https://www.kahle.io/conch/reference/zsh_get.md)
-  [`bash_get()`](https://www.kahle.io/conch/reference/zsh_get.md) : Read
+  [`bash_get()`](https://www.kahle.io/conch/reference/zsh_get.md)
+  [`fish_get()`](https://www.kahle.io/conch/reference/zsh_get.md) : Read
   a shell variable into R
 - [`zsh_set()`](https://www.kahle.io/conch/reference/zsh_set.md)
-  [`bash_set()`](https://www.kahle.io/conch/reference/zsh_set.md) : Set
+  [`bash_set()`](https://www.kahle.io/conch/reference/zsh_set.md)
+  [`fish_set()`](https://www.kahle.io/conch/reference/zsh_set.md) : Set
   shell variables from R
+- [`fish_syntax()`](https://www.kahle.io/conch/reference/fish_syntax.md)
+  : Color fish code
 
 ## Mathematica
 
@@ -79,6 +85,7 @@
   Run the chunk at the cursor, in Positron or RStudio
 - [`zsh_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`bash_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`fish_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`mathematica_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`macaulay2_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`matlab_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)

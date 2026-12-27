@@ -28,8 +28,8 @@ octave_run(
 
 - session:
 
-  Session name. Each name is a separate shell process, and zsh and bash
-  sessions are separate even when they share a name.
+  Session name. Each name is a separate shell process, and sessions of
+  different shells are separate even when they share a name.
 
 - intern:
 

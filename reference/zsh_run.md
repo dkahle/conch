@@ -1,8 +1,9 @@
 # Run code in a persistent shell session
 
-Sends `code` to a long-lived zsh or bash process, so the variables,
-functions, aliases, options and working directory it sets are still
-there for the next call. This is what `zsh` and `bash` chunks use.
+Sends `code` to a long-lived zsh, bash or fish process, so the
+variables, functions, aliases, options and working directory it sets are
+still there for the next call. This is what `zsh`, `bash` and `fish`
+chunks use.
 
 ## Usage
 
@@ -20,6 +21,13 @@ bash_run(
   intern = FALSE,
   timeout = getOption("conch.timeout", Inf)
 )
+
+fish_run(
+  code,
+  session = "default",
+  intern = FALSE,
+  timeout = getOption("conch.timeout", Inf)
+)
 ```
 
 ## Arguments
@@ -30,8 +38,8 @@ bash_run(
 
 - session:
 
-  Session name. Each name is a separate shell process, and zsh and bash
-  sessions are separate even when they share a name.
+  Session name. Each name is a separate shell process, and sessions of
+  different shells are separate even when they share a name.
 
 - intern:
 
@@ -67,4 +75,9 @@ bash_run("greeting=hello")
 bash_run('echo "$greeting from bash $BASH_VERSION"')
 #> hello from bash 5.3.9(1)-release
 bash_restart()
+if (FALSE) { # .Platform$OS.type == "unix" && nzchar(Sys.which("fish"))
+fish_run("set greeting hello")
+fish_run('echo "$greeting from fish $version"')
+fish_restart()
+}
 ```

@@ -26,6 +26,7 @@ comes up, in a revealjs deck."><meta property="og:image" content="https://www.ka
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/zsh.html">zsh</a></li>
     <li><a class="dropdown-item" href="../articles/bash.html">bash</a></li>
+    <li><a class="dropdown-item" href="../articles/fish.html">fish</a></li>
     <li><a class="dropdown-item" href="../articles/mathematica.html">Mathematica</a></li>
     <li><a class="dropdown-item" href="../articles/macaulay2.html">Macaulay2</a></li>
     <li><a class="dropdown-item" href="../articles/singular.html">Singular</a></li>
@@ -82,10 +83,10 @@ comes up, in a revealjs deck.</p>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">Enter</span></span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">Sleep 3s</span></span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="st">```</span></span></code></pre><p></p></div>
-<p>The terminal starts as a copy of a <code>zsh</code> or <code>bash</code> session: in its folder,
-with its variables, functions and aliases. Nothing the tape does changes the
-session itself. When there's no session yet, the terminal starts with a new
-shell in the document's folder.</p>
+<p>The terminal starts as a copy of a <code>zsh</code>, <code>bash</code> or <code>fish</code> session: in its
+folder, with its variables, functions and aliases. Nothing the tape does
+changes the session itself. When there's no session yet, the terminal starts
+with a new shell in the document's folder.</p>
 <p>The chunk option <code>shell</code> (or a <code>Set Shell</code> in the tape) can also name a
 language, for a recording of its console. It starts as a copy of what the
 document has set up in that language, with a warning about what it finds that
@@ -126,13 +127,14 @@ screen. The default is <code>"mp4"</code> in HTML and revealjs, <code>"png"</cod
 <code>"gif"</code> in other formats, such as GitHub markdown and Word.</p></li>
 <li><p><code>session</code>: the session to copy, <code>"default"</code> unless you say otherwise. (R
 and Python have only one.)</p></li>
-<li><p><code>shell</code>: what to record, <code>"zsh"</code>, <code>"bash"</code> or one of the languages above,
-when the tape has no <code>Set Shell</code>. The default is the shell that has a
-session by that name, or <code>"bash"</code> if both or neither do.</p></li>
+<li><p><code>shell</code>: what to record, <code>"zsh"</code>, <code>"bash"</code>, <code>"fish"</code> or one of the languages
+above, when the tape has no <code>Set Shell</code>. The default is the shell that has a
+session by that name, or <code>"bash"</code> if none has, or more than one.</p></li>
 <li><p><code>colors</code>: whether programs show colors, <code>TRUE</code> unless
 <code>options(conch.colors = FALSE)</code> says otherwise. In a <code>zsh</code> or <code>bash</code>
 recording, <code>ls</code>, <code>grep</code> and <code>diff</code> then use them too, unless the session
-has its own alias or function by that name.</p></li>
+has its own alias or function by that name. A <code>fish</code> recording gets fish's
+default colors for what's typed, unless the session has set its own.</p></li>
 <li><p><code>autoplay</code>, <code>loop</code> and <code>controls</code>: how a video plays. In revealjs, it
 starts when its slide comes up, plays once and has no controls. In other
 HTML, it starts by itself, loops and has controls.</p></li>

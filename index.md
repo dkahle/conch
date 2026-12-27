@@ -1,16 +1,16 @@
 # conch
 
-Persistent zsh, bash, Mathematica, Macaulay2, Singular, MATLAB, Octave
-and Lean sessions for knitr and Quarto.
+Persistent zsh, bash, fish, Mathematica, Macaulay2, Singular, MATLAB,
+Octave and Lean sessions for knitr and Quarto.
 
 knitr’s built-in `zsh`, `bash` and `octave` engines start a new process
 for every chunk, so nothing carries over from one chunk to the next, and
-knitr has no engine at all for Mathematica, Macaulay2, Singular, MATLAB
-or Lean. conch gives each of these languages a long-lived session: every
-chunk in the language runs in the same process, so the variables,
-functions and definitions that one chunk sets up are there for the next.
-As in R chunks, each statement’s output follows its code, and graphics
-become the document’s figures. conch can also [record a
+knitr has no engine at all for fish, Mathematica, Macaulay2, Singular,
+MATLAB or Lean. conch gives each of these languages a long-lived
+session: every chunk in the language runs in the same process, so the
+variables, functions and definitions that one chunk sets up are there
+for the next. As in R chunks, each statement’s output follows its code,
+and graphics become the document’s figures. conch can also [record a
 terminal](#terminal-recordings), for a slide deck or a web page.
 
 ## Installation
@@ -130,13 +130,14 @@ details.
 |----|----|----|----|
 | `zsh` | one zsh | zsh, which macOS includes; on Windows, the one from [MSYS2](https://www.msys2.org) | [zsh](https://www.kahle.io/conch/articles/zsh.html) |
 | `bash` | one bash | bash; on Windows, the one that [Git for Windows](https://gitforwindows.org) or Rtools comes with | [bash](https://www.kahle.io/conch/articles/bash.html) |
+| `fish` | one fish | [fish](https://fishshell.com), which is free; not on Windows | [fish](https://www.kahle.io/conch/articles/fish.html) |
 | `mathematica`, `wolfram` | one Wolfram kernel | Mathematica, or the free [Wolfram Engine](https://www.wolfram.com/engine/) | [Mathematica](https://www.kahle.io/conch/articles/mathematica.html) |
 | `macaulay2`, `m2` | one M2 | [Macaulay2](https://macaulay2.com/Downloads/), which is free; on Windows, in WSL | [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.html) |
 | `singular` | one Singular | [Singular](https://www.singular.uni-kl.de), which is free; not tested on Windows | [Singular](https://www.kahle.io/conch/articles/singular.html) |
 | `matlab` | one MATLAB | a licensed MATLAB | [MATLAB](https://www.kahle.io/conch/articles/matlab.html) |
 | `octave` | one GNU Octave | [Octave](https://octave.org), which is free, and a display or gnuplot for figures; not tested on Windows | [GNU Octave](https://www.kahle.io/conch/articles/octave.html) |
 | `lean`, `lean4` | one Lean 4, with a Lake project’s packages such as Mathlib | [Lean](https://lean-lang.org/install/) 4.25 or later, which is free | [Lean](https://www.kahle.io/conch/articles/lean.html) |
-| `vhs` | a recorded copy of the zsh or bash session, or of R, Python, MATLAB, Mathematica or Macaulay2 | [VHS](https://github.com/charmbracelet/vhs) and ffmpeg, which are free; not tested on Windows | [Terminal recordings](https://www.kahle.io/conch/articles/vhs.html) |
+| `vhs` | a recorded copy of the zsh, bash or fish session, or of R, Python, MATLAB, Mathematica or Macaulay2 | [VHS](https://github.com/charmbracelet/vhs) and ffmpeg, which are free; not tested on Windows | [Terminal recordings](https://www.kahle.io/conch/articles/vhs.html) |
 
 Each guide, also a vignette
 ([`vignette("matlab", package = "conch")`](https://www.kahle.io/conch/articles/matlab.md)),
@@ -146,9 +147,10 @@ what to know. `inst/examples` has a complete Quarto document for each
 language.
 
 Pandoc colors zsh, bash, MATLAB and Octave code on its own. It has no
-grammar for Lean, Macaulay2 or Singular, and its Mathematica one colors
-most of your symbols as built-in functions, so conch comes with a
+grammar for fish, Lean, Macaulay2 or Singular, and its Mathematica one
+colors most of your symbols as built-in functions, so conch comes with a
 grammar for each:
+[`fish_syntax()`](https://www.kahle.io/conch/reference/fish_syntax.md),
 [`lean_syntax()`](https://www.kahle.io/conch/reference/lean_syntax.md),
 [`macaulay2_syntax()`](https://www.kahle.io/conch/reference/macaulay2_syntax.md),
 [`mathematica_syntax()`](https://www.kahle.io/conch/reference/mathematica_syntax.md)
@@ -156,11 +158,11 @@ and
 [`singular_syntax()`](https://www.kahle.io/conch/reference/singular_syntax.md)
 say how to use them.
 
-Colors that programs print in `zsh` and `bash` chunks show in HTML
-pages, slides and PDFs. Most programs only print them to a terminal; the
-chunk option `colors: true` asks for them anyway. The [bash
-guide](https://www.kahle.io/conch/articles/bash.html#colors) has the
-details.
+Colors that programs print in `zsh`, `bash` and `fish` chunks show in
+HTML pages, slides and PDFs. Most programs only print them to a
+terminal; the chunk option `colors: true` asks for them anyway. The
+[bash guide](https://www.kahle.io/conch/articles/bash.html#colors) has
+the details.
 
 ## Chunk options
 
@@ -183,7 +185,7 @@ Alongside knitr’s usual ones (`eval`, `echo`, `include`, `collapse`,
   `quarto render` and the RStudio buttons start a new R process each
   time, so every render starts fresh. If you render repeatedly from one
   R console, start the sessions over between renders with
-  `zsh_restart(NULL)`, `bash_restart(NULL)`,
+  `zsh_restart(NULL)`, `bash_restart(NULL)`, `fish_restart(NULL)`,
   `mathematica_restart(NULL)`, `macaulay2_restart(NULL)`,
   `singular_restart(NULL)`, `matlab_restart(NULL)`,
   `octave_restart(NULL)` and `lean_restart(NULL)`.
@@ -261,7 +263,7 @@ same for its languages. Other ways to run them in a document:
 
 | Project | Runs through | Languages | Sessions | With R chunks | Output |
 |----|----|----|----|----|----|
-| conch | knitr | zsh, bash, Mathematica, Macaulay2, Singular, MATLAB, Octave, Lean | one per language, or as many as you name, here or on another computer | yes, and R can read and set shell variables | each statement’s output after its code; figures; recordings of a terminal |
+| conch | knitr | zsh, bash, fish, Mathematica, Macaulay2, Singular, MATLAB, Octave, Lean | one per language, or as many as you name, here or on another computer | yes, and R can read and set shell variables | each statement’s output after its code; figures; recordings of a terminal |
 | knitr’s own engines | knitr | bash, zsh, sh and others | a new process for each chunk | yes | the chunk’s output after all its code |
 | [quarto-term](https://github.com/jeroenjanssens/quarto-term) | a Quarto extension | any shell or REPL: zsh, bash, fish, Python, R, Node, DuckDB, … | one per document | yes, as `{.term}` cells | a terminal’s screen, with its colors and full-screen programs; recordings |
 | [knitractive](https://github.com/jeroenjanssens/knitractive) | knitr, through tmux | any shell or REPL you set up | long-lived | yes | a terminal’s screen; experimental |

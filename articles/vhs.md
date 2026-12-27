@@ -6,9 +6,9 @@ conch loaded, a `vhs` chunk records one. The chunk is a script of what
 to type, for [VHS](https://github.com/charmbracelet/vhs), and the
 recording becomes the chunk’s figure: a video in a web page or a
 revealjs deck, a GIF on GitHub, a picture in a PDF. The terminal starts
-as a copy of the document’s own `zsh` or `bash` session, or of its R,
-Python, MATLAB, Mathematica or Macaulay2, so it knows what the chunks
-before it set up.
+as a copy of the document’s own `zsh`, `bash` or `fish` session, or of
+its R, Python, MATLAB, Mathematica or Macaulay2, so it knows what the
+chunks before it set up.
 
 ## Setting up
 
@@ -103,11 +103,11 @@ the prompt, which is VHS’s, and options such as `set -e`, which would
 end the recording at the first command that fails. It’s a copy, so
 nothing that the tape does changes the session.
 
-If the document has a session of only one of the two shells, that’s the
-one that a recording copies; with both, or neither, it’s bash. A
-`Set Shell zsh` in the tape, or the chunk option `shell: zsh`, says
+If the document has a session of only one of the three shells, that’s
+the one that a recording copies; with more than one, or none, it’s bash.
+A `Set Shell zsh` in the tape, or the chunk option `shell: zsh`, says
 otherwise, and `session` names a session other than the default one. For
-what VHS can run but conch has no session of, such as `Set Shell fish`,
+what VHS can run but conch has no session of, such as `Set Shell nu`,
 the terminal starts fresh.
 
 ## Recording R
@@ -371,7 +371,9 @@ Sleep 2s
 Programs show their colors, as in any terminal, even if `NO_COLOR` is
 set where you render. `ls`, `grep` and `diff` only do so when asked, so
 a `zsh` or `bash` recording asks them, unless your session has its own
-alias or function by that name. `colors: false` turns all of this off.
+alias or function by that name. A `fish` recording gets fish’s default
+colors for what you type, unless your session has set its own.
+`colors: false` turns all of this off.
 
 To give every recording the same look, put the `Set` lines in an option,
 in the document’s setup chunk. A tape’s own settings win over these.

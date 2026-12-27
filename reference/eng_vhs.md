@@ -29,10 +29,10 @@ The chunk's output, for knitr.
     Sleep 3s
     ```
 
-The terminal starts as a copy of a `zsh` or `bash` session: in its
-folder, with its variables, functions and aliases. Nothing the tape does
-changes the session itself. When there's no session yet, the terminal
-starts with a new shell in the document's folder.
+The terminal starts as a copy of a `zsh`, `bash` or `fish` session: in
+its folder, with its variables, functions and aliases. Nothing the tape
+does changes the session itself. When there's no session yet, the
+terminal starts with a new shell in the document's folder.
 
 The chunk option `shell` (or a `Set Shell` in the tape) can also name a
 language, for a recording of its console. It starts as a copy of what
@@ -89,14 +89,17 @@ Besides the usual chunk options (`eval`, `echo`, `include`, `error`,
 - `session`: the session to copy, `"default"` unless you say otherwise.
   (R and Python have only one.)
 
-- `shell`: what to record, `"zsh"`, `"bash"` or one of the languages
-  above, when the tape has no `Set Shell`. The default is the shell that
-  has a session by that name, or `"bash"` if both or neither do.
+- `shell`: what to record, `"zsh"`, `"bash"`, `"fish"` or one of the
+  languages above, when the tape has no `Set Shell`. The default is the
+  shell that has a session by that name, or `"bash"` if none has, or
+  more than one.
 
 - `colors`: whether programs show colors, `TRUE` unless
   `options(conch.colors = FALSE)` says otherwise. In a `zsh` or `bash`
   recording, `ls`, `grep` and `diff` then use them too, unless the
-  session has its own alias or function by that name.
+  session has its own alias or function by that name. A `fish` recording
+  gets fish's default colors for what's typed, unless the session has
+  set its own.
 
 - `autoplay`, `loop` and `controls`: how a video plays. In revealjs, it
   starts when its slide comes up, plays once and has no controls. In

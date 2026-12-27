@@ -4,6 +4,7 @@
 
 - [zsh](https://www.kahle.io/conch/articles/zsh.md):
 - [bash](https://www.kahle.io/conch/articles/bash.md):
+- [fish](https://www.kahle.io/conch/articles/fish.md):
 - [Mathematica](https://www.kahle.io/conch/articles/mathematica.md):
 - [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.md):
 - [Singular](https://www.kahle.io/conch/articles/singular.md):

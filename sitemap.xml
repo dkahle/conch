@@ -3,6 +3,7 @@
 <url><loc>https://www.kahle.io/conch/LICENSE-text.html</loc></url>
 <url><loc>https://www.kahle.io/conch/LICENSE.html</loc></url>
 <url><loc>https://www.kahle.io/conch/articles/bash.html</loc></url>
+<url><loc>https://www.kahle.io/conch/articles/fish.html</loc></url>
 <url><loc>https://www.kahle.io/conch/articles/index.html</loc></url>
 <url><loc>https://www.kahle.io/conch/articles/lean.html</loc></url>
 <url><loc>https://www.kahle.io/conch/articles/macaulay2.html</loc></url>
@@ -24,6 +25,7 @@
 <url><loc>https://www.kahle.io/conch/reference/eng_singular.html</loc></url>
 <url><loc>https://www.kahle.io/conch/reference/eng_vhs.html</loc></url>
 <url><loc>https://www.kahle.io/conch/reference/eng_zsh.html</loc></url>
+<url><loc>https://www.kahle.io/conch/reference/fish_syntax.html</loc></url>
 <url><loc>https://www.kahle.io/conch/reference/index.html</loc></url>
 <url><loc>https://www.kahle.io/conch/reference/lean_run.html</loc></url>
 <url><loc>https://www.kahle.io/conch/reference/lean_syntax.html</loc></url>

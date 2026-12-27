@@ -3,6 +3,8 @@
 Scalars come back as a string, integer variables as numbers (floats too,
 in zsh), arrays as character vectors (integer arrays as numbers, in
 bash), and associative arrays as named character vectors sorted by key.
+In fish, every variable is a list of strings, and comes back as a
+character vector.
 
 ## Usage
 
@@ -10,6 +12,8 @@ bash), and associative arrays as named character vectors sorted by key.
 zsh_get(name, session = "default")
 
 bash_get(name, session = "default")
+
+fish_get(name, session = "default")
 ```
 
 ## Arguments
@@ -20,8 +24,8 @@ bash_get(name, session = "default")
 
 - session:
 
-  Session name. Each name is a separate shell process, and zsh and bash
-  sessions are separate even when they share a name.
+  Session name. Each name is a separate shell process, and sessions of
+  different shells are separate even when they share a name.
 
 ## Value
 
@@ -42,4 +46,9 @@ bash_get("fruits")
 bash_get("n")
 #> [1] 3
 bash_restart()
+if (FALSE) { # .Platform$OS.type == "unix" && nzchar(Sys.which("fish"))
+fish_run("set fruits apple fig")
+fish_get("fruits")
+fish_restart()
+}
 ```
