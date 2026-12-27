@@ -28,7 +28,9 @@ long-lived bash process (see zsh_run())."><meta property="og:image" content="htt
     <li><a class="dropdown-item" href="../articles/bash.html">bash</a></li>
     <li><a class="dropdown-item" href="../articles/mathematica.html">Mathematica</a></li>
     <li><a class="dropdown-item" href="../articles/macaulay2.html">Macaulay2</a></li>
+    <li><a class="dropdown-item" href="../articles/singular.html">Singular</a></li>
     <li><a class="dropdown-item" href="../articles/matlab.html">MATLAB</a></li>
+    <li><a class="dropdown-item" href="../articles/octave.html">GNU Octave</a></li>
     <li><a class="dropdown-item" href="../articles/lean.html">Lean</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Recordings</h6></li>
@@ -83,7 +85,8 @@ spans several lines (a loop, a heredoc, a line ending in <code>\</code>) stays
 together. Use <code>results: hold</code> to put all the output after all the code.</p>
 <p>Besides the usual chunk options (<code>eval</code>, <code>echo</code>, <code>include</code>, <code>results</code>,
 ...), these chunks understand:</p><ul><li><p><code>session</code>: the session to run in, <code>"default"</code> unless you say otherwise.
-Each name is a separate shell process.</p></li>
+Each name is a separate shell process. <code><a href="bash_connect.html">bash_connect()</a></code> and
+<code><a href="bash_connect.html">zsh_connect()</a></code> put one on another computer or in a container.</p></li>
 <li><p><code>timeout</code>: seconds to wait before killing the session. Defaults to
 <code>getOption("conch.timeout", Inf)</code>.</p></li>
 <li><p><code>error</code>: as with knitr's built-in shell engines, a non-zero exit status
@@ -112,6 +115,9 @@ or of the folder it's installed in. <code>zsh</code> chunks run in the zsh on th
 names another in the same way.</p>
 <p>A cached chunk (<code>cache: true</code>) shows its saved output, but conch runs its
 code again (discarding the output) so later chunks still see its effects.</p>
+<p>RStudio's button for running one chunk calls these engines too, and shows
+the output below the chunk (with "Chunk Output Inline" on). Stopping a
+chunk ends its session. In Positron, use <code><a href="run_chunk.html">run_chunk()</a></code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

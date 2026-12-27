@@ -6,7 +6,9 @@
 - [bash](https://www.kahle.io/conch/articles/bash.md):
 - [Mathematica](https://www.kahle.io/conch/articles/mathematica.md):
 - [Macaulay2](https://www.kahle.io/conch/articles/macaulay2.md):
+- [Singular](https://www.kahle.io/conch/articles/singular.md):
 - [MATLAB](https://www.kahle.io/conch/articles/matlab.md):
+- [GNU Octave](https://www.kahle.io/conch/articles/octave.md):
 - [Lean](https://www.kahle.io/conch/articles/lean.md):
 
 ### Recordings

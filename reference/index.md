@@ -35,12 +35,28 @@
 - [`macaulay2_syntax()`](https://www.kahle.io/conch/reference/macaulay2_syntax.md)
   : Color Macaulay2 code
 
+## Singular
+
+- [`eng_singular()`](https://www.kahle.io/conch/reference/eng_singular.md)
+  : The knitr engine for Singular chunks
+- [`singular_run()`](https://www.kahle.io/conch/reference/singular_run.md)
+  : Run code in a persistent Singular session
+- [`singular_syntax()`](https://www.kahle.io/conch/reference/singular_syntax.md)
+  : Color Singular code
+
 ## MATLAB
 
 - [`eng_matlab()`](https://www.kahle.io/conch/reference/eng_matlab.md) :
   The knitr engine for MATLAB chunks
 - [`matlab_run()`](https://www.kahle.io/conch/reference/matlab_run.md) :
   Run code in a persistent MATLAB session
+
+## GNU Octave
+
+- [`eng_octave()`](https://www.kahle.io/conch/reference/eng_octave.md) :
+  The knitr engine for Octave chunks
+- [`octave_run()`](https://www.kahle.io/conch/reference/octave_run.md) :
+  Run code in a persistent Octave session
 
 ## Lean
 
@@ -59,10 +75,17 @@
 
 ## Sessions
 
+- [`run_chunk()`](https://www.kahle.io/conch/reference/run_chunk.md) :
+  Run the chunk at the cursor, in Positron or RStudio
 - [`zsh_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`bash_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`mathematica_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`macaulay2_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`matlab_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`octave_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`lean_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`singular_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   : Restart shell sessions
+- [`bash_connect()`](https://www.kahle.io/conch/reference/bash_connect.md)
+  [`zsh_connect()`](https://www.kahle.io/conch/reference/bash_connect.md)
+  : Run a shell session somewhere else

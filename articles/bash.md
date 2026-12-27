@@ -167,6 +167,51 @@ echo "greeting is '${greeting-unset}' here"
 #> greeting is 'unset' here
 ```
 
+## On another computer, or in a container
+
+A session can run somewhere else. In the setup chunk, give conch the
+command that starts a bash there, one string for each word:
+
+``` r
+
+library(conch)
+bash_connect(c("ssh", "me@cluster", "bash"), session = "cluster")
+bash_connect(c("docker", "run", "-i", "--rm", "debian", "bash"), session = "clean")
+```
+
+Chunks with `session: cluster` then run on the cluster, and those with
+`session: clean` in a new container, which is gone when R exits. Without
+`session`,
+[`bash_connect()`](https://www.kahle.io/conch/reference/bash_connect.md)
+moves the bash that chunks use by default. State, output, errors,
+`timeout`,
+[`bash_get()`](https://www.kahle.io/conch/reference/zsh_get.md) and
+[`bash_set()`](https://www.kahle.io/conch/reference/zsh_set.md) work as
+they do here. Only bash has to be on the other side.
+
+- **Files.** The chunks see that place’s files, not your document’s. The
+  session starts in your home folder there, or in the container’s
+  working folder. To show a container the document’s folder, add
+  `"-v", paste0(getwd(), ":/work"), "-w", "/work"` after `"run"`.
+- **Environment.** Variables such as `PATH` are that place’s, not R’s.
+  Many containers set no `LANG`, so `${#x}` counts bytes there;
+  `export LANG=C.UTF-8` in the first chunk changes that.
+- **Passwords.** Nobody can answer a question while a document renders,
+  so ssh has to get in without one: use a key, with `ssh-agent` if it
+  has a passphrase, and connect once in a terminal to accept the host
+  key.
+  [`?bash_connect`](https://www.kahle.io/conch/reference/bash_connect.md)
+  says what to do where a cluster always asks for a code.
+- **Lost connections** stop the render, and end what the chunk was
+  running there. Submit work that takes hours to the cluster’s queue,
+  and have the document read its results.
+- **Privacy.** The names of hosts, users and images stay out of the
+  rendered document, unless a chunk shows or prints them. What ssh or
+  docker says about a problem goes to the console only.
+- **Recordings.** A `vhs` chunk can’t show such a session.
+
+This has been tested with Docker, but not yet with a real ssh server.
+
 ## From R
 
 R code can read the shell’s variables and set them, so R and bash chunks
@@ -303,6 +348,20 @@ leave the shell waiting for more input.
   `quarto render` and the RStudio buttons start a new R process each
   time, so every render starts fresh. If you render repeatedly from one
   R console, call `bash_restart(NULL)` between renders.
+- **RStudio’s Run button** runs one chunk in the same session, and shows
+  all of its output below it. It needs “Chunk Output Inline” on.
+  Cmd+Enter on one line runs the whole chunk; for one command, use
+  [`bash_run()`](https://www.kahle.io/conch/reference/zsh_run.md) in the
+  console. Stopping a chunk ends its session. RStudio also takes out
+  `#|`, `--|` and `//|`, and what follows on the line, wherever they are
+  in the code.
+- **In Positron, use
+  [`run_chunk()`](https://www.kahle.io/conch/reference/run_chunk.md).**
+  Its own “Run Cell” sends `bash` chunks to a terminal.
+  [`run_chunk()`](https://www.kahle.io/conch/reference/run_chunk.md)
+  runs the chunk at the cursor in its session, and
+  [`?run_chunk`](https://www.kahle.io/conch/reference/run_chunk.md)
+  shows how to put it on a key.
 - **Caching saves no time.** A cached chunk shows its saved output, but
   conch runs its code again, discarding the output, so later chunks
   still see its effects. Quarto’s `freeze` works as usual.

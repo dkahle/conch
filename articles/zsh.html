@@ -41,7 +41,9 @@
     <li><a class="dropdown-item" href="../articles/bash.html">bash</a></li>
     <li><a class="dropdown-item" href="../articles/mathematica.html">Mathematica</a></li>
     <li><a class="dropdown-item" href="../articles/macaulay2.html">Macaulay2</a></li>
+    <li><a class="dropdown-item" href="../articles/singular.html">Singular</a></li>
     <li><a class="dropdown-item" href="../articles/matlab.html">MATLAB</a></li>
+    <li><a class="dropdown-item" href="../articles/octave.html">GNU Octave</a></li>
     <li><a class="dropdown-item" href="../articles/lean.html">Lean</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Recordings</h6></li>
@@ -209,28 +211,43 @@ own, so two can run side by side:</p>
 two zsh sessions talk to each other through netcat.</p>
 </div>
 <div class="section level2">
+<h2 id="on-another-computer-or-in-a-container">On another computer, or in a container<a class="anchor" aria-label="anchor" href="#on-another-computer-or-in-a-container"></a>
+</h2>
+<p>A session can run somewhere else. In the setup chunk, give conch the
+command that starts a zsh there, one string for each word:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.kahle.io/conch/">conch</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/bash_connect.html">zsh_connect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ssh"</span>, <span class="st">"me@cluster"</span>, <span class="st">"zsh"</span><span class="op">)</span>, session <span class="op">=</span> <span class="st">"cluster"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/bash_connect.html">zsh_connect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"docker"</span>, <span class="st">"run"</span>, <span class="st">"-i"</span>, <span class="st">"--rm"</span>, <span class="st">"my-image"</span>, <span class="st">"zsh"</span><span class="op">)</span>, session <span class="op">=</span> <span class="st">"clean"</span><span class="op">)</span></span></code></pre></div>
+<p>Chunks with <code>session: cluster</code> then run on the cluster,
+and those with <code>session: clean</code> in a new container, which is
+gone when R exits. The <a href="bash.html#on-another-computer-or-in-a-container">bash guide</a>
+says what to know about files, passwords and lost connections; it all
+holds for zsh too.</p>
+</div>
+<div class="section level2">
 <h2 id="from-r">From R<a class="anchor" aria-label="anchor" href="#from-r"></a>
 </h2>
 <p>R code can read the shell’s variables and set them, so R and zsh
 chunks can work together, even in the text: this shell’s
 <code>$name</code>, from inline R code, is conch.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/zsh_get.html">zsh_get</a></span><span class="op">(</span><span class="st">"name"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "conch"</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/zsh_set.html">zsh_set</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3</span>, fruits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"apple"</span>, <span class="st">"fig"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="dt">{</span><span class="dv">1</span><span class="dt">..</span><span class="va">$n</span><span class="dt">}</span><span class="kw">;</span> <span class="cf">do</span> <span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> <span class="st">"</span><span class="va">$i</span><span class="st">: </span><span class="va">$fruits</span><span class="st">"</span><span class="kw">;</span> <span class="cf">done</span></span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; 1: apple fig</span></span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 2: apple fig</span></span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 3: apple fig</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="dt">{</span><span class="dv">1</span><span class="dt">..</span><span class="va">$n</span><span class="dt">}</span><span class="kw">;</span> <span class="cf">do</span> <span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> <span class="st">"</span><span class="va">$i</span><span class="st">: </span><span class="va">$fruits</span><span class="st">"</span><span class="kw">;</span> <span class="cf">done</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; 1: apple fig</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; 2: apple fig</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; 3: apple fig</span></span></code></pre></div>
 <p><code><a href="../reference/zsh_get.html">zsh_get()</a></code> returns scalars as strings, integers and
 floats as numbers, arrays as character vectors, and associative arrays
 as named character vectors, sorted by key. <code><a href="../reference/zsh_set.html">zsh_set()</a></code> turns
 length-one vectors into scalars, longer ones into arrays, and named ones
 into associative arrays.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="bu">typeset</span> <span class="at">-i</span> <span class="va">count</span><span class="op">=</span>42</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="bu">typeset</span> <span class="at">-A</span> <span class="va">ages</span><span class="op">=</span><span class="va">(</span>ann 31 bob 27<span class="va">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="bu">typeset</span> <span class="at">-i</span> <span class="va">count</span><span class="op">=</span>42</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="bu">typeset</span> <span class="at">-A</span> <span class="va">ages</span><span class="op">=</span><span class="va">(</span>ann 31 bob 27<span class="va">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/zsh_get.html">zsh_get</a></span><span class="op">(</span><span class="st">"count"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 42</span></span>
 <span></span>
@@ -240,7 +257,7 @@ into associative arrays.</p>
 <p><code><a href="../reference/zsh_run.html">zsh_run()</a></code> runs code in a session from R. It prints the
 output, or with <code>intern = TRUE</code> returns the lines, as
 <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code> does:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/zsh_run.html">zsh_run</a></span><span class="op">(</span><span class="st">"print -l $fruits"</span>, intern <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "apple" "fig"</span></span></code></pre></div>
 <p><code><a href="../reference/zsh_restart.html">zsh_restart()</a></code> kills a session; the next chunk or call
@@ -315,6 +332,19 @@ variables do. <code>quarto render</code> and the RStudio buttons start a
 new R process each time, so every render starts fresh. If you render
 repeatedly from one R console, call <code>zsh_restart(NULL)</code>
 between renders.</li>
+<li>
+<strong>RStudio’s Run button</strong> runs one chunk in the same
+session, and shows all of its output below it. It needs “Chunk Output
+Inline” on. Cmd+Enter on one line runs the whole chunk; for one command,
+use <code><a href="../reference/zsh_run.html">zsh_run()</a></code> in the console. Stopping a chunk ends its
+session. RStudio also takes out <code>#|</code>, <code>--|</code> and
+<code>//|</code>, and what follows on the line, wherever they are in the
+code.</li>
+<li>
+<strong>In Positron, use <code><a href="../reference/run_chunk.html">run_chunk()</a></code>.</strong> Its own
+“Run Cell” doesn’t know <code>zsh</code>. <code><a href="../reference/run_chunk.html">run_chunk()</a></code> runs
+the chunk at the cursor in its session, and <code><a href="../reference/run_chunk.html">?run_chunk</a></code>
+shows how to put it on a key.</li>
 <li>
 <strong>Caching saves no time.</strong> A cached chunk shows its
 saved output, but conch runs its code again, discarding the output, so

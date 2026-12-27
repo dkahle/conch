@@ -25,6 +25,10 @@ From there on, every `matlab` chunk runs in one shared MATLAB. MATLAB
 takes about half a minute to start, so the first `matlab` chunk of a
 render waits for it; the rest don’t. This vignette is built that way.
 
+No license? GNU Octave is free and runs most MATLAB code; see the
+[Octave guide](https://www.kahle.io/conch/articles/octave.md) for
+`octave` chunks.
+
 ## One MATLAB for the whole document
 
 ``` matlab

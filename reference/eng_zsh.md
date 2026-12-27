@@ -36,6 +36,10 @@ Besides the usual chunk options (`eval`, `echo`, `include`, `results`,
 
 - `session`: the session to run in, `"default"` unless you say
   otherwise. Each name is a separate shell process.
+  [`bash_connect()`](https://www.kahle.io/conch/reference/bash_connect.md)
+  and
+  [`zsh_connect()`](https://www.kahle.io/conch/reference/bash_connect.md)
+  put one on another computer or in a container.
 
 - `timeout`: seconds to wait before killing the session. Defaults to
   `getOption("conch.timeout", Inf)`.
@@ -74,3 +78,8 @@ it), and `conch.zsh` names another in the same way.
 A cached chunk (`cache: true`) shows its saved output, but conch runs
 its code again (discarding the output) so later chunks still see its
 effects.
+
+RStudio's button for running one chunk calls these engines too, and
+shows the output below the chunk (with "Chunk Output Inline" on).
+Stopping a chunk ends its session. In Positron, use
+[`run_chunk()`](https://www.kahle.io/conch/reference/run_chunk.md).
