@@ -4,12 +4,13 @@ template:
   bootstrap: 5
 
 reference:
-- title: zsh and bash
+- title: zsh, bash and fish
   contents:
   - eng_zsh
   - zsh_run
   - zsh_get
   - zsh_set
+  - fish_syntax
 - title: Mathematica
   contents:
   - eng_mathematica
@@ -53,6 +54,7 @@ articles:
   contents:
   - zsh
   - bash
+  - fish
   - mathematica
   - macaulay2
   - singular

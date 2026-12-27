@@ -3,6 +3,7 @@
 \name{zsh_run}
 \alias{zsh_run}
 \alias{bash_run}
+\alias{fish_run}
 \title{Run code in a persistent shell session}
 \usage{
 zsh_run(
@@ -18,12 +19,19 @@ bash_run(
   intern = FALSE,
   timeout = getOption("conch.timeout", Inf)
 )
+
+fish_run(
+  code,
+  session = "default",
+  intern = FALSE,
+  timeout = getOption("conch.timeout", Inf)
+)
 }
 \arguments{
 \item{code}{Shell code, as a string or a character vector of lines.}
 
 \item{session}{Session name. Each name is a separate shell process, and
-zsh and bash sessions are separate even when they share a name.}
+sessions of different shells are separate even when they share a name.}
 
 \item{intern}{If \code{FALSE}, print the output and return the exit status
 invisibly. If \code{TRUE}, return the output lines, with a \code{"status"}
@@ -36,9 +44,9 @@ the session is killed and its state is lost.}
 The exit status, or the output lines when \code{intern = TRUE}.
 }
 \description{
-Sends \code{code} to a long-lived zsh or bash process, so the variables,
+Sends \code{code} to a long-lived zsh, bash or fish process, so the variables,
 functions, aliases, options and working directory it sets are still there
-for the next call. This is what \code{zsh} and \code{bash} chunks use.
+for the next call. This is what \code{zsh}, \code{bash} and \code{fish} chunks use.
 }
 \details{
 The output is what the program printed, along with any escape codes for
@@ -55,5 +63,10 @@ zsh_restart()
 bash_run("greeting=hello")
 bash_run('echo "$greeting from bash $BASH_VERSION"')
 bash_restart()
+\dontshow{\}) # examplesIf}
+\dontshow{if (.Platform$OS.type == "unix" && nzchar(Sys.which("fish"))) withAutoprint(\{ # examplesIf}
+fish_run("set greeting hello")
+fish_run('echo "$greeting from fish $version"')
+fish_restart()
 \dontshow{\}) # examplesIf}
 }

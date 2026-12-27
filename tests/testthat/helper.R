@@ -153,6 +153,7 @@ local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
   restart_all <- function() {
     zsh_restart(NULL)
     bash_restart(NULL)
+    fish_restart(NULL)
     mathematica_restart(NULL)
     macaulay2_restart(NULL)
     matlab_restart(NULL)

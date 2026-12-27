@@ -52,6 +52,17 @@ echo "last $_"
   expect_match(out, "## last second", fixed = TRUE)
 })
 
+test_that("the status of each part of a pipeline is there for the next command", {
+  for (shell in c("zsh", "bash")) {
+    local_fresh_sessions(shell)
+    name <- if (shell == "zsh") "pipestatus" else "PIPESTATUS"
+    out <- knit_text(sprintf("```{%s}\nfalse | true | false\n# all three\necho \"${%s[@]}\"\necho next\n```", shell, name))
+    # (so it's in one piece with the pipeline, and what comes after it isn't)
+    expect_match(out, sprintf("# all three\necho \"${%s[@]}\"\n```\n\n```\n## 1 0 1\n```", name), fixed = TRUE)
+    expect_match(out, sprintf("``` %s\necho next\n```", shell), fixed = TRUE)
+  }
+})
+
 test_that("collapse = TRUE interleaves output in one block, as for R chunks", {
   local_fresh_sessions()
   out <- knit_text("```{zsh, collapse=TRUE, comment='#'}\necho one\necho two\n```")

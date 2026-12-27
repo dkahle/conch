@@ -2,7 +2,8 @@
 #'
 #' Scalars come back as a string, integer variables as numbers (floats too,
 #' in zsh), arrays as character vectors (integer arrays as numbers, in bash),
-#' and associative arrays as named character vectors sorted by key.
+#' and associative arrays as named character vectors sorted by key. In fish,
+#' every variable is a list of strings, and comes back as a character vector.
 #'
 #' @param name Variable name.
 #' @inheritParams zsh_run
@@ -18,11 +19,19 @@
 #' bash_get("fruits")
 #' bash_get("n")
 #' bash_restart()
+#' @examplesIf .Platform$OS.type == "unix" && nzchar(Sys.which("fish"))
+#' fish_run("set fruits apple fig")
+#' fish_get("fruits")
+#' fish_restart()
 zsh_get <- function(name, session = "default") get_var(name, "zsh", session)
 
 #' @rdname zsh_get
 #' @export
 bash_get <- function(name, session = "default") get_var(name, "bash", session)
+
+#' @rdname zsh_get
+#' @export
+fish_get <- function(name, session = "default") get_var(name, "fish", session)
 
 # Code that writes the variable's type, then its values, NUL-terminated, to a
 # file: values can hold newlines, and the session's own output may include
@@ -76,6 +85,15 @@ get_code <- list(
     "      builtin printf '%%s\\0' \"$%1$s\" ;;",
     "  esac >%2$s",
     ") 2>/dev/null"
+  ),
+  # (every variable is a list)
+  fish = paste(sep = "\n",
+    "if builtin set -q %1$s",
+    "  begin",
+    "    builtin printf '%%s\\0' list",
+    "    if builtin set -q %1$s[1]; builtin printf '%%s\\0' $%1$s; end",
+    "  end >%2$s",
+    "end"
   )
 )
 
@@ -89,7 +107,7 @@ get_var <- function(name, shell, session) {
     get_session(shell, session) # (its folder there is new with each connection)
     file <- file.path(remote$dir, basename(file))
   }
-  res <- run_code(sprintf(get_code[[shell]], name, sh_quote(file)), shell, session)
+  res <- run_code(sprintf(get_code[[shell]], name, quote_in(shell, file)), shell, session)
   if (res$state != "done" || res$status != 0) {
     stop(failure(res), with_output(res$output), call. = FALSE)
   }
@@ -116,8 +134,9 @@ get_var <- function(name, shell, session) {
 #'
 #' Length-one vectors become scalars, longer (or empty) vectors become arrays,
 #' and named vectors become associative arrays (which bash has from version
-#' 4). Values are converted to text, and numbers are written out in full,
-#' never in scientific notation.
+#' 4). In fish, every variable is a list, and there are no associative arrays,
+#' so a named vector is an error. Values are converted to text, and numbers are
+#' written out in full, never in scientific notation.
 #'
 #' @param ... Named values, e.g. `zsh_set(n = 3, files = c("a.csv", "b.csv"))`.
 #' @param .session Session name.
@@ -131,11 +150,19 @@ get_var <- function(name, shell, session) {
 #' bash_set(n = 3, fruits = c("apple", "fig"))
 #' bash_run('for ((i = 1; i <= n; i++)); do echo "$i: ${fruits[*]}"; done')
 #' bash_restart()
+#' @examplesIf .Platform$OS.type == "unix" && nzchar(Sys.which("fish"))
+#' fish_set(n = 3, fruits = c("apple", "fig"))
+#' fish_run('for i in (seq $n); echo "$i: $fruits"; end')
+#' fish_restart()
 zsh_set <- function(..., .session = "default") set_vars(list(...), "zsh", .session)
 
 #' @rdname zsh_set
 #' @export
 bash_set <- function(..., .session = "default") set_vars(list(...), "bash", .session)
+
+#' @rdname zsh_set
+#' @export
+fish_set <- function(..., .session = "default") set_vars(list(...), "fish", .session)
 
 set_vars <- function(vals, shell, session) {
   if (length(vals) == 0) return(invisible())
@@ -154,7 +181,7 @@ set_vars <- function(vals, shell, session) {
     if (anyNA(x)) {
       stop("`", nm, "` has missing values, which ", shell, " can't hold", call. = FALSE)
     }
-    code <- c(code, switch(shell, zsh = set_zsh, bash = set_bash)(nm, x, sh_quote(as_text(x))))
+    code <- c(code, switch(shell, zsh = set_zsh, bash = set_bash, fish = set_fish)(nm, x, quote_in(shell, as_text(x))))
   }
   if (shell == "bash") code <- c(code, "builtin unset __conch_t")
   res <- run_code(code, shell, session)
@@ -222,6 +249,14 @@ set_bash <- function(nm, x, v) {
       paste0(nm, "=(", paste(v, collapse = " "), ")")
     )
   }
+}
+
+# (An existing variable stays exported if it was.)
+set_fish <- function(nm, x, v) {
+  if (!is.null(names(x))) {
+    stop("`", nm, "` has names, and fish has no associative arrays to hold them", call. = FALSE)
+  }
+  paste(c("builtin set", nm, v), collapse = " ")
 }
 
 as_text <- function(x) {

@@ -6,15 +6,39 @@ command_starts <- function(lines, shell = "zsh", path = NULL, session = NULL, ti
   lines <- as_lines(lines)
   remote <- if (!is.null(session)) get_remote(shell, session)
   if (!is.null(remote)) {
-    return(remote_starts(lines, remote, timeout) %||% list(starts = 1L, complete = TRUE))
+    cmds <- remote_starts(lines, remote, timeout) %||% list(starts = 1L, complete = TRUE)
+    cmds$starts <- keep_pipestatus(cmds$starts, lines)
+    return(cmds)
   }
   file <- temp_path("conch-split")
   write_code(lines, file)
   on.exit(unlink(file), add = TRUE)
-  switch(shell,
+  cmds <- switch(shell,
     zsh = zsh_starts(length(lines), file, path),
-    bash = bash_starts(length(lines), file, path)
+    bash = bash_starts(length(lines), file, path),
+    fish = fish_starts(file, path)
   ) %||% list(starts = 1L, complete = TRUE)
+  cmds$starts <- keep_pipestatus(cmds$starts, lines)
+  cmds
+}
+
+# conch's marker between two commands is a command too, and what it can't put back
+# is the status of each part of a pipeline. So code that asks for that stays with
+# the command before it, as do blank lines and comments between the two.
+keep_pipestatus <- function(starts, lines) {
+  asks <- grepl("pipestatus", lines, ignore.case = TRUE)
+  if (!any(asks)) return(starts)
+  piece <- findInterval(seq_along(lines), starts)
+  empty <- tapply(grepl("^\\s*(#|$)", lines), piece, all)
+  keep <- rep(TRUE, length(starts))
+  for (k in unique(piece[asks])) {
+    while (k > 1) {
+      keep[k] <- FALSE
+      k <- k - 1
+      if (!empty[[k]]) break
+    }
+  }
+  starts[keep]
 }
 
 # An interactive zsh prints its PS2 prompt before a line that continues a

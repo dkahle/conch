@@ -26,10 +26,10 @@ Sleep 3s
 ```
 }\if{html}{\out{</div>}}
 
-The terminal starts as a copy of a \code{zsh} or \code{bash} session: in its folder,
-with its variables, functions and aliases. Nothing the tape does changes the
-session itself. When there's no session yet, the terminal starts with a new
-shell in the document's folder.
+The terminal starts as a copy of a \code{zsh}, \code{bash} or \code{fish} session: in its
+folder, with its variables, functions and aliases. Nothing the tape does
+changes the session itself. When there's no session yet, the terminal starts
+with a new shell in the document's folder.
 
 The chunk option \code{shell} (or a \verb{Set Shell} in the tape) can also name a
 language, for a recording of its console. It starts as a copy of what the
@@ -79,13 +79,14 @@ screen. The default is \code{"mp4"} in HTML and revealjs, \code{"png"} in PDF, a
 \code{"gif"} in other formats, such as GitHub markdown and Word.
 \item \code{session}: the session to copy, \code{"default"} unless you say otherwise. (R
 and Python have only one.)
-\item \code{shell}: what to record, \code{"zsh"}, \code{"bash"} or one of the languages above,
-when the tape has no \verb{Set Shell}. The default is the shell that has a
-session by that name, or \code{"bash"} if both or neither do.
+\item \code{shell}: what to record, \code{"zsh"}, \code{"bash"}, \code{"fish"} or one of the languages
+above, when the tape has no \verb{Set Shell}. The default is the shell that has a
+session by that name, or \code{"bash"} if none has, or more than one.
 \item \code{colors}: whether programs show colors, \code{TRUE} unless
 \code{options(conch.colors = FALSE)} says otherwise. In a \code{zsh} or \code{bash}
 recording, \code{ls}, \code{grep} and \code{diff} then use them too, unless the session
-has its own alias or function by that name.
+has its own alias or function by that name. A \code{fish} recording gets fish's
+default colors for what's typed, unless the session has set its own.
 \item \code{autoplay}, \code{loop} and \code{controls}: how a video plays. In revealjs, it
 starts when its slide comes up, plays once and has no controls. In other
 HTML, it starts by itself, loops and has controls.

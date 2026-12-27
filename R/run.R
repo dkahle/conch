@@ -1,15 +1,15 @@
 #' Run code in a persistent shell session
 #'
-#' Sends `code` to a long-lived zsh or bash process, so the variables,
+#' Sends `code` to a long-lived zsh, bash or fish process, so the variables,
 #' functions, aliases, options and working directory it sets are still there
-#' for the next call. This is what `zsh` and `bash` chunks use.
+#' for the next call. This is what `zsh`, `bash` and `fish` chunks use.
 #'
 #' The output is what the program printed, along with any escape codes for
 #' colors, which a console that knows them shows as colors.
 #'
 #' @param code Shell code, as a string or a character vector of lines.
 #' @param session Session name. Each name is a separate shell process, and
-#'   zsh and bash sessions are separate even when they share a name.
+#'   sessions of different shells are separate even when they share a name.
 #' @param intern If `FALSE`, print the output and return the exit status
 #'   invisibly. If `TRUE`, return the output lines, with a `"status"`
 #'   attribute when the exit status isn't 0, as [system()] does.
@@ -26,6 +26,10 @@
 #' bash_run("greeting=hello")
 #' bash_run('echo "$greeting from bash $BASH_VERSION"')
 #' bash_restart()
+#' @examplesIf .Platform$OS.type == "unix" && nzchar(Sys.which("fish"))
+#' fish_run("set greeting hello")
+#' fish_run('echo "$greeting from fish $version"')
+#' fish_restart()
 zsh_run <- function(code, session = "default", intern = FALSE,
                     timeout = getOption("conch.timeout", Inf)) {
   shell_run(code, "zsh", session, intern, timeout)
@@ -36,6 +40,13 @@ zsh_run <- function(code, session = "default", intern = FALSE,
 bash_run <- function(code, session = "default", intern = FALSE,
                      timeout = getOption("conch.timeout", Inf)) {
   shell_run(code, "bash", session, intern, timeout)
+}
+
+#' @rdname zsh_run
+#' @export
+fish_run <- function(code, session = "default", intern = FALSE,
+                     timeout = getOption("conch.timeout", Inf)) {
+  shell_run(code, "fish", session, intern, timeout)
 }
 
 shell_run <- function(code, shell, session, intern, timeout) {
@@ -70,7 +81,7 @@ run_code <- function(code, shell = "zsh", session = "default", timeout = Inf,
   # code after it, and an unterminated quote would leave the shell waiting
   # forever. (For a session somewhere else, the line that conch sends makes the
   # file there first.)
-  file <- temp_path("conch", fileext = switch(shell, zsh = ".zsh", bash = ".sh"))
+  file <- temp_path("conch", fileext = switch(shell, zsh = ".zsh", bash = ".sh", fish = ".fish"))
   if (is.null(remote)) {
     on.exit(unlink(file), add = TRUE)
   } else {
@@ -81,9 +92,9 @@ run_code <- function(code, shell = "zsh", session = "default", timeout = Inf,
   tok <- sub("[.][a-z]+$", "", basename(file))
   script <- build_script(shell, lines, starts, complete, tok)
   if (is.null(remote)) write_code(script$text, file)
-  # bash names this file in messages from functions it defines, even in later
-  # chunks, so keep its line map around
-  if (shell == "bash") assign(basename(file), script$orig, envir = the$line_maps)
+  # bash and fish name this file in messages from functions it defines, even in
+  # later chunks, so keep its line map around
+  if (shell %in% c("bash", "fish")) assign(basename(file), script$orig, envir = the$line_maps)
   cmd <- driver_line(shell, file, tok, color, remote)
   if (is.null(remote)) {
     p$write_input(paste0(cmd, "\n"))  # write_input() doesn't add the newline
@@ -235,6 +246,7 @@ split_units <- function(x, tok, n) {
 rx_escape <- function(x) gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", x)
 
 failure <- function(res) {
+  if (identical(res$shell, "fish") && res$state == "died") return(fish_ended(res))
   if (identical(res$shell, "mathematica")) return(wolfram_failure(res))
   if (identical(res$shell, "macaulay2")) return(m2_failure(res))
   if (identical(res$shell, "matlab")) return(matlab_failure(res))
