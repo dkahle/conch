@@ -226,7 +226,8 @@ Alongside knitr's usual ones (`eval`, `echo`, `include`, `collapse`,
 - **Positron's Run Cell doesn't know most of conch's languages**, and sends
   `bash` chunks to a terminal. Use `run_chunk()` there: it runs the chunk at
   the cursor, and shows the output in the console, figures in the Plots pane
-  and recordings in the Viewer. `?run_chunk` shows how to put it on a key.
+  and recordings in the Viewer. It runs R chunks too, so one key does for the
+  whole document; `?run_chunk` shows how to set one.
 
 ## Sweave (`.Rnw`) documents
 

@@ -9,6 +9,9 @@
 #' Later chunks and calls such as [zsh_run()] see its effects. Figures show in
 #' the Plots pane, and recordings in the Viewer. The document needn't be saved.
 #'
+#' R chunks run too, in the global environment, so one key does for the whole
+#' document. conch doesn't run Python and Julia chunks; the editor itself does.
+#'
 #' It's made for Positron, whose own "Run Cell" doesn't know most of conch's
 #' languages, and sends `bash` chunks to a terminal. RStudio's Run button runs
 #' conch's chunks by itself, with the output below the chunk.
@@ -30,8 +33,9 @@
 #' Addin" from the Command Palette, and in RStudio, use the Addins menu, where a
 #' key can be set too.
 #'
-#' A session that the chunk starts begins in the document's folder, or in
-#' knitr's `root.dir`, as in a render. Options that a setup chunk sets, with
+#' A chunk runs in the document's folder, or in knitr's `root.dir`, as in a
+#' render: a session that it starts begins there, and an R chunk goes back to
+#' the console's folder when it's done. Options that a setup chunk sets, with
 #' `knitr::opts_chunk$set()`, count if you've run that chunk. A chunk that takes
 #' its code from other chunks (`ref.label`, `<<name>>`) doesn't get it here. An
 #' interrupted chunk's session ends.
@@ -52,20 +56,22 @@ run_chunk <- function() {
   if (is.null(lines)) stop("the cursor isn't in a chunk", call. = FALSE)
   options <- chunk_options(lines)
   engine <- knitr::knit_engines$get(options$engine)
-  if (!is.function(engine) || !identical(environment(engine), environment(eng_shell))) {
+  is_r <- tolower(options$engine) == "r"
+  if (!is_r && !(is.function(engine) && identical(environment(engine), environment(eng_shell)))) {
     stop(
       "this chunk's language is ", options$engine, ", which conch doesn't run",
-      if (tolower(options$engine) %in% c("r", "python", "julia")) "; the editor itself does",
+      if (tolower(options$engine) %in% c("python", "julia")) "; the editor itself does",
       call. = FALSE
     )
   }
-  # (drawn for a pane of any size, so with pixels to spare)
-  options$dpi <- max(options$dpi, 192)
   dir <- knitr::opts_knit$get("root.dir") %||% (if (nzchar(doc$path)) dirname(doc$path))
   if (!is.null(dir) && dir.exists(dir)) {
     old <- setwd(dir)
     on.exit(setwd(old))
   }
+  if (is_r) return(invisible(run_r(options)))
+  # (drawn for a pane of any size, so with pixels to spare)
+  options$dpi <- max(options$dpi, 192)
   the$in_run_chunk <- TRUE
   on.exit(the$in_run_chunk <- FALSE, add = TRUE)
   for (piece in engine(options)) show_piece(piece)
@@ -126,6 +132,50 @@ chunk_options <- function(lines) {
   })
   knitr::knit(text = lines, quiet = TRUE, envir = globalenv())
   options
+}
+
+# Run an R chunk as the console would: in the global environment, one expression after the other,
+# showing the values that aren't invisible. (Its plots find the Plots pane by themselves.) With
+# `error: true`, it goes on after an error, as in a render.
+run_r <- function(options) {
+  if (isFALSE(options$eval)) return(cat(unlist(rstudio_not_run())))
+  if (is.numeric(options$eval)) {
+    stop(
+      "run_chunk() can't run only a part of a chunk, which its eval option asks for",
+      call. = FALSE
+    )
+  }
+  # (an empty chunk's code is NULL, for which parse() would read from the console)
+  exprs <- parse(text = as.character(options$code), keep.source = TRUE)
+  if (identical(options$results, "hide")) {
+    sink(nullfile())
+    on.exit(sink())
+  }
+  # At the console, stop() and warning() outside of a function name no call. Here, they would
+  # name the one that runs the chunk.
+  this_call <- quote(eval(expr, globalenv()))
+  run <- function(expr) {
+    withCallingHandlers(
+      {
+        res <- withVisible(eval(expr, globalenv()))
+        if (res$visible) print(res$value)
+      },
+      error = function(e) if (identical(conditionCall(e), this_call)) stop(without_call(e)),
+      warning = function(w) {
+        shown <- !isFALSE(options$warning)
+        ours <- identical(conditionCall(w), this_call)
+        if (shown && ours) warning(without_call(w))
+        if (!shown || ours) invokeRestart("muffleWarning")
+      },
+      message = function(m) if (isFALSE(options$message)) invokeRestart("muffleMessage")
+    )
+  }
+  for (expr in exprs) if (isTRUE(options$error)) try(run(expr)) else run(expr)
+}
+
+without_call <- function(cond) {
+  cond["call"] <- list(NULL)
+  cond
 }
 
 # Show a piece of a chunk's output, as rstudio_output() gives them.
