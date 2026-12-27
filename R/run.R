@@ -253,6 +253,7 @@ failure <- function(res) {
   if (identical(res$shell, "octave")) return(octave_failure(res))
   if (identical(res$shell, "lean")) return(lean_failure(res))
   if (identical(res$shell, "singular")) return(singular_failure(res))
+  if (any(res$shell == c("node", "ruby", "gap", "sage"))) return(driver_failure(res))
   switch(res$state,
     timeout = sprintf(paste(
       "%s didn't finish within %s seconds, so conch killed the session;",

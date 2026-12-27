@@ -32,6 +32,14 @@ temp_path <- function(pattern, fileext = "") {
   if (is_windows()) forward_slashes(path) else path
 }
 
+# Install folders by the version in their name, the newest first: sage-10.10 before sage-10.9,
+# and one without a version last.
+newest_first <- function(paths, version = basename(paths)) {
+  version <- gsub("^[.]|[.]$", "", gsub("[^0-9]+", ".", version))
+  version[!nzchar(version)] <- "0"
+  paths[order(numeric_version(version), decreasing = TRUE)]
+}
+
 # Write code to a file for a session to read. (Given a file's name,
 # writeLines() ends the lines with \r\n on Windows, and bash takes the \r as
 # part of the code.)

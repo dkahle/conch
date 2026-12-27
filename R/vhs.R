@@ -387,7 +387,10 @@ shell_start <- function(shell, session, dir, skip = character(), colors = TRUE) 
   if (tolower(shell) == "octave") {
     stop("conch can't record Octave sessions yet; `shell: matlab` records MATLAB", call. = FALSE)
   }
-  if (tolower(shell) == "singular") stop("conch can't record Singular sessions yet", call. = FALSE)
+  others <- c(singular = "Singular", node = "Node", ruby = "Ruby", gap = "GAP", sage = "Sage")
+  if (tolower(shell) %in% names(others)) {
+    stop("conch can't record ", others[[tolower(shell)]], " sessions yet", call. = FALSE)
+  }
   if (!shell %in% c("zsh", "bash", "fish")) {
     # (VHS would record an empty terminal)
     if (!nzchar(Sys.which(shell))) stop("can't find the shell ", shell, call. = FALSE)

@@ -1,6 +1,5 @@
-# conch's vignettes run zsh, bash, fish, Mathematica, Macaulay2, Singular, MATLAB,
-# Octave, Lean and VHS, which R CMD check and pkgdown can't count on having. So each vignette's
-# source is <name>.Rmd.orig, and this script knits it, on a machine that has
+# conch's vignettes run all of its languages and VHS, which R CMD check and pkgdown can't count
+# on having. So each vignette's source is <name>.Rmd.orig, and this script knits it, on a machine that has
 # them, into the <name>.Rmd that they build, with its output and figures in
 # place.
 # Run it from the package's root after changing a vignette or conch, naming
@@ -39,6 +38,10 @@ for (name in names) {
   octave_restart(NULL)
   lean_restart(NULL)
   singular_restart(NULL)
+  node_restart(NULL)
+  ruby_restart(NULL)
+  gap_restart(NULL)
+  sage_restart(NULL)
   unlink(Sys.glob(paste0(name, "-*.", c("png", "svg", "pdf", "jpeg", "mp4", "gif"))))
   knitr::knit(paste0(name, ".Rmd.orig"), paste0(name, ".Rmd"), envir = new.env(), quiet = TRUE)
 }

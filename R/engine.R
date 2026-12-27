@@ -69,6 +69,8 @@ eng_bash <- function(options) eng_shell(options, "bash")
 eng_fish <- function(options) eng_shell(options, "fish")
 
 eng_shell <- function(options, shell) {
+  # (pandoc has no colors for Sage)
+  if (shell == "sage") options$lang <- options$lang %||% "python"
   in_rstudio <- in_rstudio_chunk()
   if (in_rstudio) options <- rstudio_options(options)
   if (!isTRUE(options$eval)) {
@@ -91,23 +93,34 @@ eng_shell <- function(options, shell) {
       "Error: ", failure(res), "\n"
     )
   }
-  convert <- if (shell %in% c("mathematica", "macaulay2", "matlab", "octave")) {
+  convert <- if (shell %in% c("mathematica", "macaulay2", "matlab", "octave", "sage")) {
     record_pieces(res, options)
   }
   pieces <- interleave(res$lines, res$starts, outs, options, convert)
   if (shell %in% c("matlab", "octave")) pieces <- matlab_pieces(pieces)
   if (in_rstudio) return(rstudio_output(pieces, options, problem))
   # With a comment prefix set, output reads as comments in the chunk's own
-  # language: Macaulay2's and Lean's start with --, MATLAB's with % and Singular's
-  # with //.
+  # language: Macaulay2's and Lean's start with --, MATLAB's with %, and Singular's and
+  # Node's with //.
   if (shell == "mathematica" && output_commented(options)) {
     pieces <- lapply(pieces, function(p) if (is_text(p)) wl_comment(p) else p)
     options$comment <- ""
   }
   if (shell %in% c("macaulay2", "lean") && output_commented(options)) options$comment <- "--"
   if (shell == "matlab" && output_commented(options)) options$comment <- "%"
-  if (shell == "singular" && output_commented(options)) options$comment <- "//"
-  color_blocks(knitr::engine_output(options, out = pieces))
+  if (shell %in% c("singular", "node") && output_commented(options)) options$comment <- "//"
+  out <- knitr::engine_output(options, out = pieces)
+  if (shell %in% c("sage", "node") && isTRUE(options$collapse)) {
+    out <- join_blocks(out, options$lang %||% "javascript") # (knitr's name for Node's language)
+  }
+  color_blocks(out)
+}
+
+# With `collapse` on, knitr joins a chunk's blocks if they're in the engine's language. It
+# doesn't take the `lang` option into account, so do the same for that.
+join_blocks <- function(x, lang) {
+  rx <- sprintf("\n([`~]{3,})\n+\\1((\\{[.]| )?\\Q%s\\E[^\n]*)?\n", tolower(lang))
+  gsub(rx, "\n", paste(x, collapse = ""), perl = TRUE)
 }
 
 output_commented <- function(options) {
@@ -138,6 +151,12 @@ run_options <- function(options, shell) {
     return(run_lean(lines, session, timeout, path, list(goals = lean_goals(options$goals)), hold = hold))
   }
   if (shell == "singular") return(run_singular(lines, session, timeout, path, hold = hold))
+  if (shell %in% c("node", "ruby")) {
+    run <- if (shell == "node") run_node else run_ruby
+    return(run(lines, session, timeout, path, hold = hold, values = options$values %||% TRUE))
+  }
+  if (shell == "gap") return(run_gap(lines, session, timeout, path, hold = hold))
+  if (shell == "sage") return(run_sage(lines, session, timeout, path, hold, sage_opts(options)))
   cmds <- command_starts(lines, shell, path, session, timeout)
   if (hold) cmds$starts <- 1L
   run_code(

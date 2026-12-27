@@ -18,8 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # (Macaulay2, Singular and Octave run only on Linux; on Windows, the
-        # first two would need WSL)
+        # (Macaulay2, Singular, GAP and Octave run only on Linux; on Windows, the
+        # first three would need WSL. Nothing here has Sage, which Ubuntu doesn't
+        # package. The machines come with Node and Ruby.)
         config:
           - {os: macos-latest,   r: 'release'}
           - {os: windows-latest, r: 'release'}
@@ -32,18 +33,20 @@ jobs:
       R_KEEP_PKG_SOURCE: yes
       # run the skip_on_cran() tests too, including the end-to-end Quarto render
       NOT_CRAN: true
+      # these languages' tests fail if the language doesn't work, instead of skipping
+      CONCH_TEST_NEEDS: ${{ startsWith(matrix.config.os, 'ubuntu') && 'node ruby gap' || 'node ruby' }}
 
     steps:
       - uses: actions/checkout@v6
 
       # (without a display, Octave draws with gnuplot, and that needs Ghostscript;
       # its text needs the font, which is only a recommended package)
-      - name: Install zsh, fish, Macaulay2, Singular and Octave
+      - name: Install zsh, fish, Macaulay2, Singular, GAP and Octave
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends zsh fish macaulay2 \
-            singular octave gnuplot-nox ghostscript fonts-freefont-otf
+            singular gap-core octave gnuplot-nox ghostscript fonts-freefont-otf
 
       # (VHS draws the terminal with the system's fonts)
       - name: Install VHS and ffmpeg
