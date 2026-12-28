@@ -140,6 +140,25 @@ skip_if_no_singular <- function() {
   skip_if(!the_tests$singular, "no working Singular")
 }
 
+# Likewise for Node, Ruby, GAP and Sage. Once per test run. The languages in CONCH_TEST_NEEDS
+# have to work (the workflow on GitHub sets it), so that one that's broken doesn't go unnoticed.
+skip_if_no_driver <- function(shell) {
+  if (is.null(the_tests[[shell]])) {
+    run <- switch(shell, node = node_run, ruby = ruby_run, gap = gap_run, sage = sage_run)
+    code <- switch(shell, node = "console.log(1 + 1)", ruby = "puts 1 + 1", gap = "1 + 1;", sage = "1 + 1")
+    out <- tryCatch(
+      as.vector(run(code, session = "conch-check", intern = TRUE, timeout = 300)),
+      error = conditionMessage
+    )
+    restart(shell, "conch-check")
+    the_tests[[shell]] <- identical(out, "2")
+    if (!the_tests[[shell]] && shell %in% strsplit(Sys.getenv("CONCH_TEST_NEEDS"), " ")[[1]]) {
+      stop(shell, " doesn't work here: ", paste(deparse(out), collapse = "\n"), call. = FALSE)
+    }
+  }
+  skip_if(!the_tests[[shell]], paste("no working", shell))
+}
+
 # Start the test with no live sessions, and leave none behind.
 local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
   switch(shell,
@@ -148,6 +167,7 @@ local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
     octave = skip_if_no_octave(),
     lean = skip_if_no_lean(),
     singular = skip_if_no_singular(),
+    node = , ruby = , gap = , sage = skip_if_no_driver(shell),
     skip_if_no_shell(shell)
   )
   restart_all <- function() {
@@ -160,6 +180,10 @@ local_fresh_sessions <- function(shell = "zsh", env = parent.frame()) {
     octave_restart(NULL)
     lean_restart(NULL)
     singular_restart(NULL)
+    node_restart(NULL)
+    ruby_restart(NULL)
+    gap_restart(NULL)
+    sage_restart(NULL)
   }
   restart_all()
   withr::defer(restart_all(), envir = env)

@@ -1,0 +1,68 @@
+---
+title: "conch: Ruby"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `ruby` chunk runs in the same Ruby, so the variables, methods and classes
+one chunk makes are there for the next. The value of an expression shows right
+after it, as in irb.
+
+```{ruby}
+require "json"
+
+shells = JSON.parse('[
+  {"name": "conch",  "cm": 30},
+  {"name": "whelk",  "cm": 20},
+  {"name": "cowrie", "cm": 5}
+]')
+
+shells.length
+
+shells.sum { |shell| shell["cm"] }
+```
+
+A class or a method can span lines, and is there for the chunks after it:
+
+```{ruby}
+Shell = Struct.new(:name, :cm) do
+  def to_s
+    "#{name.ljust(8)}#{"=" * (cm / 5)}"
+  end
+end
+
+def chart(shells)
+  shells.map { |shell| Shell.new(shell["name"], shell["cm"]).to_s }
+end
+```
+
+```{ruby}
+puts chart(shells)
+
+shells.map { |shell| shell["name"] }.max_by(&:length)
+```
+
+With `values: false`, a chunk shows only what it prints:
+
+```{ruby}
+#| values: false
+shells << { "name" => "nautilus", "cm" => 25 }
+puts "#{shells.length} shells"
+```
+
+An error stops the render unless the chunk has `error: true`. Then the error
+follows the statement that failed, and the code after it doesn't run. It names the
+line in the chunk that defines the method, and then the one that called it:
+
+```{ruby}
+#| error: true
+longest = chart(shells).first
+
+chart([{ "name" => "limpet" }])
+
+puts "never shown"
+```

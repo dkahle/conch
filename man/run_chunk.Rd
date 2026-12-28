@@ -17,6 +17,9 @@ Later chunks and calls such as \code{\link[=zsh_run]{zsh_run()}} see its effects
 the Plots pane, and recordings in the Viewer. The document needn't be saved.
 }
 \details{
+R chunks run too, in the global environment, so one key does for the whole
+document. conch doesn't run Python and Julia chunks; the editor itself does.
+
 It's made for Positron, whose own "Run Cell" doesn't know most of conch's
 languages, and sends \code{bash} chunks to a terminal. RStudio's Run button runs
 conch's chunks by itself, with the output below the chunk.
@@ -37,8 +40,9 @@ It's also an addin, "Run conch chunk": in Positron, choose "R: Run RStudio
 Addin" from the Command Palette, and in RStudio, use the Addins menu, where a
 key can be set too.
 
-A session that the chunk starts begins in the document's folder, or in
-knitr's \code{root.dir}, as in a render. Options that a setup chunk sets, with
+A chunk runs in the document's folder, or in knitr's \code{root.dir}, as in a
+render: a session that it starts begins there, and an R chunk goes back to
+the console's folder when it's done. Options that a setup chunk sets, with
 \code{knitr::opts_chunk$set()}, count if you've run that chunk. A chunk that takes
 its code from other chunks (\code{ref.label}, \verb{<<name>>}) doesn't get it here. An
 interrupted chunk's session ends.

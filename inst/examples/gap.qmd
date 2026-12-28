@@ -1,0 +1,64 @@
+---
+title: "conch: GAP"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `gap` chunk runs in the same GAP, so the groups and functions one chunk
+makes are there for the next. Each value follows the statement that made it, as at
+GAP's prompt, and a statement that ends with `;;` shows none.
+
+```{gap}
+g := SymmetricGroup(4);
+
+Size(g);
+IsAbelian(g);
+
+Display(CharacterTable(g));
+```
+
+A statement can span lines, and a function is there for the chunks after it. This
+one counts a group's elements by their order:
+
+```{gap}
+orders := function(h)
+  return Collected(List(h, Order));
+end;;
+
+orders(g);
+orders(AlternatingGroup(5));
+```
+
+The turns of a Rubik's cube's six faces generate a group. GAP finds its size at
+once, and the one move, other than none, that commutes with all others: it flips
+every edge where it is.
+
+```{gap}
+cube := Group(
+  ( 1, 3, 8, 6)( 2, 5, 7, 4)( 9,33,25,17)(10,34,26,18)(11,35,27,19),
+  ( 9,11,16,14)(10,13,15,12)( 1,17,41,40)( 4,20,44,37)( 6,22,46,35),
+  (17,19,24,22)(18,21,23,20)( 6,25,43,16)( 7,28,42,13)( 8,30,41,11),
+  (25,27,32,30)(26,29,31,28)( 3,38,43,19)( 5,36,45,21)( 8,33,48,24),
+  (33,35,40,38)(34,37,39,36)( 3, 9,46,32)( 2,12,47,29)( 1,14,48,27),
+  (41,43,48,46)(42,45,47,44)(14,22,30,38)(15,23,31,39)(16,24,32,40)
+);;
+
+Size(cube);
+Center(cube);
+```
+
+An error stops the render unless the chunk has `error: true`. Then the error
+follows the statement that failed, and the code after it doesn't run:
+
+```{gap}
+#| error: true
+h := Subgroup(g, [(1,2,3,4), (1,3)]);;
+
+IsNormal(g, hh);
+
+Index(g, h);
+```

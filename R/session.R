@@ -10,11 +10,15 @@ sessions <- list(
   matlab = new.env(parent = emptyenv()),
   octave = new.env(parent = emptyenv()),
   lean = new.env(parent = emptyenv()),
-  singular = new.env(parent = emptyenv())
+  singular = new.env(parent = emptyenv()),
+  node = new.env(parent = emptyenv()),
+  ruby = new.env(parent = emptyenv()),
+  gap = new.env(parent = emptyenv()),
+  sage = new.env(parent = emptyenv())
 )
 
-# (`timeout` only matters to MATLAB and Lean, which conch waits for as they
-# start)
+# (`timeout` only matters to MATLAB, Lean and Sage, which conch waits for as
+# they start)
 get_session <- function(shell, session = "default", path = NULL, timeout = Inf) {
   check_session(session)
   p <- sessions[[shell]][[session]]
@@ -25,6 +29,7 @@ get_session <- function(shell, session = "default", path = NULL, timeout = Inf) 
   if (!is.null(remote)) return(start_remote(remote))
   if (shell == "matlab") return(start_matlab(session, path, timeout))
   if (shell == "lean") return(start_lean(session, path, timeout))
+  if (shell == "sage") return(start_sage(session, path, timeout))
   program <- shell_path(shell, path)
   if (shell %in% c("zsh", "bash") && is_windows()) {
     the$groups[[shell]][[session]] <- list(program = program, file = temp_path("conch-group"))
@@ -39,6 +44,7 @@ get_session <- function(shell, session = "default", path = NULL, timeout = Inf) 
       env <- wsl_env()
     }
   }
+  if (shell == "gap") command <- gap_command(command)
   p <- processx::process$new(
     command[1], command[-1], env = env,
     stdin = "|", stdout = "|", stderr = "2>&1",
@@ -79,17 +85,18 @@ restart <- function(shell, session) {
 
 #' Restart shell sessions
 #'
-#' Kills the shell process (or Wolfram kernel, M2 process, MATLAB, Octave, Lean
-#' or Singular) behind a session. The next chunk or call that uses the session starts a
-#' fresh one.
+#' Kills the shell process (or the process of another language, such as the
+#' Wolfram kernel or MATLAB) behind a session. The next chunk or call that uses
+#' the session starts a fresh one.
 #'
 #' Sessions otherwise last as long as the R process. `quarto render` and the
 #' RStudio Render and Knit buttons use a new R process each time, so every
 #' render starts fresh. If you render repeatedly from one R console, call
 #' `zsh_restart(NULL)`, `bash_restart(NULL)`, `fish_restart(NULL)`,
 #' `mathematica_restart(NULL)`, `macaulay2_restart(NULL)`,
-#' `matlab_restart(NULL)`, `octave_restart(NULL)`, `lean_restart(NULL)` and
-#' `singular_restart(NULL)` between renders to get the same.
+#' `matlab_restart(NULL)`, `octave_restart(NULL)`, `lean_restart(NULL)`,
+#' `singular_restart(NULL)`, `node_restart(NULL)`, `ruby_restart(NULL)`,
+#' `gap_restart(NULL)` and `sage_restart(NULL)` between renders to get the same.
 #'
 #' A session that [bash_connect()] or [zsh_connect()] put somewhere else starts
 #' over there.

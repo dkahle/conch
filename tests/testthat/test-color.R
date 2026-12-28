@@ -110,7 +110,8 @@ test_that("codes in a chunk's output become colors in HTML", {
 
 test_that("the text of colored output is what the program printed", {
   local_fresh_sessions("bash")
-  text <- "<b>&amp; \"q\" 'r' ~~~ ``` a  b $x \\y \u00e9\u2713"
+  # (R on Windows can count an emoji as two characters)
+  text <- "\U1F41A\U1F41A <b>&amp; \"q\" 'r' ~~~ ``` a  b $x \\y \u00e9\u2713"
   bash_set(text = text)
   out <- knit_for("html", chunk(
     "printf '\\033[32m%s\\033[0m|%s\\n' \"$text\" \"$text\"", opts = ", echo=FALSE, comment=''"

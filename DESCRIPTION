@@ -3,24 +3,19 @@ Title: Persistent Sessions for Non-R Chunks in 'knitr' and 'Quarto'
 Version: 0.0.0.9000
 Authors@R:
     person("David", "Kahle", , "david_kahle@baylor.edu", role = c("aut", "cre"))
-Description: 'knitr' language engines that run the 'zsh', 'bash' and 'fish'
-    chunks of an R Markdown or 'Quarto' document in long-lived shell
-    processes, so variables, functions, aliases, options and the working
-    directory carry over from chunk to chunk. R code can also read and set the
+Description: 'knitr' language engines that run the 'zsh', 'bash', 'fish',
+    'Mathematica', 'Macaulay2', 'Singular', 'GAP', 'Sage', 'MATLAB', 'GNU
+    Octave', 'Lean' 4, 'Node.js' and 'Ruby' chunks of an R Markdown or
+    'Quarto' document in long-lived processes, one for each language, so
+    variables, functions, options and the working directory carry over from
+    chunk to chunk. Each statement's output follows its code, as in R chunks,
+    and plots become the document's figures. R code can also read and set the
     shells' variables, and a 'zsh' or 'bash' can run on another computer or in
-    a container. A
-    'mathematica' engine does the same for Wolfram Language
-    code, in a long-lived Wolfram kernel, and turns its graphics into
-    figures. A 'macaulay2' engine does the same for 'Macaulay2' code,
-    showing each result as 'Macaulay2' does at its prompt, and a 'singular'
-    engine for 'Singular' code. A 'matlab' engine does the same for 'MATLAB'
-    code, in a long-lived 'MATLAB' process, and turns its figures into the
-    document's figures, and an 'octave' engine for 'GNU Octave'. A 'lean'
-    engine does the same for 'Lean' 4 code, with a 'Lake' project's
-    packages, such as 'Mathlib', and can show the goals of a proof. A 'vhs'
-    engine records a terminal that starts as a copy of a shell session, or of
-    the document's R, 'Python', 'MATLAB', 'Mathematica' or 'Macaulay2', as a
-    video or 'GIF', with 'VHS'.
+    a container. 'Lean' chunks can use a 'Lake' project's packages, such as
+    'Mathlib', and show the goals of a proof. A 'vhs' engine records a
+    terminal that starts as a copy of a shell session, or of the document's R,
+    'Python', 'MATLAB', 'Mathematica' or 'Macaulay2', as a video or 'GIF',
+    with 'VHS'.
 License: MIT + file LICENSE
 URL: https://www.kahle.io/conch/, https://github.com/dkahle/conch
 BugReports: https://github.com/dkahle/conch/issues
@@ -45,7 +40,10 @@ SystemRequirements: zsh and/or bash (on Windows, the zsh from MSYS2, and
     chunks (not on Windows), a licensed Wolfram
     kernel (Mathematica or the Wolfram Engine) for 'mathematica' chunks,
     Macaulay2 for 'macaulay2' chunks (on Windows, in the Windows Subsystem
-    for Linux), Singular for 'singular' chunks, a licensed MATLAB for
+    for Linux), Singular for 'singular' chunks, GAP (4.12 or later) for
+    'gap' chunks (not on Windows), Sage for 'sage' chunks (on Windows, only
+    with R in the Windows Subsystem for Linux), a licensed MATLAB for
     'matlab' chunks, GNU Octave for 'octave' chunks (and a display or
     gnuplot for their figures), Lean 4 (4.25 or later) for 'lean' chunks,
-    and VHS and ffmpeg for 'vhs' chunks
+    Node.js (20.12 or later) for 'node' chunks, Ruby (2.6 or later) for
+    'ruby' chunks, and VHS and ffmpeg for 'vhs' chunks

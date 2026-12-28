@@ -103,6 +103,67 @@ test_that("the Singular example renders with Quarto", {
   expect_match(md, "error occurred in or before STDIN line 3: `ideal h = std(ii);`", fixed = TRUE)
 })
 
+test_that("the Ruby example renders with Quarto", {
+  skip_if_no_driver("ruby")
+  skip_if_no_quarto()
+  md <- render_example("ruby")
+  # (output is an indented block)
+  expect_match(md, "\n    55\n", fixed = TRUE)
+  expect_match(md, "    conch   ======\n    whelk   ====\n    cowrie  =\n", fixed = TRUE)
+  expect_match(md, "\n    \"cowrie\"\n", fixed = TRUE)
+  expect_match(md, "\n    4 shells\n", fixed = TRUE)
+  expect_match(md, "-e:3:in .*undefined method [`']/' for nil.*[(]NoMethodError[)]\n.*from -e:8:in ")
+  expect_match(md, "from -e:3:in [`']<main>'", perl = TRUE)
+  expect_no_match(md, "\n *never shown *\n")
+})
+
+test_that("the Node example renders with Quarto", {
+  skip_if_no_driver("node")
+  skip_if_no_quarto()
+  md <- render_example("node")
+  # (output is an indented block)
+  expect_match(md, "    [ 'conch', 'whelk', 'cowrie' ]\n", fixed = TRUE)
+  expect_match(md, "\n    44\n", fixed = TRUE)
+  expect_match(md, "    whelk   ==========\n    cowrie  ====\n", fixed = TRUE)
+  expect_match(md, "\n    'slept'\n", fixed = TRUE)
+  expect_match(md, "\n    first\n    later\n", fixed = TRUE)
+  expect_match(md, "\n    3 shells\n", fixed = TRUE)
+  expect_no_match(md, "\n    3\n", fixed = TRUE)
+  expect_match(md, "    'CONCH'\n", fixed = TRUE)
+  expect_match(md, paste0(
+    "    Uncaught TypeError: Cannot read properties of undefined (reading 'toUpperCase')\n",
+    "        at longest ([eval]:3:20)\n        at [eval]:8:1\n"
+  ), fixed = TRUE)
+  expect_no_match(md, "\n *never shown *\n")
+})
+
+test_that("the Sage example renders with Quarto", {
+  skip_if_no_driver("sage")
+  skip_if_no_quarto()
+  md <- render_example("sage")
+  # (output is an indented block)
+  expect_match(md, "\n    [(1, 18), (6, 17), (10, 15)]\n", fixed = TRUE)
+  expect_match(md, "$$\n\\left(\\begin{array}{rrr} 9 & -36 & 30", fixed = TRUE)
+  expect_match(md, "  File \"<stdin>\", line 6, in <module>\n", fixed = TRUE)
+  expect_match(md, "ZeroDivisionError: rational division by zero", fixed = TRUE)
+  figs <- regmatches(md, gregexpr("sage_files/[^)\" ]+[.]png", md))[[1]]
+  expect_length(unique(figs), 2)
+  expect_true(all(file.exists(figs)))
+})
+
+test_that("the GAP example renders with Quarto", {
+  skip_if_no_driver("gap")
+  skip_if_no_quarto()
+  md <- render_example("gap")
+  # (output is an indented block)
+  expect_match(md, "\n    24\n", fixed = TRUE)
+  expect_match(md, "\n    X.2     3 -1 -1  .  1", fixed = TRUE)
+  expect_match(md, "[ [ 1, 1 ], [ 2, 9 ], [ 3, 8 ], [ 4, 6 ] ]", fixed = TRUE)
+  expect_match(md, "\n    43252003274489856000\n", fixed = TRUE)
+  expect_match(md, "Error, Variable: 'hh' must have a value\n", fixed = TRUE)
+  expect_match(md, "at *stdin*:3\n", fixed = TRUE)
+})
+
 test_that("the Lean example renders with Quarto", {
   skip_if_no_lean()
   skip_if_no_quarto()

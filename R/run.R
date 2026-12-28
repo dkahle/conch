@@ -207,7 +207,9 @@ read_result <- function(p, tok, timeout, remote = NULL) {
     }
   }
   all <- output()
-  m <- regexec(marker, all)[[1]]
+  # (without `perl`, R on Windows counts an emoji as two characters, and what it finds is cut out
+  # of the wrong place; so everything here that looks for a place in the output has it)
+  m <- regexec(marker, all, perl = TRUE)[[1]]
   list(
     state = if (identical(marker, over)) "died" else "done",
     status = as.integer(regmatches(all, list(m))[[1]][2]),
@@ -253,6 +255,7 @@ failure <- function(res) {
   if (identical(res$shell, "octave")) return(octave_failure(res))
   if (identical(res$shell, "lean")) return(lean_failure(res))
   if (identical(res$shell, "singular")) return(singular_failure(res))
+  if (any(res$shell == c("node", "ruby", "gap", "sage"))) return(driver_failure(res))
   switch(res$state,
     timeout = sprintf(paste(
       "%s didn't finish within %s seconds, so conch killed the session;",

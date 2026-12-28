@@ -26,6 +26,14 @@ reference:
   - eng_singular
   - singular_run
   - singular_syntax
+- title: GAP
+  contents:
+  - eng_gap
+  - gap_run
+- title: Sage
+  contents:
+  - eng_sage
+  - sage_run
 - title: MATLAB
   contents:
   - eng_matlab
@@ -39,6 +47,14 @@ reference:
   - eng_lean
   - lean_run
   - lean_syntax
+- title: Node
+  contents:
+  - eng_node
+  - node_run
+- title: Ruby
+  contents:
+  - eng_ruby
+  - ruby_run
 - title: Terminal recordings
   contents:
   - eng_vhs
@@ -58,9 +74,13 @@ articles:
   - mathematica
   - macaulay2
   - singular
+  - gap
+  - sage
   - matlab
   - octave
   - lean
+  - node
+  - ruby
 - title: Recordings
   navbar: Recordings
   contents:

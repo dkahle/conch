@@ -75,11 +75,88 @@ test_that("a chunk that fails shows its output, then the error", {
   expect_error(run_chunk())
 })
 
+# (R chunks run in the global environment)
+local_no_globals <- function(names, env = parent.frame()) {
+  withr::defer(rm(list = intersect(names, ls(globalenv())), envir = globalenv()), envir = env)
+}
+
+test_that("an R chunk runs as it would at the console, and the next chunks see its effects", {
+  local_fresh_sessions("bash")
+  local_no_globals(c("conch_x", "conch_f"))
+  expect_equal(run_at(r"---(
+```{r a}
+#| fig-width: 5
+conch_x <- 2<>
+conch_x + 1
+invisible(9)
+cat("hi\n")
+bash_set(n = conch_x)
+```
+)---"), "[1] 3\nhi")
+  expect_equal(globalenv()$conch_x, 2)
+  expect_equal(run_at("```{bash}\necho \"n is $n\"<>\n```"), "n is 2")
+  # functions keep their source, and find the chunk's variables
+  code <- "function() {\n  conch_x  # the chunk's\n}"
+  expect_equal(
+    run_at(paste0("```{r}\nconch_f <- ", code, "<>\nconch_f\nconch_f()\n```")),
+    paste0(code, "\n[1] 2")
+  )
+  expect_equal(run_at("```{r}<>\n```"), "")
+  # nothing of it is left over
+  expect_false(in_rstudio_chunk())
+  expect_true(knitr::opts_chunk$get("error"))
+})
+
+test_that("an R chunk that fails stops there, unless its option says otherwise", {
+  local_no_globals("conch_x")
+  fails <- "conch_x <- 1<>\nconch_x\nstop('no good')\nconch_x <- 2\nconch_x\n```"
+  in_editor(paste0("```{r}\n", fails))
+  e <- NULL
+  expect_output(e <- expect_error(run_chunk(), "^no good$"), "^\\[1\\] 1$")
+  expect_null(conditionCall(e)) # (conch's own call isn't named)
+  expect_equal(globalenv()$conch_x, 1)
+  file <- withr::local_tempfile()
+  withr::local_options(try.outFile = file(file, "w"))
+  withr::defer(close(getOption("try.outFile")), priority = "first")
+  expect_equal(run_at(paste0("```{r}\n#| error: true\n", fails)), "[1] 1\n[1] 2")
+  flush(getOption("try.outFile"))
+  expect_equal(readLines(file), "Error : no good")
+  in_editor("```{r}\nlog(-1:<>\n```")
+  expect_error(run_chunk(), "unexpected")
+  in_editor("```{r}\nlog('a')<>\n```")
+  expect_equal(conditionCall(expect_error(run_chunk())), quote(log("a")))
+})
+
+test_that("an R chunk has the options a render would have", {
+  local_no_globals("conch_x")
+  dir <- withr::local_tempdir()
+  here <- getwd()
+  at <- function(options, code) {
+    run_at(paste0("```{r, ", options, "}\n", code, "<>\n```"), file.path(dir, "a.qmd"))
+  }
+  expect_equal(at("echo=FALSE", "cat(basename(getwd()))"), basename(dir))
+  expect_equal(at("echo=FALSE", "setwd('..')"), "")
+  expect_equal(getwd(), here)
+  expect_match(at("eval=FALSE", "conch_x <- 1"), "doesn't run")
+  expect_false(exists("conch_x", globalenv()))
+  expect_equal(at("results='hide'", "print(1); conch_x <- 1; conch_x"), "")
+  expect_equal(globalenv()$conch_x, 1)
+  expect_equal(sink.number(), 0)
+  expect_error(at("eval=2:3", "1"), "can't run only a part of a chunk")
+  expect_warning(at("echo=FALSE", "warning('careful')"), "^careful$")
+  expect_message(at("echo=FALSE", "message('by the way')"), "by the way")
+  expect_silent(at(
+    "warning=FALSE, message=FALSE",
+    "warning('careful')\nconch_x <- as.integer('a')\nmessage('by the way')"
+  ))
+  expect_true(is.na(globalenv()$conch_x)) # (it went on after the warnings)
+})
+
 test_that("run_chunk() says what it can't run", {
   in_editor("text<>\n\n```{bash}\necho a\n```")
   expect_error(run_chunk(), "isn't in a chunk")
-  in_editor("```{r}\n1 + 1<>\n```")
-  expect_error(run_chunk(), "language is R, which conch doesn't run; the editor itself does")
+  in_editor("```{python}\n1 + 1<>\n```")
+  expect_error(run_chunk(), "language is python, which conch doesn't run; the editor itself does")
   in_editor("```{sql}\nselect 1<>\n```")
   expect_error(run_chunk(), "language is sql, which conch doesn't run$")
 })

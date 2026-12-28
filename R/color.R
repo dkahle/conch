@@ -58,7 +58,7 @@ show_codes <- function(outputs, options) {
   style <- list()
   for (i in seq_along(outputs)) {
     x <- gsub(other_codes, "", outputs[i], perl = TRUE)
-    m <- gregexpr(style_code, x)
+    m <- gregexpr(style_code, x, perl = TRUE)
     codes <- regmatches(x, m)[[1]]
     text <- regmatches(x, m, invert = TRUE)[[1]]
     marks <- character(length(text))
@@ -221,7 +221,7 @@ color_block <- function(x) {
 # Lines of marked text, with each stretch of it turned into code by `text` (which
 # escapes it) and `span` (which gives it a style).
 style_lines <- function(lines, text, span) {
-  m <- gregexpr("\033\\{[^}]*\\}", lines)
+  m <- gregexpr("\033\\{[^}]*\\}", lines, perl = TRUE)
   marks <- regmatches(lines, m)
   pieces <- regmatches(lines, m, invert = TRUE)
   out <- text(unlist(pieces))
@@ -245,7 +245,7 @@ style_lines <- function(lines, text, span) {
 html_block <- function(lines, info) {
   # the class.output and attr.output chunk options, as in "{.a #b c="d"}" or "a"
   info <- trimws(gsub("^\\s*\\{|\\}\\s*$", "", info))
-  tokens <- regmatches(info, gregexpr("[^[:space:]=]+=\"[^\"]*\"|[^[:space:]]+", info))[[1]]
+  tokens <- regmatches(info, gregexpr("[^[:space:]=]+=\"[^\"]*\"|[^[:space:]]+", info, perl = TRUE))[[1]]
   id <- startsWith(tokens, "#")
   attr <- grepl("=", tokens, fixed = TRUE)
   classes <- sub("^[.]", "", tokens[!id & !attr])
@@ -303,7 +303,7 @@ latex_text <- function(x) {
     "'" = "\\textquotesingle{}", "`" = "\\textasciigrave{}", "\"" = "\\char34{}",
     "-" = "-{}", "," = ",{}", "!" = "!{}", "?" = "?{}", " " = "\\ ", "\t" = "\\ \\ \\ \\ "
   )
-  m <- gregexpr("[]\\\\{}$&%#_^~<>'`\",!? \t-]", x)
+  m <- gregexpr("[]\\\\{}$&%#_^~<>'`\",!? \t-]", x, perl = TRUE)
   regmatches(x, m) <- lapply(regmatches(x, m), function(s) unname(special[s]))
   x
 }

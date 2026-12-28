@@ -1,0 +1,79 @@
+---
+title: "conch: Sage"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `sage` chunk runs in the same Sage, so the rings, functions and variables
+one chunk makes are there for the next. The code means what it does at Sage's
+prompt, and each value follows the statement that made it.
+
+```{sage}
+R.<a, b> = QQ[]
+I = R.ideal(a^2 + b^2 - 5, a*b - 2)
+
+I.groebner_basis()
+
+# how many zeros it has
+I.vector_space_dimension()
+```
+
+A statement can span lines, and a function is there for the chunks after it:
+
+```{sage}
+def sum_of_squares(n):
+    """The ways to write n as a sum of two squares."""
+    return [(i, j) for i in range(isqrt(n) + 1)
+            for j in range(i, isqrt(n) + 1) if i^2 + j^2 == n]
+
+sum_of_squares(325)
+```
+
+With `form: tex`, values are typeset:
+
+```{sage}
+#| form: tex
+f(t) = sin(t)^2 * exp(-t)
+
+f.integrate(t)
+
+matrix(QQ, 3, 3, lambda i, j: 1/(i + j + 1)).inverse()
+```
+
+Plots become the document's figures, and take the chunk's figure options:
+
+```{sage}
+#| label: fig-waves
+#| fig-cap: "A wave, and what dampens it."
+#| fig-width: 6
+#| fig-height: 3
+plot(f, (t, 0, 6)) + plot(exp(-t), (t, 0, 6), linestyle="--", color="gray")
+```
+
+```{sage}
+#| label: fig-surface
+#| fig-cap: "A saddle, as a still picture."
+#| fig-width: 5
+#| fig-height: 4
+var("u v");
+plot3d(u^2 - v^2, (u, -1, 1), (v, -1, 1))
+```
+
+An error stops the render unless the chunk has `error: true`. Then the error
+follows the statement that failed, and the code after it doesn't run:
+
+```{sage}
+#| error: true
+def inverse(n):
+    return 1/n
+
+inverse(4)
+
+inverse(0)
+
+inverse(2)
+```

@@ -2,37 +2,27 @@
 # marker protocol, splitting the output, the knitr engine) is shared.
 # (Mathematica's kernel, Macaulay2 and Singular start the same way, but run code
 # their own ways; see wolfram.R, macaulay2.R and singular.R. MATLAB and Lean start their own
-# ways too; see matlab.R and lean.R.)
+# ways too; see matlab.R and lean.R. Node, Ruby, GAP and Sage run a driver; see driver.R.)
 
 shell_path <- function(shell, path = NULL) {
   path <- path %||% getOption(paste0("conch.", shell))
   if (length(path) > 1 && shell %in% c("zsh", "bash")) {
     stop("a ", shell, " path is one string; to run a session somewhere else, use ", shell, "_connect()", call. = FALSE)
   }
-  if (shell == "mathematica") {
-    # an app bundle or install directory names the kernel inside it
-    if (is.null(path)) return(wolfram_kernel())
-    return(if (nzchar(kernel_in(path))) kernel_in(path) else path)
-  }
-  if (shell == "macaulay2") {
-    if (is.null(path)) return(m2_path())
-    return(if (nzchar(m2_in(path))) m2_in(path) else path)
-  }
-  if (shell == "matlab") {
-    if (is.null(path)) return(matlab_path())
-    return(if (nzchar(matlab_in(path))) matlab_in(path) else path)
-  }
-  if (shell == "octave") {
-    if (is.null(path)) return(octave_path())
-    return(if (nzchar(octave_in(path))) octave_in(path) else path)
-  }
-  if (shell == "lean") {
-    if (is.null(path)) return(lean_path())
-    return(if (nzchar(lean_in(path))) lean_in(path) else path)
-  }
-  if (shell == "singular") {
-    if (is.null(path)) return(singular_path())
-    return(if (nzchar(singular_in(path))) singular_in(path) else path)
+  # An app bundle or install directory names the program inside it.
+  find <- switch(shell,
+    mathematica = wolfram_kernel, macaulay2 = m2_path, matlab = matlab_path, octave = octave_path,
+    lean = lean_path, singular = singular_path, node = node_path, ruby = ruby_path,
+    gap = gap_path, sage = sage_path
+  )
+  if (!is.null(find)) {
+    if (is.null(path)) return(find())
+    inside <- switch(shell,
+      mathematica = kernel_in, macaulay2 = m2_in, matlab = matlab_in, octave = octave_in,
+      lean = lean_in, singular = singular_in, node = node_in, ruby = ruby_in, gap = gap_in,
+      sage = sage_in
+    )(path)
+    return(if (nzchar(inside)) inside else path)
   }
   if (shell == "fish") return(fish_path(path))
   if (is_windows()) return(switch(shell, zsh = windows_zsh(path), bash = windows_bash(path)))
@@ -61,7 +51,11 @@ shell_args <- function(shell) {
     ),
     octave = c("--no-gui", "--quiet", "--no-init-user", "--no-history"),
     lean = c("--run", system.file("lean", "conch.lean", package = "conch")),
-    singular = c("-q", "--no-rc", "--browser=builtin")
+    singular = c("-q", "--no-rc", "--browser=builtin"),
+    node = node_args(),
+    ruby = ruby_args(),
+    gap = gap_args(),
+    sage = sage_args()
   )
 }
 
@@ -70,6 +64,10 @@ shell_env <- function(shell) {
   home <- if (is_windows()) windows_home()
   if (shell == "bash") return(c("current", BASH_ENV = "", home))
   if (shell == "octave") return(octave_env())
+  if (shell == "node") return(node_env())
+  if (shell == "ruby") return(ruby_env())
+  if (shell == "gap") return(gap_env())
+  if (shell == "sage") return(sage_env())
   if (shell == "zsh" && !is.null(home)) c("current", home)
 }
 

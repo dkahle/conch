@@ -1,0 +1,89 @@
+---
+title: "conch: Node"
+format: html
+---
+
+```{r}
+#| include: false
+library(conch)
+```
+
+Every `node` chunk runs in the same Node, so the variables, functions and classes
+one chunk makes are there for the next. Values print as they do in Node's REPL,
+each after the statement that made it. In a `node` chunk, Quarto's options go in
+lines that start with `//|`.
+
+```{node}
+const shells = [
+  { name: 'conch', cm: 30 },
+  { name: 'whelk', cm: 10 },
+  { name: 'cowrie', cm: 4 }
+]
+
+shells.map(s => s.name)
+
+shells.reduce((sum, s) => sum + s.cm, 0)
+```
+
+The next chunk still has `shells`:
+
+```{node}
+class Bar {
+  constructor (label, n) {
+    this.label = label
+    this.n = n
+  }
+
+  toString () {
+    return this.label.padEnd(8) + '='.repeat(this.n)
+  }
+}
+
+for (const { name, cm } of shells) console.log(String(new Bar(name, cm)))
+```
+
+`import` and `await` work as they do in a module, so a chunk can wait for what
+takes a while:
+
+```{node}
+import { createHash } from 'node:crypto'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+await sleep(100, 'slept')
+
+createHash('sha256').update('conch').digest('hex').slice(0, 16)
+```
+
+What a callback prints shows at the end of its chunk:
+
+```{node}
+setTimeout(() => console.log('later'), 100)
+
+console.log('first')
+```
+
+With `values: false`, a chunk shows only what it prints:
+
+```{node}
+//| values: false
+shells.length
+
+console.log(`${shells.length} shells`)
+```
+
+An error stops the render unless the chunk has `error: true`. Then the error
+follows the statement that failed, and the code after it doesn't run:
+
+```{node}
+//| error: true
+const longest = list => {
+  const best = list.reduce((a, b) => a.cm > b.cm ? a : b)
+  return best.name.toUpperCase()
+}
+
+longest(shells)
+
+longest([{ cm: 1 }])
+
+console.log('never shown')
+```
