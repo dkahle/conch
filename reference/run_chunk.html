@@ -30,9 +30,13 @@ the Plots pane, and recordings in the Viewer. The document needn't be saved."><m
     <li><a class="dropdown-item" href="../articles/mathematica.html">Mathematica</a></li>
     <li><a class="dropdown-item" href="../articles/macaulay2.html">Macaulay2</a></li>
     <li><a class="dropdown-item" href="../articles/singular.html">Singular</a></li>
+    <li><a class="dropdown-item" href="../articles/gap.html">GAP</a></li>
+    <li><a class="dropdown-item" href="../articles/sage.html">Sage</a></li>
     <li><a class="dropdown-item" href="../articles/matlab.html">MATLAB</a></li>
     <li><a class="dropdown-item" href="../articles/octave.html">GNU Octave</a></li>
     <li><a class="dropdown-item" href="../articles/lean.html">Lean</a></li>
+    <li><a class="dropdown-item" href="../articles/node.html">Node</a></li>
+    <li><a class="dropdown-item" href="../articles/ruby.html">Ruby</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Recordings</h6></li>
     <li><a class="dropdown-item" href="../articles/vhs.html">Terminal recordings</a></li>
@@ -71,7 +75,9 @@ the Plots pane, and recordings in the Viewer. The document needn't be saved.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>It's made for Positron, whose own "Run Cell" doesn't know most of conch's
+    <p>R chunks run too, in the global environment, so one key does for the whole
+document. conch doesn't run Python and Julia chunks; the editor itself does.</p>
+<p>It's made for Positron, whose own "Run Cell" doesn't know most of conch's
 languages, and sends <code>bash</code> chunks to a terminal. RStudio's Run button runs
 conch's chunks by itself, with the output below the chunk.</p>
 <p>To put it on a key in Positron, choose "Preferences: Open Keyboard Shortcuts
@@ -86,8 +92,9 @@ you like:</p>
 <p>It's also an addin, "Run conch chunk": in Positron, choose "R: Run RStudio
 Addin" from the Command Palette, and in RStudio, use the Addins menu, where a
 key can be set too.</p>
-<p>A session that the chunk starts begins in the document's folder, or in
-knitr's <code>root.dir</code>, as in a render. Options that a setup chunk sets, with
+<p>A chunk runs in the document's folder, or in knitr's <code>root.dir</code>, as in a
+render: a session that it starts begins there, and an R chunk goes back to
+the console's folder when it's done. Options that a setup chunk sets, with
 <code>knitr::opts_chunk$set()</code>, count if you've run that chunk. A chunk that takes
 its code from other chunks (<code>ref.label</code>, <code>&lt;&lt;name&gt;&gt;</code>) doesn't get it here. An
 interrupted chunk's session ends.</p>

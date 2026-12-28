@@ -50,6 +50,20 @@
 - [`singular_syntax()`](https://www.kahle.io/conch/reference/singular_syntax.md)
   : Color Singular code
 
+## GAP
+
+- [`eng_gap()`](https://www.kahle.io/conch/reference/eng_gap.md) : The
+  knitr engine for GAP chunks
+- [`gap_run()`](https://www.kahle.io/conch/reference/gap_run.md) : Run
+  code in a persistent GAP session
+
+## Sage
+
+- [`eng_sage()`](https://www.kahle.io/conch/reference/eng_sage.md) : The
+  knitr engine for Sage chunks
+- [`sage_run()`](https://www.kahle.io/conch/reference/sage_run.md) : Run
+  code in a persistent Sage session
+
 ## MATLAB
 
 - [`eng_matlab()`](https://www.kahle.io/conch/reference/eng_matlab.md) :
@@ -74,6 +88,20 @@
 - [`lean_syntax()`](https://www.kahle.io/conch/reference/lean_syntax.md)
   : Color Lean code
 
+## Node
+
+- [`eng_node()`](https://www.kahle.io/conch/reference/eng_node.md) : The
+  knitr engine for Node chunks
+- [`node_run()`](https://www.kahle.io/conch/reference/node_run.md) : Run
+  code in a persistent Node session
+
+## Ruby
+
+- [`eng_ruby()`](https://www.kahle.io/conch/reference/eng_ruby.md) : The
+  knitr engine for Ruby chunks
+- [`ruby_run()`](https://www.kahle.io/conch/reference/ruby_run.md) : Run
+  code in a persistent Ruby session
+
 ## Terminal recordings
 
 - [`eng_vhs()`](https://www.kahle.io/conch/reference/eng_vhs.md) : The
@@ -92,6 +120,10 @@
   [`octave_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`lean_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   [`singular_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`node_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`ruby_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`gap_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
+  [`sage_restart()`](https://www.kahle.io/conch/reference/zsh_restart.md)
   : Restart shell sessions
 - [`bash_connect()`](https://www.kahle.io/conch/reference/bash_connect.md)
   [`zsh_connect()`](https://www.kahle.io/conch/reference/bash_connect.md)
