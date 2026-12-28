@@ -300,6 +300,7 @@ test_that("conch finds Sage by its path, its folder or its app", {
   conda <- make("miniforge3", "envs", "sage", "bin", "sage")
   expect_equal(conda_sages(dir), file.path(dir, "miniforge3", "envs", "sage"))
   # conda's Sage needs its folder on the PATH
+  skip_on_os("windows") # (where Sage only runs in WSL)
   withr::local_envvar(PATH = "/usr/bin")
   expect_equal(sage_env(conda)[["PATH"]], paste0(dirname(conda), ":/usr/bin"))
   withr::local_envvar(PATH = paste0("/usr/bin:", dirname(conda)))

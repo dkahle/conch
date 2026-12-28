@@ -41,7 +41,7 @@ test_that("without a Python in the document, a recording gets a new one", {
   folder <- normalizePath(withr::local_tempdir())
   out <- python_prints(
     vhs, "import os, sys", "print(os.getcwd())", "print(sorted(globals()))",
-    "print(os.environ['PYTHONSTARTUP'], [k for k in os.environ if 'CONCH' in k], os.environ['MPLBACKEND'])",
+    "print(os.environ['PYTHONSTARTUP'], [k for k in os.environ if 'CONCH' in k and 'TEST' not in k], os.environ['MPLBACKEND'])",
     "print(sys.argv, sys.path[0] == '', '_conch_state' in sys.modules)",
     dir = folder
   )

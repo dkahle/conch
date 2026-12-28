@@ -225,7 +225,7 @@ count_errors <- function(x) {
 singular_units <- function(x, file, sent, starts, dir) {
   tok <- sub("[.]sing$", "", basename(file))
   # (this is how `type` prints a string)
-  end <- regexpr(paste0("(// _ string )?", tok, ":done\n"), x)
+  end <- regexpr(paste0("(// _ string )?", tok, ":done\n"), x, perl = TRUE)
   done <- end != -1
   if (done) x <- substr(x, 1, end - 1)
   # (or else conch's other file goes on, on its third line)

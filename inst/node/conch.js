@@ -47,6 +47,7 @@ function session () {
   const { Module, builtinModules, createRequire } = require('module')
   const path = require('path')
   const { inspect, types: { isNativeError } } = require('util')
+  const { promiseHooks } = require('v8')
   const vm = require('vm')
   // What `setTimeout()`, `server.listen()` and `stream.on()` return would show as pages of Node's
   // insides, so those values don't.
@@ -164,7 +165,8 @@ function session () {
     let done = false
     const inspected = new inspector.Session()
     inspected.connect()
-    const post = (method, params) => new Promise((resolve, reject) => {
+    const post = (method, params, start = () => {}) => new Promise((resolve, reject) => {
+      start()
       inspected.post(method, params, (e, res) => e ? reject(e) : resolve(res))
     })
     // For something that the inspector describes, the thing itself
@@ -180,10 +182,15 @@ function session () {
       return got
     }
     define(HOOK, () => { done = true })
+    // V8 forgets to hold on to the promise of an evaluation that's still open. Node 22, and the
+    // first releases of 24, crash if it's collected as garbage. The evaluation makes it first.
+    let held, stop
+    const hold = () => { stop = promiseHooks.onInit(promise => { held = promise; stop() }) }
     const running = post('Runtime.evaluate', {
       expression: code.text + (code.awaits ? '' : `\n;${HOOK}()`) + `\n//# sourceURL=${NAME}`,
       replMode: true
-    })
+    }, hold)
+    stop()
     delete globalThis[HOOK]
     const result = running.then(async res => {
       if (res.exceptionDetails) {
@@ -192,8 +199,10 @@ function session () {
       }
       return code.awaits ? await fetch(res.result) : undefined
     })
-    // (Node 24 crashes if it collects the garbage of an evaluation that's still open)
-    const close = () => inspected.disconnect()
+    const close = () => {
+      inspected.disconnect()
+      held = undefined
+    }
     result.catch(() => {})
     if (done) close()
     return { done, result, close }

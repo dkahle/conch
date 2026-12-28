@@ -120,6 +120,17 @@ test_that("UTF-8 survives the round trip through bash", {
   expect_match(out, "## naïve ✓ α ≤ β", fixed = TRUE)
 })
 
+test_that("emoji don't shift what comes after them", {
+  # (R on Windows can count one as two characters)
+  shells <- "\U1F41A\U1F41A\U1F41A"
+  for (shell in c("bash", if (nzchar(Sys.which("zsh"))) "zsh")) {
+    local_fresh_sessions(shell)
+    res <- run_code(c(paste("echo", shells), "echo next", "(exit 3)"), shell, starts = 1:3)
+    expect_equal(res$units, c(paste0(shells, "\n"), "next\n", ""))
+    expect_equal(res$status, 3)
+  }
+})
+
 test_that("command_starts() splits bash code with bash's own parser", {
   skip_if_no_shell("bash")
   code <- c(

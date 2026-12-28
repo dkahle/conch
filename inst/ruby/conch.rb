@@ -21,6 +21,7 @@ Class.new do
     $0 = "-e"
     @pid = Process.pid
     @parser = splitter
+    mend_highlights if defined?(ErrorHighlight)
   end
 
   def wait
@@ -41,6 +42,19 @@ Class.new do
   end
 
   private
+
+  # To point at what failed, Ruby 3.1 to 3.3 read the code again. For a file called "-e", they
+  # expect the code that came with that option. Here there's none, and the error that this gives
+  # would take the place of the message, so have them say what they do for other code from eval.
+  def mend_highlights
+    RubyVM::AbstractSyntaxTree.singleton_class.prepend(Module.new do
+      def of(body, **options)
+        super
+      rescue TypeError => e
+        raise ArgumentError, e.message
+      end
+    end)
+  end
 
   def mark(text)
     write("\n#{@token}:#{text}\n") if Process.pid == @pid
@@ -115,11 +129,19 @@ Class.new do
     unless returned
       outcome = :failed
       # (conch takes out the lines about this file)
-      write(e.full_message(highlight: false, order: :top).chomp("\n") + "\n")
+      write(message_of(e).chomp("\n") + "\n")
     end
   ensure
     # (in newer ones, that `return` would leave this whole program)
     return outcome unless outcome == :ended
+  end
+
+  # What Ruby says about an error, or, as it does, only the kind if the error can't say what it is.
+  def message_of(error)
+    error.full_message(highlight: false, order: :top)
+  rescue StandardError, ScriptError, SystemStackError
+    place, *others = error.backtrace || ["-e"]
+    ["#{place}: #{error.class}", *others.map { |line| "\tfrom #{line}" }].join("\n")
   end
 
   def inspect_value(value)

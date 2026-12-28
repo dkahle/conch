@@ -142,7 +142,8 @@ test_that("an error stops the code, and its lines count from the top of the chun
     "  [cause]: TypeError: b\n      at [eval]:1:31\n}\n"
   ))
   res <- run_node("fs.readFileSync('no-such-file')")
-  expect_equal(no_frames(res$output), paste0(
+  # (on Windows, Node says where it looked)
+  expect_equal(gsub("'[^']*no-such-file'", "'no-such-file'", no_frames(res$output)), paste0(
     "Uncaught Error: ENOENT: no such file or directory, open 'no-such-file'\n    at [eval]:1:4 {\n",
     "  errno: -", if (is_windows()) "4058" else "2",
     ",\n  code: 'ENOENT',\n  syscall: 'open',\n  path: 'no-such-file'\n}\n"
@@ -195,6 +196,16 @@ test_that("nothing keeps a chunk from ending", {
   took <- system.time(out <- node_run("setTimeout(() => console.log('late'), 50)", intern = TRUE))[["elapsed"]]
   expect_equal(out, "late")
   expect_lt(took, 4)
+})
+
+test_that("collecting garbage doesn't crash Node while conch waits for some code", {
+  local_node()
+  out <- node_run(c(
+    "v8.setFlagsFromString('--expose-gc')", "const often = setInterval(vm.runInNewContext('gc'), 50)",
+    "setTimeout(() => often.unref(), 400)", "await new Promise(() => {})"
+  ), intern = TRUE, timeout = 20)
+  expect_match(out, "nothing is left that could end this `await`", all = FALSE)
+  expect_equal(node_run("clearInterval(often); 1", intern = TRUE), "1")
 })
 
 test_that("a server stays up for the chunks that follow", {

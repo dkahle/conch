@@ -64,7 +64,7 @@ zsh_parse_args <- c(
 )
 
 read_zsh_starts <- function(x, n) {
-  prompts <- regmatches(x, gregexpr("%m%# |%_> ", x))[[1]]
+  prompts <- regmatches(x, gregexpr("%m%# |%_> ", x, perl = TRUE))[[1]]
   if (length(prompts) < n + 1) return()
   new <- prompts[seq_len(n + 1)] == "%m%# "
   list(starts = unique(c(1L, which(new[seq_len(n)]))), complete = new[n + 1])

@@ -75,6 +75,13 @@ test_that("an error stops the code, in Ruby's words, without conch's lines", {
   expect_match(ruby_run("raise NotImplementedError, 'later'", intern = TRUE)[1], "later (NotImplementedError)", fixed = TRUE)
   expect_match(ruby_run(c("def deep; deep; end", "deep"), intern = TRUE)[1], "stack level too deep (SystemStackError)", fixed = TRUE)
   expect_match(ruby_run("throw :ball", intern = TRUE)[1], "uncaught throw :ball", fixed = TRUE)
+  # one that the code catches (Ruby 3.1 to 3.3 look up where it was for the message)
+  out <- ruby_run("begin; nil + 1; rescue => e; puts e.message; end", intern = TRUE)
+  expect_match(out, "^undefined method [`']\\+' for nil")
+  expect_null(attr(out, "status"))
+  # one that can't say what it is
+  out <- ruby_run(c("class Mute < StandardError; def message; raise 'no'; end; end", "raise Mute"), intern = TRUE)
+  expect_match(out, "^-e:2:in [`']<main>': Mute$")
   expect_equal(ruby_run("x", intern = TRUE), "1")
 })
 

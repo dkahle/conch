@@ -177,7 +177,8 @@ test_that("conch leaves none of its own variables, and its messages don't show",
 test_that("help prints, without a pager or colors", {
   local_gap()
   out <- gap_run(c("?SizeBlist", "1;"), intern = TRUE, timeout = 60)
-  skip_if(any(grepl("no matching entry", out)), "GAP's manuals aren't installed")
+  # (Debian's GAP has an error for that)
+  skip_if(any(grepl("no matching entry|manual[.]six", out)), "GAP's manuals aren't installed")
   expect_match(out, "SizeBlist", all = FALSE)
   expect_no_match(out, "\033", fixed = TRUE)
   expect_equal(out[length(out)], "1")

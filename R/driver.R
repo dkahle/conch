@@ -36,7 +36,7 @@ run_driver <- function(shell, lines, session = "default", timeout = Inf, path = 
   out <- res$output
   early <- ""
   starts <- 1L
-  m <- regexpr(paste0("\n", tok, ":starts:[0-9,]*\n"), out)
+  m <- regexpr(paste0("\n", tok, ":starts:[0-9,]*\n"), out, perl = TRUE)
   if (m != -1) {
     found <- sub(".*:starts:", "", trimws(regmatches(out, m)))
     starts <- suppressWarnings(as.integer(strsplit(found, ",", fixed = TRUE)[[1]]))

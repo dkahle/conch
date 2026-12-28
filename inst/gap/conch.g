@@ -241,7 +241,8 @@
 
   # GAP was started with -r, which skips the user's gaprc and gap.ini, but also their packages.
   if IsDirectoryPath(Concatenation(GAPInfo.UserGapRoot, "/pkg")) then
-    ExtendRootDirectories([GAPInfo.UserGapRoot]);
+    # (GAP 4.12 wants the slash)
+    ExtendRootDirectories([Concatenation(GAPInfo.UserGapRoot, "/")]);
   fi;
   # The lines after an error that say where it was, as at the prompt.
   AlwaysPrintTracebackOnError := true;
