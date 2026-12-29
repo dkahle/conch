@@ -1,8 +1,9 @@
 local_wolfram <- function(env = parent.frame()) local_fresh_sessions("mathematica", env)
 
 test_that("wolfram is another name for the mathematica engine", {
-  expect_identical(body(knitr::knit_engines$get("wolfram")), body(eng_mathematica))
   expect_identical(knitr::cache_engines$get("wolfram"), cache_mathematica)
+  skip_on_covr() # (it puts counters in the functions)
+  expect_identical(body(knitr::knit_engines$get("wolfram")), body(eng_mathematica))
 })
 
 test_that("a chunk with a width per figure asks the kernel for the first", {

@@ -1,0 +1,104 @@
+# Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
+# Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
+#
+# Runs the unit tests once more, on Linux, to measure how much of the R code they
+# cover. (The code in inst/, which runs inside the other languages, isn't counted.)
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+# (the README's badge shows this name)
+name: unit tests
+
+permissions: read-all
+
+jobs:
+  test-coverage:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      # (so that Codecov takes the upload without a secret token)
+      id-token: write
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      # run the skip_on_cran() tests too, including the end-to-end Quarto render
+      NOT_CRAN: true
+      # these languages' tests fail if the language doesn't work, instead of skipping
+      CONCH_TEST_NEEDS: node ruby gap
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # (the languages, VHS, Lean and Quarto are installed as in R-CMD-check.yaml)
+      - name: Install zsh, fish, Macaulay2, Singular, GAP and Octave
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zsh fish macaulay2 \
+            singular gap-core octave gnuplot-nox ghostscript fonts-freefont-otf
+
+      - name: Install VHS and ffmpeg
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download --repo charmbracelet/vhs --pattern '*_amd64.deb' --dir "$RUNNER_TEMP"
+          sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP"/vhs*.deb ffmpeg fonts-dejavu-core
+          vhs --version
+
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
+            sh -s -- -y --default-toolchain stable
+          "$HOME/.elan/bin/lean" --version
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::covr, any::xml2
+          needs: coverage
+
+      - name: Run the unit tests
+        run: |
+          cov <- covr::package_coverage(
+            quiet = FALSE,
+            clean = FALSE,
+            install_path = file.path(normalizePath(Sys.getenv("RUNNER_TEMP"), winslash = "/"), "package")
+          )
+          print(cov)
+          covr::to_cobertura(cov)
+        shell: Rscript {0}
+
+      # (this workflow's badge is about the tests, so trouble at Codecov doesn't fail it)
+      - uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
+        with:
+          fail_ci_if_error: false
+          files: ./cobertura.xml
+          plugins: noop
+          disable_search: true
+          use_oidc: true
+
+      - name: Show testthat output
+        if: always()
+        run: |
+          ## --------------------------------------------------------------------
+          find '${{ runner.temp }}/package' -name 'testthat.Rout*' -exec cat '{}' \; || true
+        shell: bash
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-test-failures
+          path: ${{ runner.temp }}/package

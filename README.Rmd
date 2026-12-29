@@ -20,6 +20,8 @@ knitr::opts_chunk$set(
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/R-CMD-check.yaml)
+[![unit tests](https://github.com/dkahle/conch/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/test-coverage.yaml)
+[![codecov](https://codecov.io/gh/dkahle/conch/graph/badge.svg)](https://app.codecov.io/gh/dkahle/conch)
 [![pkgdown](https://github.com/dkahle/conch/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/dkahle/conch/actions/workflows/pkgdown.yaml)
 <!-- badges: end -->
 

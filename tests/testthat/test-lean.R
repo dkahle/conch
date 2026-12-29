@@ -32,8 +32,9 @@ done
 )---"
 
 test_that("lean4 is another name for the lean engine", {
-  expect_identical(body(knitr::knit_engines$get("lean4")), body(eng_lean))
   expect_identical(knitr::cache_engines$get("lean4"), cache_lean)
+  skip_on_covr() # (it puts counters in the functions)
+  expect_identical(body(knitr::knit_engines$get("lean4")), body(eng_lean))
 })
 
 test_that("lean_in() finds bin/lean in a folder such as ~/.elan", {

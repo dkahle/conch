@@ -1,8 +1,9 @@
 local_m2 <- function(env = parent.frame()) local_fresh_sessions("macaulay2", env)
 
 test_that("m2 is another name for the macaulay2 engine", {
-  expect_identical(body(knitr::knit_engines$get("m2")), body(eng_macaulay2))
   expect_identical(knitr::cache_engines$get("m2"), cache_macaulay2)
+  skip_on_covr() # (it puts counters in the functions)
+  expect_identical(body(knitr::knit_engines$get("m2")), body(eng_macaulay2))
 })
 
 test_that("definitions carry over between calls, and so do the output numbers", {
