@@ -108,6 +108,9 @@ untrace_fish <- function(x, tok) {
     "(?:\n-*> set -l __conch_s [0-9]+)?|__conch_next)(?:\n-*> set -l fish_trace)?\n"
   )
   if (!grepl(own, x, perl = TRUE)) return(x)
+  # (The loop's own two lines come after the end of the chunk before. R may have
+  # stopped reading between them, and then this output starts with the second.)
+  x <- sub("\\A-*> set -l fish_trace\n", "", x, perl = TRUE)
   gsub("(?m)^----(-*> )", "\\1", gsub(own, "", x, perl = TRUE), perl = TRUE)
 }
 
