@@ -131,6 +131,17 @@ test_that("fish_trace shows the code's own commands but not conch's", {
   expect_equal(shown, c("## > echo a", "## a", "## > echo b", "## b", "## > echo c", "## c", "## > set -e fish_trace", "## d"))
 })
 
+test_that("fish_trace hides conch's own commands wherever R stopped reading the last output", {
+  own <- c("-> __conch_next\n", "--> set -l fish_trace\n")
+  rest <- paste0(
+    "-> eval \"builtin source '/tmp/conch1a.fish' </dev/null\"\n--> source /tmp/conch1a.fish\n",
+    "----> echo a\na\n"
+  )
+  for (start in list(own, own[2], character())) {
+    expect_equal(untrace_fish(paste(c(start, rest), collapse = ""), "conch1a"), "> echo a\na\n")
+  }
+})
+
 test_that("fish_add_path works, though what it needs is in a file conch leaves out", {
   local_fresh_sessions("fish")
   dir <- normalizePath(withr::local_tempdir())
